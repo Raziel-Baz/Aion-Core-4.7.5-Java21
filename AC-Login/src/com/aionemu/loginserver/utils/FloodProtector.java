@@ -32,7 +32,7 @@ package com.aionemu.loginserver.utils;
 import com.aionemu.loginserver.configs.Config;
 import com.aionemu.loginserver.controller.BannedIpController;
 import com.aionemu.loginserver.network.aion.clientpackets.CM_LOGIN;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,8 +47,8 @@ public class FloodProtector {
      * Logger for this class.
      */
     private static final Logger log = LoggerFactory.getLogger(CM_LOGIN.class);
-    private FastMap<String, Long> flood = new FastMap<String, Long>();
-    private FastMap<String, Long> ban = new FastMap<String, Long>();
+    private LinkedHashMap<String, Long> flood = new LinkedHashMap<String, Long>();
+    private LinkedHashMap<String, Long> ban = new LinkedHashMap<String, Long>();
 
     public static final FloodProtector getInstance() {
         return SingletonHolder.instance;

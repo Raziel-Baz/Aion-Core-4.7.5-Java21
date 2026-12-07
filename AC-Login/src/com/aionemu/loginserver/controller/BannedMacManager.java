@@ -32,9 +32,7 @@ package com.aionemu.loginserver.controller;
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.loginserver.dao.BannedMacDAO;
 import com.aionemu.loginserver.model.base.BannedMacEntry;
-import javolution.util.FastMap;
-
-import java.sql.Timestamp;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 /**
@@ -43,7 +41,7 @@ import java.util.Map;
 public class BannedMacManager {
 
     private static BannedMacManager manager = new BannedMacManager();
-    private Map<String, BannedMacEntry> bannedList = new FastMap<String, BannedMacEntry>();
+    private Map<String, BannedMacEntry> bannedList = new ConcurrentHashMap<String, BannedMacEntry>();
 
     public static BannedMacManager getInstance() {
         return manager;
@@ -63,7 +61,7 @@ public class BannedMacManager {
     }
 
     public void ban(String address, long time, String details) {
-        BannedMacEntry mac = new BannedMacEntry(address, new Timestamp(time), details);
+        BannedMacEntry mac = new BannedMacEntry(address, new java.sql.Timestamp(time), details);
         this.bannedList.put(address, mac);
         this.dao.update(mac);
     }

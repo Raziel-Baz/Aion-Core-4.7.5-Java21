@@ -33,7 +33,8 @@ import com.aionemu.commons.database.DB;
 import com.aionemu.commons.database.IUStH;
 import com.aionemu.loginserver.dao.PlayerTransferDAO;
 import com.aionemu.loginserver.service.ptransfer.PlayerTransferTask;
-import javolution.util.FastList;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,8 +50,8 @@ public class MySQL5PlayerTransferDAO extends PlayerTransferDAO {
     private static final Logger log = LoggerFactory.getLogger(MySQL5PlayerTransferDAO.class);
 
     @Override
-    public FastList<PlayerTransferTask> getNew() {
-        FastList<PlayerTransferTask> list = FastList.newInstance();
+    public List<PlayerTransferTask> getNew() {
+        List<PlayerTransferTask> list = new ArrayList<PlayerTransferTask>();
         PreparedStatement st = DB.prepareStatement("SELECT * FROM player_transfers WHERE `status` = ?");
         try {
             st.setInt(1, 0);

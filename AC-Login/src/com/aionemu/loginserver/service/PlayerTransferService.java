@@ -42,11 +42,11 @@ import com.aionemu.loginserver.service.ptransfer.PlayerTransferResultStatus;
 import com.aionemu.loginserver.service.ptransfer.PlayerTransferStatus;
 import com.aionemu.loginserver.service.ptransfer.PlayerTransferTask;
 import com.aionemu.loginserver.utils.ThreadPoolManager;
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Future;
 
@@ -62,8 +62,8 @@ public class PlayerTransferService {
         return instance;
     }
 
-    private Map<Integer, PlayerTransferRequest> transfers = FastMap.newInstance();
-    private Map<Integer, PlayerTransferTask> tasks = FastMap.newInstance();
+    private Map<Integer, PlayerTransferRequest> transfers = new ConcurrentHashMap<Integer, PlayerTransferRequest>();
+    private Map<Integer, PlayerTransferTask> tasks = new ConcurrentHashMap<Integer, PlayerTransferTask>();
     private Future<?> veryfyTask;
     private PlayerTransferDAO dao;
 
@@ -82,7 +82,7 @@ public class PlayerTransferService {
      * first init. getting values from sql
      */
     protected void verifyNewTasks() {
-        FastList<PlayerTransferTask> tasksNew = this.dao.getNew();
+        List<PlayerTransferTask> tasksNew = this.dao.getNew();
         log.info("PlayerTransfer perform task init. " + tasks.size() + " new tasks.");
         for (PlayerTransferTask task : tasksNew) {
             GameServerInfo server = GameServerTable.getGameServerInfo(task.sourceServerId);

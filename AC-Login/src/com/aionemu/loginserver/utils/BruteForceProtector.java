@@ -30,14 +30,14 @@
 package com.aionemu.loginserver.utils;
 
 import com.aionemu.loginserver.configs.Config;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 /**
  * @author Mr. Poke
  */
 public class BruteForceProtector {
 
-    private FastMap<String, FailedLoginInfo> failedConnections = new FastMap<String, FailedLoginInfo>();
+    private LinkedHashMap<String, FailedLoginInfo> failedConnections = new LinkedHashMap<String, FailedLoginInfo>();
 
     class FailedLoginInfo {
 
