@@ -29,6 +29,10 @@
  */
 package com.aionemu.gameserver.model.ingameshop;
 
+import java.util.List;
+
+import java.util.ArrayList;
+
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.gameserver.configs.ingameshop.InGameShopProperty;
 import com.aionemu.gameserver.configs.main.InGameShopConfig;
@@ -49,13 +53,11 @@ import com.aionemu.gameserver.services.mail.SystemMailService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.World;
 
-import javolution.util.FastList;
-import javolution.util.FastMap;
-
+import java.sql.Timestamp;
+import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.sql.Timestamp;
+import java.util.Map;
 import java.util.*;
 
 /**
@@ -73,7 +75,7 @@ public class InGameShopEn {
         return instance;
     }
 
-    private FastMap<Byte, List<IGItem>> items;
+    private Map<Byte, List<IGItem>> items;
     private InGameShopDAO dao;
     private InGameShopProperty iGProperty;
 
@@ -84,8 +86,8 @@ public class InGameShopEn {
         }
         iGProperty = InGameShopProperty.load();
         dao = DAOManager.getDAO(InGameShopDAO.class);
-        items = FastMap.newInstance();
-        activeRequests = FastList.newInstance();
+        items = new LinkedHashMap<Byte, List<IGItem>>();
+        activeRequests = new ArrayList<IGRequest>();
         items = dao.loadInGameShopItems();
         log.info("Loaded with " + items.size() + " items.");
     }
@@ -124,11 +126,11 @@ public class InGameShopEn {
     }
 
     @SuppressWarnings("unchecked")
-    public FastList<Integer> getTopSales(int subCategory, byte category) {
+    public List<Integer> getTopSales(int subCategory, byte category) {
         byte max = 6;
         TreeMap<Integer, Integer> map = new TreeMap<Integer, Integer>(new DescFilter());
         if (!items.containsKey(category)) {
-            return FastList.newInstance();
+            return new ArrayList<Integer>();
         }
         for (IGItem item : this.items.get(category)) {
             if (item.getSalesRanking() == 0) {
@@ -139,7 +141,7 @@ public class InGameShopEn {
             }
             map.put(item.getSalesRanking(), item.getObjectId());
         }
-        FastList<Integer> top = FastList.newInstance();
+        List<Integer> top = new ArrayList<Integer>();
         byte cnt = 0;
         for (int objId : map.values()) {
             if (cnt <= max) {
@@ -180,7 +182,7 @@ public class InGameShopEn {
     }
 
     private int lastRequestId = 0;
-    private FastList<IGRequest> activeRequests;
+    private List<IGRequest> activeRequests;
 
     public void acceptRequest(Player player, int itemObjId) {
         IGItem item = InGameShopEn.getInstance().getIGItem(itemObjId);

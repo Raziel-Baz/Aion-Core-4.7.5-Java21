@@ -31,7 +31,7 @@ package com.aionemu.gameserver.dao;
 
 import com.aionemu.commons.database.dao.DAO;
 import com.aionemu.gameserver.model.ingameshop.IGItem;
-import javolution.util.FastMap;
+import java.util.Map;
 
 import java.util.List;
 
@@ -42,7 +42,7 @@ public abstract class InGameShopDAO implements DAO {
 
     public abstract boolean deleteIngameShopItem(int itemId, byte category, byte subCategory, int list);
 
-    public abstract FastMap<Byte, List<IGItem>> loadInGameShopItems();
+    public abstract Map<Byte, List<IGItem>> loadInGameShopItems();
 
     public abstract void saveIngameShopItem(int objectId, int itemId, long itemCount, long itemPrice, byte category, byte subCategory, int list, int salesRanking,
                                             byte itemType, byte gift, String titleDescription, String description);
