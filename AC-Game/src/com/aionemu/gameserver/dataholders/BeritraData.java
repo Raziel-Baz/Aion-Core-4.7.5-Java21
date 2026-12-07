@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.templates.beritra.BeritraTemplate;
 import com.aionemu.gameserver.model.beritra.BeritraLocation;
 import java.util.List;
@@ -38,7 +40,7 @@ import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlTransient;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 
 @XmlAccessorType(XmlAccessType.FIELD)
@@ -49,7 +51,7 @@ public class BeritraData
 	private List<BeritraTemplate> beritraTemplates;
 	
 	@XmlTransient
-	private FastMap<Integer, BeritraLocation> beritra = new FastMap<Integer, BeritraLocation>();
+	private Map<Integer, BeritraLocation> beritra = new LinkedHashMap<Integer, BeritraLocation>();
 	
 	/**
 	 * @param u  
@@ -65,7 +67,7 @@ public class BeritraData
 		return beritra.size();
 	}
 	
-	public FastMap<Integer, BeritraLocation> getBeritraLocations() {
+	public Map<Integer, BeritraLocation> getBeritraLocations() {
 		return beritra;
 	}
 }

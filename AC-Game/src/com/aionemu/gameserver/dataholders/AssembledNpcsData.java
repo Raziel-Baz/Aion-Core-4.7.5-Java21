@@ -30,7 +30,7 @@
 package com.aionemu.gameserver.dataholders;
 
 import com.aionemu.gameserver.model.templates.assemblednpc.AssembledNpcTemplate;
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.XmlAccessType;
@@ -49,7 +49,7 @@ public class AssembledNpcsData {
 
     @XmlElement(name = "assembled_npc", type = AssembledNpcTemplate.class)
     private List<AssembledNpcTemplate> templates;
-    private final Map<Integer, AssembledNpcTemplate> assembledNpcsTemplates = new FastMap<Integer, AssembledNpcTemplate>().shared();
+    private final Map<Integer, AssembledNpcTemplate> assembledNpcsTemplates = new ConcurrentHashMap<Integer, AssembledNpcTemplate>();
 
     /**
 	 * @param u  

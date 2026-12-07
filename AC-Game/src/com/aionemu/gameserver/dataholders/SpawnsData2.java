@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.gameobjects.Gatherable;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
@@ -47,7 +49,7 @@ import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.WorldMap;
 
 import gnu.trove.map.hash.TIntObjectHashMap;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -85,7 +87,7 @@ public class SpawnsData2 {
     private static final Logger log = LoggerFactory.getLogger(SpawnsData2.class);
     @XmlElement(name = "spawn_map", type = SpawnMap.class)
     protected List<SpawnMap> templates;
-    private TIntObjectHashMap<FastMap<Integer, SimpleEntry<SpawnGroup2, Spawn>>> allSpawnMaps = new TIntObjectHashMap<FastMap<Integer, SimpleEntry<SpawnGroup2, Spawn>>>();
+    private TIntObjectHashMap<Map<Integer, SimpleEntry<SpawnGroup2, Spawn>>> allSpawnMaps = new TIntObjectHashMap<Map<Integer, SimpleEntry<SpawnGroup2, Spawn>>>();
     private TIntObjectHashMap<List<SpawnGroup2>> baseSpawnMaps = new TIntObjectHashMap<List<SpawnGroup2>>();
     private TIntObjectHashMap<List<SpawnGroup2>> riftSpawnMaps = new TIntObjectHashMap<List<SpawnGroup2>>();
     private TIntObjectHashMap<List<SpawnGroup2>> siegeSpawnMaps = new TIntObjectHashMap<List<SpawnGroup2>>();
@@ -104,7 +106,7 @@ public class SpawnsData2 {
             for (SpawnMap spawnMap : templates) {
                 int mapId = spawnMap.getMapId();
                 if (!allSpawnMaps.containsKey(mapId)) {
-                    allSpawnMaps.put(mapId, new FastMap<Integer, SimpleEntry<SpawnGroup2, Spawn>>());
+                    allSpawnMaps.put(mapId, new LinkedHashMap<Integer, SimpleEntry<SpawnGroup2, Spawn>>());
                 }
                 for (Spawn spawn : spawnMap.getSpawns()) {
                     if (spawn.isCustom()) {
@@ -118,7 +120,7 @@ public class SpawnsData2 {
                     allSpawnMaps.get(mapId).put(spawn.getNpcId(), new SimpleEntry(new SpawnGroup2(mapId, spawn), spawn));
                 }
                 if (!allSpawnMaps.containsKey(mapId)) {
-                    allSpawnMaps.put(mapId, new FastMap<Integer, SimpleEntry<SpawnGroup2, Spawn>>());
+                    allSpawnMaps.put(mapId, new LinkedHashMap<Integer, SimpleEntry<SpawnGroup2, Spawn>>());
                 }
                 for (BaseSpawn BaseSpawn : spawnMap.getBaseSpawns()) {
                     int baseId = BaseSpawn.getId();

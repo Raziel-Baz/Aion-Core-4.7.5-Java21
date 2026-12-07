@@ -29,6 +29,10 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
+import java.util.HashSet;
+
 import com.aionemu.gameserver.model.templates.itemgroups.*;
 import com.aionemu.gameserver.model.templates.itemgroups.FeedGroups.*;
 import com.aionemu.gameserver.model.templates.pet.FoodType;
@@ -36,8 +40,8 @@ import com.aionemu.gameserver.model.templates.rewards.CraftItem;
 import com.aionemu.gameserver.model.templates.rewards.CraftRecipe;
 import com.aionemu.gameserver.model.templates.rewards.CraftReward;
 import com.aionemu.gameserver.model.templates.rewards.IdLevelReward;
-import javolution.util.FastMap;
-import javolution.util.FastSet;
+import java.util.LinkedHashMap;
+import java.util.Set;
 import org.apache.commons.lang.math.IntRange;
 
 import javax.xml.bind.Unmarshaller;
@@ -134,10 +138,10 @@ public class ItemGroupsData {
     protected PoppySnackNutritiousGroup poppySnackNutritious;
     @XmlElement(name = "feed_shugo_event_coin")
     protected ShugoEventCoinGroup shugoCoins;
-    FastMap<Integer, FastMap<IntRange, List<CraftReward>>> craftMaterialsBySkill = new FastMap<Integer, FastMap<IntRange, List<CraftReward>>>();
-    FastMap<Integer, FastMap<IntRange, List<CraftReward>>> craftShopBySkill = new FastMap<Integer, FastMap<IntRange, List<CraftReward>>>();
-    FastMap<Integer, FastMap<IntRange, List<CraftReward>>> craftBundlesBySkill = new FastMap<Integer, FastMap<IntRange, List<CraftReward>>>();
-    FastMap<Integer, FastMap<IntRange, List<CraftReward>>> craftRecipesBySkill = new FastMap<Integer, FastMap<IntRange, List<CraftReward>>>();
+    Map<Integer, Map<IntRange, List<CraftReward>>> craftMaterialsBySkill = new LinkedHashMap<Integer, Map<IntRange, List<CraftReward>>>();
+    Map<Integer, Map<IntRange, List<CraftReward>>> craftShopBySkill = new LinkedHashMap<Integer, Map<IntRange, List<CraftReward>>>();
+    Map<Integer, Map<IntRange, List<CraftReward>>> craftBundlesBySkill = new LinkedHashMap<Integer, Map<IntRange, List<CraftReward>>>();
+    Map<Integer, Map<IntRange, List<CraftReward>>> craftRecipesBySkill = new LinkedHashMap<Integer, Map<IntRange, List<CraftReward>>>();
     BonusItemGroup[] craftGroups;
     BonusItemGroup[] manastoneGroups;
     BonusItemGroup[] medalGroups;
@@ -147,7 +151,7 @@ public class ItemGroupsData {
     BonusItemGroup[] gatherGroups;
     BonusItemGroup[] enchantGroups;
     BonusItemGroup[] bossGroups;
-    Map<FoodType, FastSet<Integer>> petFood = new HashMap<FoodType, FastSet<Integer>>();
+    Map<FoodType, Set<Integer>> petFood = new HashMap<FoodType, Set<Integer>>();
     private int count = 0;
     private int petFoodCount = 0;
 
@@ -203,7 +207,7 @@ public class ItemGroupsData {
             if (food == null) {
                 continue;
             }
-            FastSet<Integer> itemIds = FastSet.newInstance();
+            Set<Integer> itemIds = new HashSet<>();
             itemIds.addAll(food.stream().map(ItemRaceEntry::getId).distinct().toList());
             petFood.put(foodType, itemIds);
             if (foodType != FoodType.EXCLUDES && foodType != FoodType.STINKY) {
@@ -213,8 +217,8 @@ public class ItemGroupsData {
         }
     }
 
-    void MapCraftReward(FastMap<Integer, FastMap<IntRange, List<CraftReward>>> dataHolder, CraftReward reward) {
-        FastMap<IntRange, List<CraftReward>> ranges;
+    void MapCraftReward(Map<Integer, Map<IntRange, List<CraftReward>>> dataHolder, CraftReward reward) {
+        Map<IntRange, List<CraftReward>> ranges;
         int lowerBound = 0, upperBound = 0;
 
         if (reward instanceof CraftRecipe) {
@@ -235,7 +239,7 @@ public class ItemGroupsData {
         if (dataHolder.containsKey(reward.getSkill())) {
             ranges = dataHolder.get(reward.getSkill());
         } else {
-            ranges = new FastMap<IntRange, List<CraftReward>>();
+            ranges = new LinkedHashMap<IntRange, List<CraftReward>>();
             dataHolder.put(reward.getSkill(), ranges);
         }
 
@@ -490,7 +494,7 @@ public class ItemGroupsData {
     }
 
     public boolean isFood(int itemId, FoodType foodType) {
-        FastSet<Integer> food = petFood.get(FoodType.EXCLUDES);
+        Set<Integer> food = petFood.get(FoodType.EXCLUDES);
         if (food.contains(itemId)) {
             return false;
         }

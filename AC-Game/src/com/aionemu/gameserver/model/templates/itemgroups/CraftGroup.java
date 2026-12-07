@@ -30,7 +30,7 @@
 package com.aionemu.gameserver.model.templates.itemgroups;
 
 import com.aionemu.gameserver.model.templates.rewards.CraftReward;
-import javolution.util.FastMap;
+import java.util.Map;
 import org.apache.commons.lang.math.IntRange;
 
 import java.util.ArrayList;
@@ -42,7 +42,7 @@ import java.util.Map.Entry;
  */
 public abstract class CraftGroup extends BonusItemGroup {
 
-    private FastMap<Integer, FastMap<IntRange, List<CraftReward>>> dataHolder;
+    private Map<Integer, Map<IntRange, List<CraftReward>>> dataHolder;
 
     public ItemRaceEntry[] getRewards(Integer skillId) {
         if (!dataHolder.containsKey(skillId)) {
@@ -72,14 +72,14 @@ public abstract class CraftGroup extends BonusItemGroup {
     /**
      * @return the dataHolder
      */
-    public FastMap<Integer, FastMap<IntRange, List<CraftReward>>> getDataHolder() {
+    public Map<Integer, Map<IntRange, List<CraftReward>>> getDataHolder() {
         return dataHolder;
     }
 
     /**
      * @param dataHolder the dataHolder to set
      */
-    public void setDataHolder(FastMap<Integer, FastMap<IntRange, List<CraftReward>>> dataHolder) {
+    public void setDataHolder(Map<Integer, Map<IntRange, List<CraftReward>>> dataHolder) {
         this.dataHolder = dataHolder;
     }
 }

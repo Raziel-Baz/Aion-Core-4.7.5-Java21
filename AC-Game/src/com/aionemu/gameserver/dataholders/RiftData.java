@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.rift.RiftLocation;
 import com.aionemu.gameserver.model.templates.rift.RiftTemplate;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.*;
@@ -47,7 +49,7 @@ public class RiftData {
     @XmlElement(name = "rift_location")
     private List<RiftTemplate> riftTemplates;
     @XmlTransient
-    private FastMap<Integer, RiftLocation> rift = new FastMap<Integer, RiftLocation>();
+    private Map<Integer, RiftLocation> rift = new LinkedHashMap<Integer, RiftLocation>();
 
     void afterUnmarshal(Unmarshaller u, Object parent) {
         for (RiftTemplate template : riftTemplates) {
@@ -59,7 +61,7 @@ public class RiftData {
         return rift.size();
     }
 
-    public FastMap<Integer, RiftLocation> getRiftLocations() {
+    public Map<Integer, RiftLocation> getRiftLocations() {
         return rift;
     }
 }

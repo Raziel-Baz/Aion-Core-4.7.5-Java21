@@ -29,8 +29,10 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.templates.walker.WalkerTemplate;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
@@ -59,7 +61,7 @@ public class WalkerData {
     @XmlElement(name = "walker_template")
     private List<WalkerTemplate> walkerlist;
     @XmlTransient
-    private FastMap<String, WalkerTemplate> walkerlistData = new FastMap<String, WalkerTemplate>();
+    private Map<String, WalkerTemplate> walkerlistData = new LinkedHashMap<String, WalkerTemplate>();
 
     void afterUnmarshal(Unmarshaller u, Object parent) {
         for (WalkerTemplate route : walkerlist) {

@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.ai.Ai;
 import com.aionemu.gameserver.model.templates.ai.AITemplate;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.XmlAccessType;
@@ -49,7 +51,7 @@ public class AIData {
 
     @XmlElement(name = "ai", type = Ai.class)
     private List<Ai> templates;
-    private FastMap<Integer, AITemplate> aiTemplate = new FastMap<Integer, AITemplate>();
+    private Map<Integer, AITemplate> aiTemplate = new LinkedHashMap<Integer, AITemplate>();
 
     /**
 	 * @param u  
@@ -66,7 +68,7 @@ public class AIData {
         return aiTemplate.size();
     }
 
-    public FastMap<Integer, AITemplate> getAiTemplate() {
+    public Map<Integer, AITemplate> getAiTemplate() {
         return aiTemplate;
     }
 }

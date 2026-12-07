@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.siege.*;
 import com.aionemu.gameserver.model.templates.siegelocation.SiegeLocationTemplate;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.*;
@@ -50,15 +52,15 @@ public class SiegeLocationData {
      * Map that contains skillId - SkillTemplate key-value pair
      */
     @XmlTransient
-    private FastMap<Integer, ArtifactLocation> artifactLocations = new FastMap<Integer, ArtifactLocation>();
+    private Map<Integer, ArtifactLocation> artifactLocations = new LinkedHashMap<Integer, ArtifactLocation>();
     @XmlTransient
-    private FastMap<Integer, FortressLocation> fortressLocations = new FastMap<Integer, FortressLocation>();
+    private Map<Integer, FortressLocation> fortressLocations = new LinkedHashMap<Integer, FortressLocation>();
     @XmlTransient
-    private FastMap<Integer, OutpostLocation> outpostLocations = new FastMap<Integer, OutpostLocation>();
+    private Map<Integer, OutpostLocation> outpostLocations = new LinkedHashMap<Integer, OutpostLocation>();
     @XmlTransient
-    private FastMap<Integer, SourceLocation> sourceLocations = new FastMap<Integer, SourceLocation>();
+    private Map<Integer, SourceLocation> sourceLocations = new LinkedHashMap<Integer, SourceLocation>();
     @XmlTransient
-    private FastMap<Integer, SiegeLocation> siegeLocations = new FastMap<Integer, SiegeLocation>();
+    private Map<Integer, SiegeLocation> siegeLocations = new LinkedHashMap<Integer, SiegeLocation>();
 
     void afterUnmarshal(Unmarshaller u, Object parent) {
         artifactLocations.clear();
@@ -100,23 +102,23 @@ public class SiegeLocationData {
         return siegeLocations.size();
     }
 
-    public FastMap<Integer, ArtifactLocation> getArtifacts() {
+    public Map<Integer, ArtifactLocation> getArtifacts() {
         return artifactLocations;
     }
 
-    public FastMap<Integer, FortressLocation> getFortress() {
+    public Map<Integer, FortressLocation> getFortress() {
         return fortressLocations;
     }
 
-    public FastMap<Integer, OutpostLocation> getOutpost() {
+    public Map<Integer, OutpostLocation> getOutpost() {
         return outpostLocations;
     }
 
-    public FastMap<Integer, SourceLocation> getSource() {
+    public Map<Integer, SourceLocation> getSource() {
         return sourceLocations;
     }
 
-    public FastMap<Integer, SiegeLocation> getSiegeLocations() {
+    public Map<Integer, SiegeLocation> getSiegeLocations() {
         return siegeLocations;
     }
 }

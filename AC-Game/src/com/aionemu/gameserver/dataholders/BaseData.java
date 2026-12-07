@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.base.BaseLocation;
 import com.aionemu.gameserver.model.templates.base.BaseTemplate;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.*;
@@ -47,7 +49,7 @@ public class BaseData {
     @XmlElement(name = "base_location")
     private List<BaseTemplate> baseTemplates;
     @XmlTransient
-    private FastMap<Integer, BaseLocation> base = new FastMap<Integer, BaseLocation>();
+    private Map<Integer, BaseLocation> base = new LinkedHashMap<Integer, BaseLocation>();
 
     /**
      * @param u
@@ -63,7 +65,7 @@ public class BaseData {
         return base.size();
     }
 
-    public FastMap<Integer, BaseLocation> getBaseLocations() {
+    public Map<Integer, BaseLocation> getBaseLocations() {
         return base;
     }
 }

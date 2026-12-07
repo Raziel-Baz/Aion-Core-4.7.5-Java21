@@ -29,10 +29,12 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.templates.InstanceCooltime;
 import com.aionemu.gameserver.services.instance.InstanceService;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 import org.joda.time.DateTime;
 
 import javax.xml.bind.Unmarshaller;
@@ -52,7 +54,7 @@ public class InstanceCooltimeData {
 
     @XmlElement(name = "instance_cooltime", required = true)
     protected List<InstanceCooltime> instanceCooltime;
-    private FastMap<Integer, InstanceCooltime> instanceCooltimes = new FastMap<Integer, InstanceCooltime>();
+    private Map<Integer, InstanceCooltime> instanceCooltimes = new LinkedHashMap<Integer, InstanceCooltime>();
     private HashMap<Integer, Integer> syncIdToMapId = new HashMap<Integer, Integer>();
 
     /**

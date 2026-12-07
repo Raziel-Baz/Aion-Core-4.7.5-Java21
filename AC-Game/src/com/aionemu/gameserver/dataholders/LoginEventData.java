@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.dataholders;
 
+import java.util.Map;
+
 import gnu.trove.map.hash.THashMap;
 
 import java.util.ArrayList;
@@ -43,7 +45,7 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlTransient;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import com.aionemu.gameserver.model.templates.login_event.LoginRewardTemplate;
 
@@ -60,7 +62,7 @@ public class LoginEventData {
 	private List<LoginRewardTemplate> login_reward;
 	
 	@XmlTransient
-	private FastMap<Integer, LoginRewardTemplate> reward = new FastMap<Integer, LoginRewardTemplate>();
+	private Map<Integer, LoginRewardTemplate> reward = new LinkedHashMap<Integer, LoginRewardTemplate>();
 	
 	@XmlTransient
 	private THashMap<Integer, LoginRewardTemplate> activeEvents = new THashMap<Integer, LoginRewardTemplate>();
@@ -94,7 +96,7 @@ public class LoginEventData {
 		return reward.size();
 	}
 
-	public FastMap<Integer, LoginRewardTemplate> getloginTemplate() {
+	public Map<Integer, LoginRewardTemplate> getloginTemplate() {
 		return reward;
 	}
 	
