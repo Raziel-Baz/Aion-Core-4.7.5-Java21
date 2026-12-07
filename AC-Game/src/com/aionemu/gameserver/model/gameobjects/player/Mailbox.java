@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.gameserver.model.gameobjects.Letter;
 import com.aionemu.gameserver.model.gameobjects.LetterType;
@@ -52,8 +52,8 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
  */
 public class Mailbox {
 
-    private Map<Integer, Letter> mails = new FastMap<Integer, Letter>().shared();
-    private Map<Integer, Letter> reserveMail = new FastMap<Integer, Letter>().shared();
+    private Map<Integer, Letter> mails = new ConcurrentHashMap<Integer, Letter>();
+    private Map<Integer, Letter> reserveMail = new ConcurrentHashMap<Integer, Letter>();
     private Player owner;
     public boolean isMailListUpdateRequired;
     // 0x00 - closed

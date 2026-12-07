@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.model.gameobjects;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.ai2.AI2;
 import com.aionemu.gameserver.ai2.AI2Engine;
 import com.aionemu.gameserver.controllers.CreatureController;
@@ -58,7 +60,7 @@ import com.aionemu.gameserver.taskmanager.tasks.PacketBroadcaster.BroadcastMode;
 import com.aionemu.gameserver.world.MapRegion;
 import com.aionemu.gameserver.world.WorldPosition;
 import com.aionemu.gameserver.world.zone.ZoneName;
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -81,8 +83,8 @@ public abstract class Creature extends VisibleObject {
     private int visualState = CreatureVisualState.VISIBLE.getId();
     private int seeState = CreatureSeeState.NORMAL.getId();
     private Skill castingSkill;
-    private FastMap<Integer, Long> skillCoolDowns;
-    private FastMap<Integer, Long> skillCoolDownsBase;
+    private Map<Integer, Long> skillCoolDowns;
+    private Map<Integer, Long> skillCoolDownsBase;
     private ObserveController observeController;
     private TransformModel transformModel;
     private final AggroList aggroList;
@@ -632,7 +634,7 @@ public abstract class Creature extends VisibleObject {
         }
 
         if (skillCoolDowns == null) {
-            skillCoolDowns = new FastMap<Integer, Long>().shared();
+            skillCoolDowns = new ConcurrentHashMap<Integer, Long>();
         }
         skillCoolDowns.put(cooldownId, time);
     }
@@ -640,7 +642,7 @@ public abstract class Creature extends VisibleObject {
     /**
      * @return the skillCoolDowns
      */
-    public FastMap<Integer, Long> getSkillCoolDowns() {
+    public Map<Integer, Long> getSkillCoolDowns() {
         return skillCoolDowns;
     }
 
@@ -671,7 +673,7 @@ public abstract class Creature extends VisibleObject {
         }
 
         if (skillCoolDownsBase == null) {
-            skillCoolDownsBase = new FastMap<Integer, Long>().shared();
+            skillCoolDownsBase = new ConcurrentHashMap<Integer, Long>();
         }
         skillCoolDownsBase.put(cooldownId, baseTime);
     }

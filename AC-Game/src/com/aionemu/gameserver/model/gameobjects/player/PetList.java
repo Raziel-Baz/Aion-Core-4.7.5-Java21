@@ -29,11 +29,13 @@
  */
 package com.aionemu.gameserver.model.gameobjects.player;
 
+import java.util.Map;
+
 import java.sql.Timestamp;
 import java.util.Collection;
 import java.util.List;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.gameserver.dao.PlayerPetsDAO;
@@ -46,7 +48,7 @@ public class PetList {
 
     private final Player player;
     private int lastUsedPetId;
-    private FastMap<Integer, PetCommonData> pets = new FastMap<Integer, PetCommonData>();
+    private Map<Integer, PetCommonData> pets = new LinkedHashMap<Integer, PetCommonData>();
 
     PetList(Player player) {
         this.player = player;

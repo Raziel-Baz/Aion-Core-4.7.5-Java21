@@ -29,14 +29,16 @@
  */
 package com.aionemu.gameserver.model.gameobjects.player;
 
-import javolution.util.FastMap;
+import java.util.Map;
+
+import java.util.LinkedHashMap;
 
 /**
  * @author Rolandas
  */
 public class HouseObjectCooldownList {
 
-    private FastMap<Integer, Long> houseObjectCooldowns;
+    private Map<Integer, Long> houseObjectCooldowns;
 
     HouseObjectCooldownList(Player owner) {
     }
@@ -67,17 +69,17 @@ public class HouseObjectCooldownList {
         return houseObjectCooldowns.get(objectId);
     }
 
-    public FastMap<Integer, Long> getHouseObjectCooldowns() {
+    public Map<Integer, Long> getHouseObjectCooldowns() {
         return houseObjectCooldowns;
     }
 
-    public void setHouseObjectCooldowns(FastMap<Integer, Long> houseObjectCooldowns) {
+    public void setHouseObjectCooldowns(Map<Integer, Long> houseObjectCooldowns) {
         this.houseObjectCooldowns = houseObjectCooldowns;
     }
 
     public void addHouseObjectCooldown(int objectId, int delay) {
         if (houseObjectCooldowns == null) {
-            houseObjectCooldowns = new FastMap<Integer, Long>();
+            houseObjectCooldowns = new LinkedHashMap<Integer, Long>();
         }
 
         long nextUseTime = System.currentTimeMillis() + (delay * 1000);

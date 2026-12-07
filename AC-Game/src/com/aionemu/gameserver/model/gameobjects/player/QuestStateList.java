@@ -29,12 +29,14 @@
  */
 package com.aionemu.gameserver.model.gameobjects.player;
 
+import java.util.List;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -86,8 +88,8 @@ public class QuestStateList {
         return _quests.values();
     }
 
-    public FastList<QuestState> getAllFinishedQuests() {
-        FastList<QuestState> completeQuestList = FastList.newInstance();
+    public List<QuestState> getAllFinishedQuests() {
+        List<QuestState> completeQuestList = new ArrayList<>();
         for (QuestState qs : _quests.values()) {
             if (qs.getStatus() == QuestStatus.COMPLETE) {
                 completeQuestList.add(qs);

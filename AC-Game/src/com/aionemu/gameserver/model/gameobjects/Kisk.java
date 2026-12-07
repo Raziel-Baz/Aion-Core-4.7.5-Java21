@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.model.gameobjects;
 
+import java.util.HashSet;
+
 import com.aionemu.gameserver.controllers.NpcController;
 import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -43,8 +45,8 @@ import com.aionemu.gameserver.services.SerialKillerService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.knownlist.Visitor;
-import javolution.util.FastList;
-import javolution.util.FastSet;
+import java.util.ArrayList;
+import java.util.Set;
 
 import java.util.List;
 import java.util.Set;
@@ -77,7 +79,7 @@ public class Kisk extends SummonedObject<Player> {
             this.kiskStatsTemplate = new KiskStatsTemplate();
         }
 
-        this.kiskMemberIds = new FastSet<Integer>(kiskStatsTemplate.getMaxMembers());
+        this.kiskMemberIds = new HashSet<Integer>();
         this.remainingResurrections = this.kiskStatsTemplate.getMaxResurrects();
         this.kiskSpawnTime = System.currentTimeMillis() / 1000;
         this.ownerLegion = owner.getLegion();
@@ -121,7 +123,7 @@ public class Kisk extends SummonedObject<Player> {
     }
 
     public List<Player> getCurrentMemberList() {
-        List<Player> currentMemberList = new FastList<Player>();
+        List<Player> currentMemberList = new ArrayList<Player>();
 
         for (int memberId : this.kiskMemberIds) {
             Player member = World.getInstance().findPlayer(memberId);

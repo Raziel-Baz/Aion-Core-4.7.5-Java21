@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.model.gameobjects.player;
 
-import javolution.util.FastMap;
+import java.util.Map;
+
+import java.util.LinkedHashMap;
 
 import com.aionemu.gameserver.network.aion.serverpackets.SM_INSTANCE_INFO;
 import com.aionemu.gameserver.utils.PacketSendUtility;
@@ -40,7 +42,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 public class PortalCooldownList {
 
     private Player owner;
-    private FastMap<Integer, Long> portalCooldowns;
+    private Map<Integer, Long> portalCooldowns;
 
     /**
      * @param owner
@@ -82,11 +84,11 @@ public class PortalCooldownList {
         return portalCooldowns.get(worldId);
     }
 
-    public FastMap<Integer, Long> getPortalCoolDowns() {
+    public Map<Integer, Long> getPortalCoolDowns() {
         return portalCooldowns;
     }
 
-    public void setPortalCoolDowns(FastMap<Integer, Long> portalCoolDowns) {
+    public void setPortalCoolDowns(Map<Integer, Long> portalCoolDowns) {
         this.portalCooldowns = portalCoolDowns;
     }
 
@@ -96,7 +98,7 @@ public class PortalCooldownList {
      */
     public void addPortalCooldown(int worldId, long useDelay) {
         if (portalCooldowns == null) {
-            portalCooldowns = new FastMap<Integer, Long>();
+            portalCooldowns = new LinkedHashMap<Integer, Long>();
         }
         portalCooldowns.put(worldId, useDelay);
 

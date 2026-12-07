@@ -37,7 +37,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -657,8 +657,8 @@ public class Equipment {
     /**
      * @return List<Item>
      */
-    /*public FastList<Item> getEquippedItemsWithoutStigma() {
-     FastList<Item> equippedItems = FastList.newInstance();
+    /*public List<Item> getEquippedItemsWithoutStigma() {
+     List<Item> equippedItems = new ArrayList<>();
      Item twoHanded = null;
      for (Item item : equipment.values()) {
      if (!ItemSlot.isStigma(item.getEquipmentSlot())) {
@@ -677,8 +677,8 @@ public class Equipment {
     /**
      * @return List<Item>
      */
-    /*public FastList<Item> getEquippedForApparence() {
-     FastList<Item> equippedItems = FastList.newInstance();
+    /*public List<Item> getEquippedForApparence() {
+     List<Item> equippedItems = new ArrayList<>();
      Item twoHanded = null;
      for (Item item : equipment.values()) {
      long slot = item.getEquipmentSlot();
@@ -697,8 +697,8 @@ public class Equipment {
     /**
      * @return List<Item>
      */
-    /* public FastList<Item> getEquippedItemsWithoutStigma() {
-     FastList<Item> equippedItems = FastList.newInstance();
+    /* public List<Item> getEquippedItemsWithoutStigma() {
+     List<Item> equippedItems = new ArrayList<>();
      for (Item item : equipment.values()) {
      if (!ItemSlot.isStigma(item.getEquipmentSlot())) {
      equippedItems.add(item);
@@ -706,10 +706,10 @@ public class Equipment {
      }
      return equippedItems;
      }*/
-    /*public FastMap<Integer, FastList<Item>> getEquippedItemsWithoutStigma() {
-        FastMap<Integer, FastList<Item>> equippedItemsMap = new FastMap<Integer, FastList<Item>>();
-        FastList<Item> equippedItems = FastList.newInstance();
-        FastList<Item> equippedItemsNewVersion = FastList.newInstance();
+    /*public Map<Integer, List<Item>> getEquippedItemsWithoutStigma() {
+        Map<Integer, List<Item>> equippedItemsMap = new LinkedHashMap<Integer, List<Item>>();
+        List<Item> equippedItems = new ArrayList<>();
+        List<Item> equippedItemsNewVersion = new ArrayList<>();
         Item twoHanded = null;
         Item twoHandedNewVersion = null;
         Item offTwoHanded = null;
@@ -736,8 +736,8 @@ public class Equipment {
         return equippedItemsMap;
     }
     
-    public FastList<Item> getEquippedItemsWithoutStigmaOld() {
-        FastList<Item> equippedItems = FastList.newInstance();
+    public List<Item> getEquippedItemsWithoutStigmaOld() {
+        List<Item> equippedItems = new ArrayList<>();
         Item twoHanded = null;
         Item offTwoHanded = null;
         for (Item item : equipment.values()) {
@@ -763,14 +763,14 @@ public class Equipment {
     }*/
 
     /**
-     * @return FastMap<Integer, Item>
+     * @return Map<Integer, Item>
      * Integer 1: appearance for before 4.5.0.18 / 2: appearance for after
      * 4.5.0.18
      */
-    /*public FastMap<Integer, FastList<Item>> getEquippedForApparence() {
-        FastMap<Integer, FastList<Item>> equippedItemsMap = new FastMap<Integer, FastList<Item>>();
-        FastList<Item> equippedItems = FastList.newInstance();
-        FastList<Item> equippedItemsNewVersion = FastList.newInstance();
+    /*public Map<Integer, List<Item>> getEquippedForApparence() {
+        Map<Integer, List<Item>> equippedItemsMap = new LinkedHashMap<Integer, List<Item>>();
+        List<Item> equippedItems = new ArrayList<>();
+        List<Item> equippedItemsNewVersion = new ArrayList<>();
         Item twoHanded = null;
         Item twoHandedNewVersion = null;
         for (Item item : equipment.values()) {
@@ -805,8 +805,8 @@ public class Equipment {
     /**
      * @return List<Item>
      */
-    public FastList<Item> getEquippedItemsWithoutStigma() {
-        FastList<Item> equippedItems = FastList.newInstance();
+    public List<Item> getEquippedItemsWithoutStigma() {
+        List<Item> equippedItems = new ArrayList<>();
         Item twoHanded = null;
         for (Item item : equipment.values()) {
             if (!ItemSlot.isStigma(item.getEquipmentSlot())) {
@@ -823,8 +823,8 @@ public class Equipment {
         return equippedItems;
     }
 
-    public FastList<Item> getEquippedItemsWithoutStigmaOld() {
-        FastList<Item> equippedItems = FastList.newInstance();
+    public List<Item> getEquippedItemsWithoutStigmaOld() {
+        List<Item> equippedItems = new ArrayList<>();
         Item twoHanded = null;
         Item offTwoHanded = null;
         for (Item item : equipment.values()) {
@@ -850,12 +850,12 @@ public class Equipment {
     }
 
     /**
-     * @return FastMap<Integer, Item>
+     * @return Map<Integer, Item>
      * Integer 1: appearance for before 4.5.0.18 / 2: appearance for after
      * 4.5.0.18
      */
-    public FastList<Item> getEquippedForApparence() {
-        FastList<Item> equippedItems = FastList.newInstance();
+    public List<Item> getEquippedForApparence() {
+        List<Item> equippedItems = new ArrayList<>();
         Item twoHanded = null;
         for (Item item : equipment.values()) {
             long slot = item.getEquipmentSlot();
