@@ -52,7 +52,7 @@ Antes de modificar o generar código en este repositorio, respeta estas reglas d
 4. **Pilas de red diferenciadas:** `AC-Commons` provee el motor NIO propio (`NioServer`) utilizado por `AC-Game` y `AC-Login`. En cambio, **`AC-Chat` utiliza Netty** para su capa de red.
 5. **Sin comunicación directa entre `AC-Login` y `AC-Chat`:** No existe enlace ni dependencia entre `AC-Login` y `AC-Chat`. Toda coordinación de estado de jugadores pasa por `AC-Game`.
 6. **Ubicación de `AL-EventEngine`:** No es un demonio externo ni administra tareas de `AC-Login`. Es una extensión de eventos in-game inicializada desde `AC-Game` mediante `EventManager.getInstance().Init()`.
-
+7. **Compilación en tiempo de ejecución (`data/scripts/`):** Maven (`pom.xml`) únicamente compila el código fuente bajo `src/`. Todo el código dentro de `AC-Game/data/scripts/` y `AC-Login/data/scripts/` (incluyendo las implementaciones `MySQL5*DAO.java`, handlers de misiones, IA de NPCs y comandos administrativos) se compila dinámicamente al arrancar el servidor mediante `ScriptService`. Cualquier cambio en las firmas de métodos (tipos de retorno o parámetros) de clases base en `src/` romperá el arranque del servidor si no se mantiene compatibilidad exacta con `data/scripts/`.
 ---
 
 ## 3. Detalle por Módulo
