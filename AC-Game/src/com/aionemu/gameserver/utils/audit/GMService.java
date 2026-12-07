@@ -35,7 +35,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import com.aionemu.gameserver.configs.administration.AdminConfig;
 import com.aionemu.gameserver.configs.main.CustomConfig;
@@ -59,7 +59,7 @@ public class GMService {
         return SingletonHolder.instance;
     }
 
-    private Map<Integer, Player> gms = new FastMap<Integer, Player>();
+    private Map<Integer, Player> gms = new LinkedHashMap<Integer, Player>();
     private boolean announceAny = false;
     private List<Byte> announceList;
 

@@ -35,7 +35,7 @@ import com.aionemu.commons.scripting.classlistener.ScheduledTaskClassListener;
 import com.aionemu.commons.scripting.scriptmanager.ScriptManager;
 import com.aionemu.gameserver.GameServerError;
 import com.aionemu.gameserver.configs.main.GSConfig;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,7 +50,7 @@ public class LanguageHandler {
 
     private static final File LANGUAGE_DESCRIPTOR_FILE = new File("./data/scripts/system/languages.xml");
     private static Logger log = LoggerFactory.getLogger(Language.class);
-    private Map<String, Language> languages = new FastMap<String, Language>();
+    private Map<String, Language> languages = new LinkedHashMap<String, Language>();
     private Language language;
     private static final LanguageHandler instance = new LanguageHandler();
     private ScriptManager sm = new ScriptManager();
