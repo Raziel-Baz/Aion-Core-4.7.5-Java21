@@ -29,16 +29,18 @@
  */
 package com.aionemu.gameserver.model.instance.instancereward;
 
+import java.util.List;
+
 import com.aionemu.gameserver.model.instance.InstanceScoreType;
 import com.aionemu.gameserver.model.instance.playerreward.InstancePlayerReward;
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 /**
  * @author xTz
  */
 public class InstanceReward<T extends InstancePlayerReward> {
 
-    protected FastList<T> instanceRewards = new FastList<T>();
+    protected List<T> instanceRewards = new ArrayList<T>();
     private InstanceScoreType instanceScoreType = InstanceScoreType.START_PROGRESS;
     protected Integer mapId;
     protected int instanceId;
@@ -48,7 +50,7 @@ public class InstanceReward<T extends InstancePlayerReward> {
         this.instanceId = instanceId;
     }
 
-    public FastList<T> getInstanceRewards() {
+    public List<T> getInstanceRewards() {
         return instanceRewards;
     }
 

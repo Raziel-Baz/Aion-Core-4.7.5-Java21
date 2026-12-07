@@ -42,7 +42,7 @@ import com.aionemu.gameserver.services.teleport.TeleportService2;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.knownlist.Visitor;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.apache.commons.lang.mutable.MutableInt;
 
 import java.util.Comparator;
@@ -64,7 +64,7 @@ public class EternalBastionWarReward extends InstanceReward<EternalBastionWarPla
     private MutableInt asmodiansPoints = new MutableInt(0);
     private MutableInt elyosPoins = new MutableInt(0);
     private Race race;
-    private FastList<EternalBastionGroupReward> groups = new FastList<EternalBastionGroupReward>();
+    private List<EternalBastionGroupReward> groups = new ArrayList<EternalBastionGroupReward>();
     private Point3D asmodiansStartPosition;
     private Point3D elyosStartPosition;
     private final byte buffId;
@@ -101,8 +101,8 @@ public class EternalBastionWarReward extends InstanceReward<EternalBastionWarPla
         return null;
     }
 
-    public FastList<Player> getPlayersInside(EternalBastionGroupReward group) {
-        FastList<Player> players = new FastList<Player>();
+    public List<Player> getPlayersInside(EternalBastionGroupReward group) {
+        List<Player> players = new ArrayList<Player>();
         for (Player playerInside : instance.getPlayersInside()) {
             if (group.containPlayer(playerInside.getObjectId())) {
                 players.add(playerInside);
@@ -115,7 +115,7 @@ public class EternalBastionWarReward extends InstanceReward<EternalBastionWarPla
         groups.add(reward);
     }
 
-    public FastList<EternalBastionGroupReward> getGroups() {
+    public List<EternalBastionGroupReward> getGroups() {
         return groups;
     }
 

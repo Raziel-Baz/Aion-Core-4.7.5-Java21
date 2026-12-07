@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.model.instance.packetfactory;
 
+import java.util.List;
+
 import java.util.concurrent.Future;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.ai2.NpcAI2;
@@ -58,7 +60,7 @@ import com.aionemu.gameserver.world.knownlist.Visitor;
  */
 public class IdgelDomePacketsHandler {
 
-	private final FastList<Future<?>> idgelTask = FastList.newInstance();
+	private final List<Future<?>> idgelTask = new ArrayList<>();
 	
 	private WorldMapInstance instance;
 	private IdgelDomeReward idr;
@@ -335,9 +337,9 @@ public class IdgelDomePacketsHandler {
     {
     	isInstanceDestroyed = true;
     	
-        for (FastList.Node<Future<?>> n = idgelTask.head(), end = idgelTask.tail(); (n = n.getNext()) != end; ) {
-            if (n.getValue() != null) {
-                n.getValue().cancel(true);
+        for (Future<?> task : idgelTask) {
+            if (task != null) {
+                task.cancel(true);
             }
         }
     }
