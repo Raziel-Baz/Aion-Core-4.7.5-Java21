@@ -35,7 +35,7 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Collections2;
 import java.util.Collection;
 import java.util.List;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pirate.events.enums.EventPlayerLevel;
@@ -48,7 +48,7 @@ import pirate.events.enums.EventType;
 public abstract class SinglePlayerHolder extends BaseEventHolder {
 
     protected static final Logger log = LoggerFactory.getLogger(SinglePlayerHolder.class);
-    protected List<Player> allPlayers = new FastList<Player>();
+    protected List<Player> allPlayers = new ArrayList<Player>();
 
     public SinglePlayerHolder(int index, EventType etype, EventPlayerLevel epl) {
         super(index, etype, epl);

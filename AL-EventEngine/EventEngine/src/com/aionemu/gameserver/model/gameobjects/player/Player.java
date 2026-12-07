@@ -29,6 +29,12 @@
  */
 package com.aionemu.gameserver.model.gameobjects.player;
 
+import java.util.LinkedHashMap;
+
+import java.util.concurrent.ConcurrentHashMap;
+
+import java.util.List;
+
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.gameserver.configs.administration.AdminConfig;
 import com.aionemu.gameserver.configs.main.MembershipConfig;
@@ -113,8 +119,8 @@ import com.aionemu.gameserver.utils.rates.RegularRates;
 import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.WorldPosition;
 import com.aionemu.gameserver.world.zone.ZoneInstance;
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.Map;
 
 import java.sql.Timestamp;
 import java.util.*;
@@ -789,8 +795,8 @@ public class Player extends Creature {
 	 *
 	 * @return
 	 */
-	public FastList<Item> getAllItems() {
-		FastList<Item> items = FastList.newInstance();
+	public List<Item> getAllItems() {
+		List<Item> items = new ArrayList<>();
 		items.addAll(this.inventory.getItemsWithKinah());
 		if (this.regularWarehouse != null) {
 			items.addAll(this.regularWarehouse.getItemsWithKinah());
@@ -1421,7 +1427,7 @@ public class Player extends Creature {
 	 */
 	public void addItemCoolDown(int delayId, long time, int useDelay) {
 		if (itemCoolDowns == null) {
-			itemCoolDowns = new FastMap<Integer, ItemCooldown>().shared();
+			itemCoolDowns = new ConcurrentHashMap<Integer, ItemCooldown>();
 		}
 
 		itemCoolDowns.put(delayId, new ItemCooldown(time, useDelay));
@@ -2099,7 +2105,7 @@ public class Player extends Creature {
 	}
 
 	private PlayerVarsDAO daoVars = DAOManager.getDAO(PlayerVarsDAO.class);
-	private Map<String, Object> vars = FastMap.newInstance();
+	private Map<String, Object> vars = new LinkedHashMap<>();
 
 	public boolean hasVar(String key) {
 		return vars.containsKey(key);

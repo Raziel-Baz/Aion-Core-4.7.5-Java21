@@ -29,6 +29,8 @@
  */
 package system.handlers.instance.f14events;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.aionemu.gameserver.instance.handlers.GeneralEventHandler;
 import com.aionemu.gameserver.model.ChatType;
 import com.aionemu.gameserver.model.EmotionType;
@@ -52,8 +54,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pirate.events.EventScore;
@@ -74,17 +76,17 @@ public class BaseEventHandler extends GeneralEventHandler {
     protected List<EventScore> score;
     protected long StartTime;
     protected long InstanceTime;
-    protected FastMap<Integer, ScheduledFuture> prestartTasks;
+    protected Map<Integer, ScheduledFuture> prestartTasks;
     protected List<Player> players;
 
     @Override
     public void onInstanceCreate(WorldMapInstance instance) {
         super.onInstanceCreate(instance);
-        this.score = new FastList<EventScore>();
+        this.score = new ArrayList<EventScore>();
         this.StartTime = System.currentTimeMillis() + this.waitingTime * 1000;
         this.InstanceTime = this.StartTime;
-        this.players = new FastList<Player>();
-        this.prestartTasks = new FastMap<Integer, ScheduledFuture>().shared();
+        this.players = new ArrayList<Player>();
+        this.prestartTasks = new ConcurrentHashMap<Integer, ScheduledFuture>();
     }
 
 /*

@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.services.instance;
 
+import java.util.List;
+
 import java.util.Iterator;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,8 +71,8 @@ import pirate.events.holders.IEventHolder;
 public class InstanceService {
 
 	private static final Logger log = LoggerFactory.getLogger("INSTANCE_LOG");
-	private static final FastList<Integer> instanceAggro = new FastList<Integer>();
-	private static final FastList<Integer> instanceCoolDownFilter = new FastList<Integer>();
+	private static final List<Integer> instanceAggro = new ArrayList<Integer>();
+	private static final List<Integer> instanceCoolDownFilter = new ArrayList<Integer>();
     private static final int SOLO_INSTANCES_DESTROY_DELAY = 10 * 60 * 1000; // 10 minutes
 
 	public static void load() {

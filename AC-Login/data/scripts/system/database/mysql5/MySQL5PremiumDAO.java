@@ -29,10 +29,12 @@
  */
 package mysql5;
 
+import java.util.List;
+
 import com.aionemu.commons.database.DB;
 import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.loginserver.dao.PremiumDAO;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,7 +65,7 @@ public class MySQL5PremiumDAO extends PremiumDAO {
             DB.close(st);
         }
 
-        FastList<Integer> rewarded = FastList.newInstance();
+        List<Integer> rewarded = new ArrayList<>();
         st = DB.prepareStatement("SELECT uniqId,points FROM account_rewards WHERE accountId=? AND rewarded=0");
         try {
             st.setInt(1, accountId);

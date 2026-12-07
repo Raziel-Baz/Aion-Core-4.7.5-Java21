@@ -37,7 +37,7 @@ import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 /**
  *
@@ -68,7 +68,7 @@ public class EventRewardItemGroup {
             this.items = new ArrayList<EventRewardItem>();
         }
         if (this.isRandom) {
-            List<EventRewardItem> result = new FastList<EventRewardItem>(items);
+            List<EventRewardItem> result = new ArrayList<EventRewardItem>(items);
             while (result.size() > this.randomCount) {
                 result.remove(Rnd.get(0, result.size() - 1));
             }

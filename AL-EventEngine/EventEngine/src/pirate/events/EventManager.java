@@ -29,6 +29,8 @@
  */
 package pirate.events;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 import pirate.events.enums.EventType;
 import com.aionemu.commons.services.CronService;
 import com.aionemu.gameserver.model.TeleportAnimation;
@@ -50,8 +52,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ScheduledFuture;
 import java.sql.Timestamp;
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pirate.events.enums.EventPlayerLevel;
@@ -82,7 +84,7 @@ public class EventManager {
         this.events = new EnumMap<EventType, Boolean>(EventType.class);
         this.endRegTasks = new EnumMap<EventType, ScheduledFuture>(EventType.class);
         this.playedPlayers = new EnumMap<EventType, Map<Integer, PlayerInfo>>(EventType.class);
-        this.holders = new FastList<IEventHolder>();
+        this.holders = new ArrayList<IEventHolder>();
     }
 
     public void Init() {
@@ -91,7 +93,7 @@ public class EventManager {
                 continue;
             }
             this.events.put(et, false);
-            this.playedPlayers.put(et, new FastMap<Integer, PlayerInfo>().shared());
+            this.playedPlayers.put(et, new ConcurrentHashMap<Integer, PlayerInfo>());
             CronService.getInstance().schedule(new Runnable() {
                 @Override
                 public void run() {
@@ -465,7 +467,7 @@ public class EventManager {
             log.info("[EventManager] Player: {} add to played list. Time in: {} Next time in: {}",
                     new Object[]{p.getName(), new Timestamp(pi.lastEntryTime).toString(), new Timestamp(pi.nextEntryTime).toString()});
         } else {
-            Map<Integer, PlayerInfo> plrs = new FastMap<Integer, PlayerInfo>().shared();
+            Map<Integer, PlayerInfo> plrs = new ConcurrentHashMap<Integer, PlayerInfo>();
             PlayerInfo pi = new PlayerInfo(p.getObjectId(), etype.getEventTemplate().getReentryCooldown());
             plrs.put(p.getObjectId(), pi);
             log.info("[EventManager] Player: {} add to played list. Time in: {} Next time in: {}",

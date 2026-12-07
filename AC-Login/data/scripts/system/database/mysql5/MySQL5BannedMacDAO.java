@@ -29,10 +29,12 @@
  */
 package mysql5;
 
+import java.util.LinkedHashMap;
+
 import com.aionemu.commons.database.DB;
 import com.aionemu.loginserver.dao.BannedMacDAO;
 import com.aionemu.loginserver.model.base.BannedMacEntry;
-import javolution.util.FastMap;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,7 +52,7 @@ public class MySQL5BannedMacDAO extends BannedMacDAO {
 
     @Override
     public Map<String, BannedMacEntry> load() {
-        Map<String, BannedMacEntry> map = new FastMap<String, BannedMacEntry>();
+        Map<String, BannedMacEntry> map = new LinkedHashMap<String, BannedMacEntry>();
         PreparedStatement ps = DB.prepareStatement("SELECT `address`,`time`,`details` FROM `banned_mac`");
         try {
             ResultSet rs = ps.executeQuery();
