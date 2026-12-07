@@ -35,7 +35,8 @@ import com.aionemu.gameserver.model.templates.QuestTemplate;
 import com.aionemu.gameserver.model.templates.quest.QuestKill;
 import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.handlers.template.MonsterHunt;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import javax.xml.bind.annotation.*;
 import java.util.HashSet;
@@ -67,7 +68,7 @@ public class MonsterHuntData extends XMLQuest {
 
     @Override
     public void register(QuestEngine questEngine) {
-        FastMap<Monster, Set<Integer>> monsterNpcs = new FastMap<Monster, Set<Integer>>();
+        Map<Monster, Set<Integer>> monsterNpcs = new LinkedHashMap<Monster, Set<Integer>>();
         QuestTemplate questTemplate = DataManager.QUEST_DATA.getQuestById(id);
         for (Monster m : monster) {
             if (CustomConfig.QUESTDATA_MONSTER_KILLS) {

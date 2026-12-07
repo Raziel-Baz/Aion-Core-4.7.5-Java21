@@ -32,7 +32,8 @@ package com.aionemu.gameserver.questEngine.handlers.template;
 import java.util.List;
 import java.util.Set;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import com.aionemu.gameserver.configs.main.GroupConfig;
 import com.aionemu.gameserver.dataholders.DataManager;
@@ -60,7 +61,7 @@ public class MentorMonsterHunt extends MonsterHunt {
      * @param endNpc
      * @param monsters
      */
-    public MentorMonsterHunt(int questId, List<Integer> startNpcIds, List<Integer> endNpcIds, FastMap<Monster, Set<Integer>> monsters, int menteMinLevel, int menteMaxLevel) {
+    public MentorMonsterHunt(int questId, List<Integer> startNpcIds, List<Integer> endNpcIds, Map<Monster, Set<Integer>> monsters, int menteMinLevel, int menteMaxLevel) {
         super(questId, startNpcIds, endNpcIds, monsters, 0, 0, null, 0);
         this.menteMinLevel = menteMinLevel;
         this.menteMaxLevel = menteMaxLevel;

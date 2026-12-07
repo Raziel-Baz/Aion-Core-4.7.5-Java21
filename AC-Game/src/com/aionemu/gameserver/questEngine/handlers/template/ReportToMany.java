@@ -34,7 +34,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import com.aionemu.gameserver.model.DialogAction;
 import com.aionemu.gameserver.model.gameobjects.Item;
@@ -59,7 +60,7 @@ public class ReportToMany extends QuestHandler {
     private final int startDialog;
     private final int endDialog;
     private final int maxVar;
-    private final FastMap<Integer, NpcInfos> npcInfos;
+    private final Map<Integer, NpcInfos> npcInfos;
     private boolean mission;
 
     /**
@@ -70,7 +71,7 @@ public class ReportToMany extends QuestHandler {
      * @param endDialog
      * @param maxVar
      */
-    public ReportToMany(int questId, int startItem, List<Integer> startNpcIds, List<Integer> endNpcIds, FastMap<Integer, NpcInfos> npcInfos,
+    public ReportToMany(int questId, int startItem, List<Integer> startNpcIds, List<Integer> endNpcIds, Map<Integer, NpcInfos> npcInfos,
                         int startDialog, int endDialog, int maxVar, boolean mission) {
         super(questId);
         this.startItem = startItem;

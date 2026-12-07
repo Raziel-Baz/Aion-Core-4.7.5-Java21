@@ -36,7 +36,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.DialogAction;
@@ -58,10 +59,10 @@ public class KillSpawned extends QuestHandler {
     private final int questId;
     private final Set<Integer> startNpcs = new HashSet<Integer>();
     private final Set<Integer> endNpcs = new HashSet<Integer>();
-    private final FastMap<List<Integer>, SpawnedMonster> spawnedMonsters;
+    private final Map<List<Integer>, SpawnedMonster> spawnedMonsters;
     private TIntArrayList spawnerObjects;
 
-    public KillSpawned(int questId, List<Integer> startNpcIds, List<Integer> endNpcIds, FastMap<List<Integer>, SpawnedMonster> spawnedMonsters) {
+    public KillSpawned(int questId, List<Integer> startNpcIds, List<Integer> endNpcIds, Map<List<Integer>, SpawnedMonster> spawnedMonsters) {
         super(questId);
         this.questId = questId;
         this.startNpcs.addAll(startNpcIds);

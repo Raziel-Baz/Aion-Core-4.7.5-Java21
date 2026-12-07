@@ -31,7 +31,8 @@ package com.aionemu.gameserver.questEngine.handlers.models;
 
 import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.handlers.template.KillSpawned;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
@@ -51,7 +52,7 @@ public class KillSpawnedData extends MonsterHuntData {
 
     @Override
     public void register(QuestEngine questEngine) {
-        FastMap<List<Integer>, SpawnedMonster> spawnedMonsters = new FastMap<List<Integer>, SpawnedMonster>();
+        Map<List<Integer>, SpawnedMonster> spawnedMonsters = new LinkedHashMap<List<Integer>, SpawnedMonster>();
         for (SpawnedMonster m : spawnedMonster) {
             spawnedMonsters.put(m.getNpcIds(), m);
         }

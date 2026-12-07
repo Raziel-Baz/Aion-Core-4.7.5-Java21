@@ -31,7 +31,8 @@ package com.aionemu.gameserver.questEngine.handlers.models;
 
 import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.handlers.template.SkillUse;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import javax.xml.bind.annotation.*;
 import java.util.List;
@@ -52,7 +53,7 @@ public class SkillUseData extends XMLQuest {
 
     @Override
     public void register(QuestEngine questEngine) {
-        FastMap<List<Integer>, QuestSkillData> questSkills = new FastMap<List<Integer>, QuestSkillData>();
+        Map<List<Integer>, QuestSkillData> questSkills = new LinkedHashMap<List<Integer>, QuestSkillData>();
         for (QuestSkillData qsd : skills) {
             questSkills.put(qsd.getSkillIds(), qsd);
         }

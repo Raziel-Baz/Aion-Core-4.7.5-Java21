@@ -32,7 +32,8 @@ package com.aionemu.gameserver.questEngine.handlers.template;
 import java.util.Iterator;
 import java.util.List;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import com.aionemu.gameserver.model.DialogAction;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -50,9 +51,9 @@ public class SkillUse extends QuestHandler {
     private final int questId;
     private final int startNpc;
     private final int endNpc;
-    private final FastMap<List<Integer>, QuestSkillData> qsd;
+    private final Map<List<Integer>, QuestSkillData> qsd;
 
-    public SkillUse(int questId, int startNpc, int endNpc, FastMap<List<Integer>, QuestSkillData> qsd) {
+    public SkillUse(int questId, int startNpc, int endNpc, Map<List<Integer>, QuestSkillData> qsd) {
         super(questId);
         this.questId = questId;
         this.startNpc = startNpc;
