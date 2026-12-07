@@ -29,7 +29,8 @@
  */
 package com.aionemu.gameserver.controllers;
 
-import javolution.util.FastMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.gameserver.controllers.observer.RoadObserver;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
@@ -41,7 +42,7 @@ import com.aionemu.gameserver.model.road.Road;
  */
 public class RoadController extends VisibleObjectController<Road> {
 
-    FastMap<Integer, RoadObserver> observed = new FastMap<Integer, RoadObserver>().shared();
+    Map<Integer, RoadObserver> observed = new ConcurrentHashMap<Integer, RoadObserver>();
 
     @Override
     public void see(VisibleObject object) {

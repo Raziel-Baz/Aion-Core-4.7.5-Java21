@@ -44,7 +44,7 @@ import com.aionemu.gameserver.model.team2.group.PlayerGroup;
 import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
 import com.aionemu.gameserver.utils.MathUtil;
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -57,7 +57,7 @@ import java.util.Map;
 public class AggroList {
 
     protected final Creature owner;
-    private FastMap<Integer, AggroInfo> aggroList = new FastMap<Integer, AggroInfo>().shared();
+    private Map<Integer, AggroInfo> aggroList = new ConcurrentHashMap<Integer, AggroInfo>();
 
     public AggroList(Creature owner) {
         this.owner = owner;
@@ -222,8 +222,7 @@ public class AggroList {
         Creature mostHated = null;
         int maxHate = 0;
 
-        for (FastMap.Entry<Integer, AggroInfo> e = aggroList.head(), mapEnd = aggroList.tail(); (e = e.getNext()) != mapEnd; ) {
-            AggroInfo ai = e.getValue();
+        for (AggroInfo ai : aggroList.values()) {
             if (ai == null) {
                 continue;
             }

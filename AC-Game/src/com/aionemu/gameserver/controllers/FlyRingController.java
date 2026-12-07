@@ -29,7 +29,8 @@
  */
 package com.aionemu.gameserver.controllers;
 
-import javolution.util.FastMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.gameserver.controllers.observer.FlyRingObserver;
 import com.aionemu.gameserver.model.flyring.FlyRing;
@@ -41,7 +42,7 @@ import com.aionemu.gameserver.model.gameobjects.player.Player;
  */
 public class FlyRingController extends VisibleObjectController<FlyRing> {
 
-    FastMap<Integer, FlyRingObserver> observed = new FastMap<Integer, FlyRingObserver>().shared();
+    Map<Integer, FlyRingObserver> observed = new ConcurrentHashMap<Integer, FlyRingObserver>();
 
     @Override
     public void see(VisibleObject object) {

@@ -29,7 +29,8 @@
  */
 package com.aionemu.gameserver.controllers;
 
-import javolution.util.FastMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.gameserver.controllers.observer.ActionObserver;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
@@ -46,7 +47,7 @@ import com.aionemu.gameserver.world.World;
  */
 public class ShieldController extends VisibleObjectController<Shield> {
 
-    FastMap<Integer, ActionObserver> observed = new FastMap<Integer, ActionObserver>().shared();
+    Map<Integer, ActionObserver> observed = new ConcurrentHashMap<Integer, ActionObserver>();
 
     @Override
     public void see(VisibleObject object) {
@@ -84,7 +85,7 @@ public class ShieldController extends VisibleObjectController<Shield> {
     }
 
     public void disable() {
-        for (FastMap.Entry<Integer, ActionObserver> e = observed.head(), mapEnd = observed.tail(); (e = e.getNext()) != mapEnd; ) {
+        for (Map.Entry<Integer, ActionObserver> e : observed.entrySet()) {
             ActionObserver observer = observed.remove(e.getKey());
             Player player = World.getInstance().findPlayer(e.getKey());
             if (player != null) {

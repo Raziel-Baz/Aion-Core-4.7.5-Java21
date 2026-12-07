@@ -29,7 +29,8 @@
  */
 package com.aionemu.gameserver.controllers;
 
-import javolution.util.FastMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,7 +84,7 @@ import com.aionemu.gameserver.world.zone.ZoneUpdateService;
 public abstract class CreatureController<T extends Creature> extends VisibleObjectController<Creature> {
 
     private static final Logger log = LoggerFactory.getLogger(CreatureController.class);
-    private FastMap<Integer, Future<?>> tasks = new FastMap<Integer, Future<?>>().shared();
+    private Map<Integer, Future<?>> tasks = new ConcurrentHashMap<Integer, Future<?>>();
     private int SimpleAttackType; //0=Ground Attacks  |  1=Air Attacks (v4.7.5.17)
     
     

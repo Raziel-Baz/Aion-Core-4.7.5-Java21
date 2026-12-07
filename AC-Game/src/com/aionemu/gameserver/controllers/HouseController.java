@@ -29,7 +29,8 @@
  */
 package com.aionemu.gameserver.controllers;
 
-import javolution.util.FastMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import java.util.List;
 
@@ -61,7 +62,7 @@ import com.aionemu.gameserver.world.World;
  */
 public class HouseController extends VisibleObjectController<House> {
 
-    FastMap<Integer, ActionObserver> observed = new FastMap<Integer, ActionObserver>().shared();
+    Map<Integer, ActionObserver> observed = new ConcurrentHashMap<Integer, ActionObserver>();
 
     @Override
     public void see(VisibleObject object) {

@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.controllers;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import java.util.Collection;
 import java.util.List;
@@ -63,9 +65,9 @@ import com.aionemu.gameserver.skillengine.model.Skill;
 public class ObserveController {
 
     private ReentrantLock lock = new ReentrantLock();
-    protected Collection<ActionObserver> observers = new FastList<ActionObserver>(0).shared();
-    protected FastList<ActionObserver> onceUsedObservers = new FastList<ActionObserver>(0);
-    protected Collection<AttackCalcObserver> attackCalcObservers = new FastList<AttackCalcObserver>(0).shared();
+    protected Collection<ActionObserver> observers = new CopyOnWriteArrayList<ActionObserver>();
+    protected List<ActionObserver> onceUsedObservers = new ArrayList<ActionObserver>();
+    protected Collection<AttackCalcObserver> attackCalcObservers = new CopyOnWriteArrayList<AttackCalcObserver>();
 
     /**
      * Once used observer add to observerController. If observer notify will be

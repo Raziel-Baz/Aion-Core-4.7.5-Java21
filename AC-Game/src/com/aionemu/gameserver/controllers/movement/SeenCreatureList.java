@@ -29,7 +29,8 @@
  */
 package com.aionemu.gameserver.controllers.movement;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 
 /**
@@ -37,11 +38,11 @@ import com.aionemu.gameserver.model.gameobjects.Creature;
  */
 public class SeenCreatureList {
 
-    private FastMap<Integer, Creature> seenCreatures;
+    private Map<Integer, Creature> seenCreatures;
 
     public boolean add(Creature creature) {
         if (seenCreatures == null) {
-            seenCreatures = FastMap.newInstance();
+            seenCreatures = new LinkedHashMap<>();
         }
         return seenCreatures.putIfAbsent(creature.getObjectId(), creature) == null;
     }

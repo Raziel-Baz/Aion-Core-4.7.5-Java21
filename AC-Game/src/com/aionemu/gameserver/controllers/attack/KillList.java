@@ -30,7 +30,8 @@
 package com.aionemu.gameserver.controllers.attack;
 
 import com.aionemu.gameserver.configs.main.CustomConfig;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -41,10 +42,10 @@ import java.util.List;
  */
 public class KillList {
 
-    private FastMap<Integer, List<Long>> killList;
+    private Map<Integer, List<Long>> killList;
 
     public KillList() {
-        killList = new FastMap<Integer, List<Long>>();
+        killList = new LinkedHashMap<Integer, List<Long>>();
     }
 
     /**

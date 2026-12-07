@@ -32,7 +32,7 @@ package com.aionemu.gameserver.controllers.effect;
 
 import com.google.common.base.Predicate;
 import com.google.common.collect.Collections2;
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import java.util.Map;
 import java.util.Iterator;
@@ -59,9 +59,9 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 public class EffectController {
 
     private Creature owner;
-    protected Map<String, Effect> passiveEffectMap = new FastMap<String, Effect>().shared();
-    protected Map<String, Effect> noshowEffects = new FastMap<String, Effect>().shared();
-    protected Map<String, Effect> abnormalEffectMap = new FastMap<String, Effect>().shared();
+    protected Map<String, Effect> passiveEffectMap = new ConcurrentHashMap<String, Effect>();
+    protected Map<String, Effect> noshowEffects = new ConcurrentHashMap<String, Effect>();
+    protected Map<String, Effect> abnormalEffectMap = new ConcurrentHashMap<String, Effect>();
     private final Lock lock = new ReentrantLock();
     protected int abnormals;
     private boolean isUnderShield = false;
