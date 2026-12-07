@@ -32,7 +32,8 @@ package com.aionemu.gameserver.world.container;
 import java.util.Collection;
 import java.util.Iterator;
 
-import javolution.util.FastMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,18 +51,12 @@ import com.aionemu.gameserver.world.knownlist.Visitor;
 public class PlayerContainer implements Iterable<Player> {
 
     private static final Logger log = LoggerFactory.getLogger(PlayerContainer.class);
-    private final FastMap<String, Player> playersByName = new FastMap<String, Player>().shared();    
-    private final FastMap<Integer, Player> playersById = new FastMap<Integer, Player>().shared();
+    private final Map<String, Player> playersByName = new ConcurrentHashMap<String, Player>();    
+    private final Map<Integer, Player> playersById = new ConcurrentHashMap<Integer, Player>();
 
     public void doOnAllPlayers(Visitor<Player> visitor) {
         try {
-            for (FastMap.Entry<Integer, Player> e = playersById.head(), mapEnd = playersById.tail(); (e = e.getNext()) != mapEnd; ) {
-            	Player player = null;
-            	try {
-            		player = e.getValue();
-            	} catch (Exception ex) {
-            		player = null;
-            	}
+            for (Player player : playersById.values()) {
                 if (player != null) {
                 	if (player.getRace().isPlayerRace()) {
                 		visitor.visit(player);

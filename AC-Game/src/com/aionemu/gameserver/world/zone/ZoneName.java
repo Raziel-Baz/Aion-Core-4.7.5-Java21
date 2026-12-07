@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.world.zone;
 
-import javolution.util.FastMap;
+import java.util.Map;
+
+import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,7 +41,7 @@ import org.slf4j.LoggerFactory;
 public final class ZoneName {
 
     private final static Logger log = LoggerFactory.getLogger(ZoneName.class);
-    private static final FastMap<String, ZoneName> zoneNames = new FastMap<String, ZoneName>();
+    private static final Map<String, ZoneName> zoneNames = new LinkedHashMap<String, ZoneName>();
     public static final String NONE = "NONE";
     public static final String ABYSS_CASTLE = "_ABYSS_CASTLE_AREA_";
 

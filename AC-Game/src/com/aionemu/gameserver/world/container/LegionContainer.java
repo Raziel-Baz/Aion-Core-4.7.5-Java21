@@ -31,7 +31,7 @@ package com.aionemu.gameserver.world.container;
 
 import com.aionemu.gameserver.model.team.legion.Legion;
 import com.aionemu.gameserver.world.exceptions.DuplicateAionObjectException;
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import java.util.Iterator;
 import java.util.Map;
@@ -46,11 +46,11 @@ public class LegionContainer implements Iterable<Legion> {
     /**
      * Map<LegionId, Legion>
      */
-    private final Map<Integer, Legion> legionsById = new FastMap<Integer, Legion>().shared();
+    private final Map<Integer, Legion> legionsById = new ConcurrentHashMap<Integer, Legion>();
     /**
      * Map<LegionName, Legion>
      */
-    private final Map<String, Legion> legionsByName = new FastMap<String, Legion>().shared();
+    private final Map<String, Legion> legionsByName = new ConcurrentHashMap<String, Legion>();
 
     /**
      * Add Legion to this Container.

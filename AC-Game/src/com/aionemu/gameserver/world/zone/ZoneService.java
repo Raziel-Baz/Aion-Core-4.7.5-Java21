@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.world.zone;
 
+import java.util.Map;
+
 import com.aionemu.commons.scripting.classlistener.AggregatedClassListener;
 import com.aionemu.commons.scripting.classlistener.OnClassLoadUnloadListener;
 import com.aionemu.commons.scripting.classlistener.ScheduledTaskClassListener;
@@ -52,7 +54,7 @@ import com.aionemu.gameserver.model.vortex.VortexLocation;
 import com.aionemu.gameserver.services.ShieldService;
 import com.aionemu.gameserver.world.zone.handler.*;
 import gnu.trove.map.hash.TIntObjectHashMap;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,7 +70,7 @@ public final class ZoneService implements GameEngine {
     private static final Logger log = LoggerFactory.getLogger(ZoneService.class);
     private TIntObjectHashMap<List<ZoneInfo>> zoneByMapIdMap;
     private final Map<ZoneName, Class<? extends ZoneHandler>> handlers = new HashMap<ZoneName, Class<? extends ZoneHandler>>();
-    private final FastMap<ZoneName, ZoneHandler> collidableHandlers = new FastMap<ZoneName, ZoneHandler>();
+    private final Map<ZoneName, ZoneHandler> collidableHandlers = new LinkedHashMap<ZoneName, ZoneHandler>();
     public static final ZoneHandler DUMMY_ZONE_HANDLER = new GeneralZoneHandler();
     private static ScriptManager scriptManager = new ScriptManager();
     public static final File ZONE_DESCRIPTOR_FILE = new File("./data/scripts/system/zonehandlers.xml");

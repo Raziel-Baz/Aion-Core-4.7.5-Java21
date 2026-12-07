@@ -34,7 +34,6 @@ import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import javolution.util.FastList;
 
 import com.aionemu.commons.callbacks.EnhancedObject;
 import com.aionemu.commons.utils.Rnd;
@@ -261,7 +260,7 @@ public class Base<BL extends BaseLocation> {
     protected void despawn() {
         setFlag(null);
 
-        FastList<Npc> spawned = World.getInstance().getBaseSpawns(getId());
+        List<Npc> spawned = World.getInstance().getBaseSpawns(getId());
         if (spawned != null) {
             for (Npc npc : spawned) {
                 npc.getController().onDelete();

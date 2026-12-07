@@ -42,8 +42,9 @@ import com.aionemu.gameserver.model.templates.zone.ZoneClassName;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.zone.ZoneInstance;
 import com.aionemu.gameserver.world.zone.ZoneName;
-import javolution.util.FastMap;
-import javolution.util.FastMap.Entry;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,14 +76,14 @@ public class MapRegion {
     /**
      * Objects on this map region.
      */
-    private final FastMap<Integer, VisibleObject> objects = new FastMap<Integer, VisibleObject>().shared();
+    private final Map<Integer, VisibleObject> objects = new ConcurrentHashMap<Integer, VisibleObject>();
     private final AtomicInteger playerCount = new AtomicInteger(0);
     private final AtomicBoolean regionActive = new AtomicBoolean(false);
     private final int zoneCount;
     /**
      * Zones in this region
      */
-    private FastMap<Integer, TreeSet<ZoneInstance>> zoneMap;
+    private Map<Integer, TreeSet<ZoneInstance>> zoneMap;
 
     /**
      * Constructor.
@@ -138,7 +139,7 @@ public class MapRegion {
      *
      * @return objects iterator
      */
-    public FastMap<Integer, VisibleObject> getObjects() {
+    public Map<Integer, VisibleObject> getObjects() {
         return objects;
     }
 
@@ -295,7 +296,7 @@ public class MapRegion {
     }
 
     public void revalidateZones(Creature creature) {
-        for (Entry<Integer, TreeSet<ZoneInstance>> e = zoneMap.head(), mapEnd = zoneMap.tail(); (e = e.getNext()) != mapEnd; ) {
+        for (Map.Entry<Integer, TreeSet<ZoneInstance>> e : zoneMap.entrySet()) {
             boolean foundZone = false;
             int category = e.getKey();
             TreeSet<ZoneInstance> zones = e.getValue();
@@ -319,7 +320,7 @@ public class MapRegion {
 
     public List<ZoneInstance> getZones(Creature creature) {
         List<ZoneInstance> z = new ArrayList<ZoneInstance>();
-        for (Entry<Integer, TreeSet<ZoneInstance>> e = zoneMap.head(), mapEnd = zoneMap.tail(); (e = e.getNext()) != mapEnd; ) {
+        for (Map.Entry<Integer, TreeSet<ZoneInstance>> e : zoneMap.entrySet()) {
             TreeSet<ZoneInstance> zones = e.getValue();
             for (ZoneInstance zone : zones) {
                 if (zone.isInsideCreature(creature)) {
@@ -331,7 +332,7 @@ public class MapRegion {
     }
 
     public boolean onDie(Creature attacker, Creature target) {
-        for (Entry<Integer, TreeSet<ZoneInstance>> e = zoneMap.head(), mapEnd = zoneMap.tail(); (e = e.getNext()) != mapEnd; ) {
+        for (Map.Entry<Integer, TreeSet<ZoneInstance>> e : zoneMap.entrySet()) {
             TreeSet<ZoneInstance> zones = e.getValue();
             for (ZoneInstance zone : zones) {
                 if (zone.isInsideCreature(target)) {
@@ -345,7 +346,7 @@ public class MapRegion {
     }
 
     public boolean isInsideZone(ZoneName zoneName, float x, float y, float z) {
-        for (Entry<Integer, TreeSet<ZoneInstance>> e = zoneMap.head(), mapEnd = zoneMap.tail(); (e = e.getNext()) != mapEnd; ) {
+        for (Map.Entry<Integer, TreeSet<ZoneInstance>> e : zoneMap.entrySet()) {
             TreeSet<ZoneInstance> zones = e.getValue();
             for (ZoneInstance zone : zones) {
                 if (zone.getZoneTemplate().getName() != zoneName) {
@@ -358,7 +359,7 @@ public class MapRegion {
     }
 
     public boolean isInsideZone(ZoneName zoneName, Creature creature) {
-        for (Entry<Integer, TreeSet<ZoneInstance>> e = zoneMap.head(), mapEnd = zoneMap.tail(); (e = e.getNext()) != mapEnd; ) {
+        for (Map.Entry<Integer, TreeSet<ZoneInstance>> e : zoneMap.entrySet()) {
             TreeSet<ZoneInstance> zones = e.getValue();
             for (ZoneInstance zone : zones) {
                 if (zone.getZoneTemplate().getName() != zoneName) {
@@ -379,7 +380,7 @@ public class MapRegion {
      * @return
      */
     public boolean isInsideItemUseZone(ZoneName zoneName, Creature creature) {
-        for (Entry<Integer, TreeSet<ZoneInstance>> e = zoneMap.head(), mapEnd = zoneMap.tail(); (e = e.getNext()) != mapEnd; ) {
+        for (Map.Entry<Integer, TreeSet<ZoneInstance>> e : zoneMap.entrySet()) {
             TreeSet<ZoneInstance> zones = e.getValue();
             for (ZoneInstance zone : zones) {
                 if (!zone.getZoneTemplate().getXmlName().startsWith(zoneName.toString())) {
@@ -395,7 +396,7 @@ public class MapRegion {
     }
 
     private void createZoneMap(ZoneInstance[] zones) {
-        zoneMap = new FastMap<Integer, TreeSet<ZoneInstance>>();
+        zoneMap = new LinkedHashMap<Integer, TreeSet<ZoneInstance>>();
         for (int i = 0; i < zones.length; i++) {
             ZoneInstance zone = zones[i];
             int category = -1;

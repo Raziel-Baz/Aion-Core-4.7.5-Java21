@@ -51,8 +51,10 @@ import com.aionemu.gameserver.world.zone.ZoneInstance;
 import com.aionemu.gameserver.world.zone.ZoneName;
 import com.aionemu.gameserver.world.zone.ZoneService;
 import gnu.trove.map.hash.TIntObjectHashMap;
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -85,19 +87,19 @@ public abstract class WorldMapInstance {
     /**
      * All objects spawned in this world map instance
      */
-    private final Map<Integer, VisibleObject> worldMapObjects = new FastMap<Integer, VisibleObject>().shared();
+    private final Map<Integer, VisibleObject> worldMapObjects = new ConcurrentHashMap<Integer, VisibleObject>();
     /**
      * All players spawned in this world map instance
      */
-    private final FastMap<Integer, Player> worldMapPlayers = new FastMap<Integer, Player>().shared();
-    private final Set<Integer> registeredObjects = Collections.newSetFromMap(new FastMap<Integer, Boolean>().shared());
+    private final Map<Integer, Player> worldMapPlayers = new ConcurrentHashMap<Integer, Player>();
+    private final Set<Integer> registeredObjects = Collections.newSetFromMap(new ConcurrentHashMap<Integer, Boolean>());
     private PlayerGroup registeredGroup = null;
     private Future<?> emptyInstanceTask = null;
     /**
      * Id of this instance (channel)
      */
     private int instanceId;
-    private final FastList<Integer> questIds = new FastList<Integer>();
+    private final List<Integer> questIds = new ArrayList<Integer>();
     private InstanceHandler instanceHandler;
     private Map<ZoneName, ZoneInstance> zones = new HashMap<ZoneName, ZoneInstance>();
     // TODO: Merge this with owner
@@ -411,7 +413,7 @@ public abstract class WorldMapInstance {
         return worldMapPlayers.size();
     }
 
-    public FastList<Integer> getQuestIds() {
+    public List<Integer> getQuestIds() {
         return questIds;
     }
 

@@ -48,8 +48,11 @@ import com.aionemu.gameserver.world.exceptions.NotSetPositionException;
 import com.aionemu.gameserver.world.exceptions.WorldMapNotExistException;
 import com.aionemu.gameserver.world.knownlist.Visitor;
 import gnu.trove.map.hash.TIntObjectHashMap;
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -76,7 +79,7 @@ public class World {
     /**
      * Container with all AionObjects in the world [ie Players, Npcs etc]
      */
-    private final FastMap<Integer, VisibleObject> allObjects;
+    private final Map<Integer, VisibleObject> allObjects;
     /**
      * Container with all SiegeNpcs in the world [SiegeNpcs,SiegeProtectors etc]
      */
@@ -84,11 +87,11 @@ public class World {
     /**
      * Container with all Npcs related to base spawns
      */
-    private final FastMap<Integer, FastList<Npc>> baseNpc;
+    private final Map<Integer, List<Npc>> baseNpc;
     /**
      * Container with all Npcs in the world
      */
-    private final FastMap<Integer, Npc> allNpcs;
+    private final Map<Integer, Npc> allNpcs;
     /**
      * World maps supported by server.
      */
@@ -99,9 +102,9 @@ public class World {
      */
     private World() {
         allPlayers = new PlayerContainer();
-        allObjects = new FastMap<Integer, VisibleObject>().shared();
-        baseNpc = new FastMap<Integer, FastList<Npc>>().shared();
-        allNpcs = new FastMap<Integer, Npc>().shared();
+        allObjects = new ConcurrentHashMap<Integer, VisibleObject>();
+        baseNpc = new ConcurrentHashMap<Integer, List<Npc>>();
+        allNpcs = new ConcurrentHashMap<Integer, Npc>();
         worldMaps = new TIntObjectHashMap<>();
 
         for (WorldMapTemplate template : DataManager.WORLD_MAPS_DATA) {
@@ -143,7 +146,7 @@ public class World {
                     } else {
                         // We now have multi-threaded siege timers
                         // This should be thread-safe
-                        npcs = new FastList<SiegeNpc>().shared();
+                        npcs = new CopyOnWriteArrayList<SiegeNpc>();
                         localSiegeNpcs.put(siegeNpc.getSiegeId(), npcs);
                     }
                 }
@@ -156,7 +159,7 @@ public class World {
             BaseSpawnTemplate bst = (BaseSpawnTemplate) object.getSpawn();
             int baseId = bst.getId();
             if (!baseNpc.containsKey(baseId)) {
-                baseNpc.put(baseId, new FastList());
+                baseNpc.put(baseId, new ArrayList<>());
             }
             baseNpc.get(baseId).add((Npc) object);
         }
@@ -213,7 +216,7 @@ public class World {
         return result != null ? result : Collections.<SiegeNpc>emptySet();
     }
 
-    public FastList<Npc> getBaseSpawns(int baseId) {
+    public List<Npc> getBaseSpawns(int baseId) {
         return baseNpc.get(baseId);
     }
 
@@ -499,8 +502,7 @@ public class World {
      */
     public void doOnAllObjects(Visitor<VisibleObject> visitor) {
         try {
-            for (FastMap.Entry<Integer, VisibleObject> e = allObjects.head(), mapEnd = allObjects.tail(); (e = e.getNext()) != mapEnd; ) {
-                VisibleObject object = e.getValue();
+            for (VisibleObject object : allObjects.values()) {
                 if (object != null) {
                     visitor.visit(object);
                 }
