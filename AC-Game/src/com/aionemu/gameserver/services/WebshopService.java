@@ -29,10 +29,14 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.concurrent.ConcurrentHashMap;
+
+import java.util.HashSet;
+
 import java.util.Collection;
 import java.util.Set;
 
-import javolution.util.FastSet;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,7 +78,8 @@ public class WebshopService {
 				@Override
 				public void run() {
 					Collection<Webshop> webshops;
-					webshops = new FastSet<Webshop>(getDAO().getWebshop()).shared();
+                                     webshops = ConcurrentHashMap.newKeySet();
+                                     webshops.addAll(getDAO().getWebshop());
 					
 					for (final Webshop webshop : webshops) {
 						if (webshop.getSend().equals("FALSE")) {

@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Iterator;
 import java.util.concurrent.Future;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

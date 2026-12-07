@@ -29,10 +29,12 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.LinkedHashMap;
+
 import java.util.ArrayList;
 import java.util.List;
 
-import javolution.util.FastMap;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,8 +66,8 @@ public class ShieldService {
         protected static final ShieldService instance = new ShieldService();
     }
 
-    private final FastMap<Integer, Shield> sphereShields = new FastMap<Integer, Shield>();
-    private final FastMap<Integer, List<SiegeShield>> registeredShields = new FastMap<Integer, List<SiegeShield>>(0);
+    private final Map<Integer, Shield> sphereShields = new LinkedHashMap<Integer, Shield>();
+    private final Map<Integer, List<SiegeShield>> registeredShields = new LinkedHashMap<Integer, List<SiegeShield>>(0);
 
     public static final ShieldService getInstance() {
         return SingletonHolder.instance;

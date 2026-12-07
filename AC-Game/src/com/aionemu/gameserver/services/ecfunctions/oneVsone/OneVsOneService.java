@@ -35,7 +35,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.knownlist.Visitor;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,7 +50,7 @@ public class OneVsOneService implements OneVsOneStruct{
 
     private static final Logger log = LoggerFactory.getLogger(OneVsOneService.class);
     private static final OneVsOneService Service = new OneVsOneService();
-    public List<Player> playersToArena = new FastList<Player>();
+    public List<Player> playersToArena = new ArrayList<Player>();
     public boolean Initialized = false;
 
     public static OneVsOneService getInstance(){

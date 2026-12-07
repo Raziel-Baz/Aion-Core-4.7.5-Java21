@@ -29,6 +29,10 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.concurrent.ConcurrentHashMap;
+
+import java.util.LinkedHashMap;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
@@ -39,7 +43,7 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
-import javolution.util.FastMap;
+import java.util.Map;
 
 import org.quartz.JobDetail;
 import org.quartz.Trigger;
@@ -141,7 +145,7 @@ public class SiegeService {
      * Map that holds fortressId to Siege. We can easily know what fortresses is
      * under siege ATM :)
      */
-    private final Map<Integer, Siege<?>> activeSieges = new FastMap<Integer, Siege<?>>().shared();
+    private final Map<Integer, Siege<?>> activeSieges = new ConcurrentHashMap<Integer, Siege<?>>();
     /**
      * Object that holds siege schedule.<br> And maybe other useful information
      * (in future).
@@ -154,10 +158,10 @@ public class SiegeService {
      * (Top rigft)
      */
     private boolean cl, cr, tl, tr;
-    private FastMap<Integer, VisibleObject> tiamarantaPortals = new FastMap<Integer, VisibleObject>();
-    private FastMap<Integer, VisibleObject> tiamarantaEyeBoss = new FastMap<Integer, VisibleObject>();
-    private FastMap<Integer, VisibleObject> moltenusAbyssBoss = new FastMap<Integer, VisibleObject>();
-    private FastMap<Integer, VisibleObject> godElite = new FastMap<Integer, VisibleObject>();
+    private Map<Integer, VisibleObject> tiamarantaPortals = new ConcurrentHashMap<Integer, VisibleObject>();
+    private Map<Integer, VisibleObject> tiamarantaEyeBoss = new ConcurrentHashMap<Integer, VisibleObject>();
+    private Map<Integer, VisibleObject> moltenusAbyssBoss = new ConcurrentHashMap<Integer, VisibleObject>();
+    private Map<Integer, VisibleObject> godElite = new ConcurrentHashMap<Integer, VisibleObject>();
     // Player list on RVR Event.
     private List<Player> rvrPlayersOnEvent = new ArrayList<Player>();
 
@@ -750,7 +754,7 @@ public class SiegeService {
     }
 
     public Map<Integer, SiegeLocation> getSiegeLocations(int worldId) {
-        Map<Integer, SiegeLocation> mapLocations = new FastMap<Integer, SiegeLocation>();
+        Map<Integer, SiegeLocation> mapLocations = new ConcurrentHashMap<Integer, SiegeLocation>();
         for (SiegeLocation location : getSiegeLocations().values()) {
             if (location.getWorldId() == worldId) {
                 mapLocations.put(location.getLocationId(), location);
@@ -1229,8 +1233,8 @@ public class SiegeService {
 
     public void onEnterSiegeWorld(Player player) {
         // Second part only for siege world
-        FastMap<Integer, SiegeLocation> worldLocations = new FastMap<Integer, SiegeLocation>();
-        FastMap<Integer, ArtifactLocation> worldArtifacts = new FastMap<Integer, ArtifactLocation>();
+        Map<Integer, SiegeLocation> worldLocations = new ConcurrentHashMap<Integer, SiegeLocation>();
+        Map<Integer, ArtifactLocation> worldArtifacts = new ConcurrentHashMap<Integer, ArtifactLocation>();
 
         for (SiegeLocation location : getSiegeLocations().values()) {
             if (location.getWorldId() == player.getWorldId()) {

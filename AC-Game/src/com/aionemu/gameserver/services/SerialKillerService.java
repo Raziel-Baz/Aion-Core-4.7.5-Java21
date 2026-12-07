@@ -29,8 +29,12 @@
  */
 package com.aionemu.gameserver.services;
 
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
+
+import java.util.List;
+
+import java.util.ArrayList;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,9 +60,9 @@ import com.aionemu.gameserver.world.knownlist.Visitor;
  */
 public class SerialKillerService {
 
-    private FastMap<Integer, SerialKiller> serialKillers = new FastMap<Integer, SerialKiller>();
-    private FastMap<Integer, FastMap<Integer, Player>> worldKillers = new FastMap<Integer, FastMap<Integer, Player>>();
-    private static final FastMap<Integer, WorldType> handledWorlds = new FastMap<Integer, WorldType>();
+    private Map<Integer, SerialKiller> serialKillers = new LinkedHashMap<Integer, SerialKiller>();
+    private Map<Integer, Map<Integer, Player>> worldKillers = new LinkedHashMap<Integer, Map<Integer, Player>>();
+    private static final Map<Integer, WorldType> handledWorlds = new LinkedHashMap<Integer, WorldType>();
     private int refresh = CustomConfig.SERIALKILLER_REFRESH;
     private int levelDiff = CustomConfig.SERIALKILLER_LEVEL_DIFF;
     private SerialKillerDebuff debuff;
@@ -113,12 +117,12 @@ public class SerialKillerService {
         }, refresh * 60000, refresh * 60000); // kills remove timer
     }
 
-    public FastMap<Integer, Player> getWorldKillers(int worldId) {
+    public Map<Integer, Player> getWorldKillers(int worldId) {
         if (worldKillers.containsKey(worldId)) {
             return worldKillers.get(worldId);
         } else {
-            FastMap<Integer, Player> killers = new FastMap<Integer, Player>();
-            worldKillers.putEntry(worldId, killers);
+            Map<Integer, Player> killers = new LinkedHashMap<Integer, Player>();
+            worldKillers.put(worldId, killers);
             return killers;
         }
     }
@@ -159,10 +163,10 @@ public class SerialKillerService {
 
         if (isEnemyWorld(player)) {
             int objId = player.getObjectId();
-            final FastMap<Integer, Player> world = getWorldKillers(worldId);
+            final Map<Integer, Player> world = getWorldKillers(worldId);
 
             if (!world.containsKey(objId)) {
-                world.putEntry(objId, player);
+                world.put(objId, player);
             }
 
             debuff.applyEffect(player, info.getRank());
@@ -190,8 +194,8 @@ public class SerialKillerService {
 
         if (isEnemyWorld(player)) {
             SerialKiller info = player.getSKInfo();
-            FastList<Player> kill = new FastList<Player>();
-            FastMap<Integer, Player> killers = getWorldKillers(worldId);
+            List<Player> kill = new ArrayList<Player>();
+            Map<Integer, Player> killers = getWorldKillers(worldId);
             kill.addAll(killers.values());
             killers.remove(player.getObjectId());
             if (info.getRank() > 0) {
@@ -223,7 +227,7 @@ public class SerialKillerService {
                 if (info.getRank() != rank) {
                     info.setRank(rank);
                     debuff.applyEffect(killer, rank);
-                    final FastMap<Integer, Player> killers = getWorldKillers(killer.getWorldId());
+                    final Map<Integer, Player> killers = getWorldKillers(killer.getWorldId());
                     PacketSendUtility.sendPacket(killer, new SM_SERIAL_KILLER(true, info.getRank()));
                     World.getInstance().getWorldMap(killer.getWorldId()).
                             getWorldMapInstanceById(killer.getInstanceId()).doOnAllPlayers(new Visitor<Player>() {

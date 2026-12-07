@@ -29,10 +29,12 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.LinkedHashMap;
+
 import java.util.List;
 
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,7 +61,7 @@ import com.aionemu.gameserver.world.World;
 public class SurveyService {
 
     private static final Logger log = LoggerFactory.getLogger(SurveyService.class);
-    private FastMap<Integer, SurveyItem> activeItems;
+    private Map<Integer, SurveyItem> activeItems;
     private final String htmlTemplate;
 
     public boolean isActive(Player player, int survId) {
@@ -72,7 +74,7 @@ public class SurveyService {
     }
 
     public SurveyService() {
-        activeItems = FastMap.newInstance();
+        activeItems = new LinkedHashMap<>();
         this.htmlTemplate = HTMLCache.getInstance().getHTML("surveyTemplate.xhtml");
         ThreadPoolManager.getInstance().scheduleAtFixedRate(new TaskUpdate(), 2000, SecurityConfig.SURVEY_DELAY * 60000);
     }
@@ -126,7 +128,7 @@ public class SurveyService {
             return;
         }
 
-        List<Integer> players = FastList.newInstance();
+        List<Integer> players = new ArrayList<>();
         int cnt = 0;
         for (SurveyItem item : newList) {
             activeItems.put(item.uniqueId, item);

@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.services.instance;
 
+import java.util.List;
+
 import com.aionemu.gameserver.configs.main.AutoGroupConfig;
 import com.aionemu.gameserver.configs.main.CustomConfig;
 import com.aionemu.gameserver.configs.main.MembershipConfig;
@@ -54,7 +56,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.*;
 import com.aionemu.gameserver.world.zone.ZoneInstance;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,8 +69,8 @@ import java.util.Iterator;
 public class InstanceService {
 
     private static final Logger log = LoggerFactory.getLogger("INSTANCE_LOG");
-    private static final FastList<Integer> instanceAggro = new FastList<Integer>();
-    private static final FastList<Integer> instanceCoolDownFilter = new FastList<Integer>();
+    private static final List<Integer> instanceAggro = new ArrayList<Integer>();
+    private static final List<Integer> instanceCoolDownFilter = new ArrayList<Integer>();
     private static final int SOLO_INSTANCES_DESTROY_DELAY = 10 * 60 * 1000; // 10 minutes
 
     public static void load() {

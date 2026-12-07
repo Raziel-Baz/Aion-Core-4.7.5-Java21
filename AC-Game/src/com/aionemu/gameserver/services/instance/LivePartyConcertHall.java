@@ -29,11 +29,13 @@
  */
 package com.aionemu.gameserver.services.instance;
 
+import java.util.LinkedHashMap;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 
-import javolution.util.FastMap;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,11 +68,11 @@ public class LivePartyConcertHall {
 	private boolean prepared = false;
 	private boolean isActive = false;
 	
-	private FastMap<Integer, VisibleObject> spawnPhase1 = new FastMap<Integer, VisibleObject>();
-	private FastMap<Integer, VisibleObject> spawnPhase2 = new FastMap<Integer, VisibleObject>();
-	private FastMap<Integer, VisibleObject> spawnPhase3 = new FastMap<Integer, VisibleObject>();
-	private FastMap<Integer, VisibleObject> spawnPhase4 = new FastMap<Integer, VisibleObject>();
-	private FastMap<Integer, VisibleObject> portalSpawns = new FastMap<Integer, VisibleObject>();
+	private Map<Integer, VisibleObject> spawnPhase1 = new LinkedHashMap<Integer, VisibleObject>();
+	private Map<Integer, VisibleObject> spawnPhase2 = new LinkedHashMap<Integer, VisibleObject>();
+	private Map<Integer, VisibleObject> spawnPhase3 = new LinkedHashMap<Integer, VisibleObject>();
+	private Map<Integer, VisibleObject> spawnPhase4 = new LinkedHashMap<Integer, VisibleObject>();
+	private Map<Integer, VisibleObject> portalSpawns = new LinkedHashMap<Integer, VisibleObject>();
 	private List<Player> players = new ArrayList<Player>();
 	
 	

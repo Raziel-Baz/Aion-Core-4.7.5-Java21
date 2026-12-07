@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.services.instance;
 
+import java.util.List;
+
 import java.util.Iterator;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,7 +56,7 @@ public class OphidanBridgeService {
 
 	private static final Logger log = LoggerFactory.getLogger(OphidanBridgeService.class);
     private boolean registerAvailable;
-    private FastList<Integer> playersWithCooldown = new FastList<Integer>();
+    private List<Integer> playersWithCooldown = new ArrayList<Integer>();
     public static final byte minlevel = 60, maxlevel = 66;
     public static final int maskId = 108;
 

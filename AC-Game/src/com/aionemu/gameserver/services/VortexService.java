@@ -29,11 +29,15 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.concurrent.ConcurrentHashMap;
+
+import java.util.LinkedHashMap;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +68,7 @@ import com.aionemu.gameserver.world.World;
 public class VortexService {
 
     private static final int duration = CustomConfig.VORTEX_DURATION;
-    private final Map<Integer, DimensionalVortex<?>> activeInvasions = new FastMap<Integer, DimensionalVortex<?>>().shared();
+    private final Map<Integer, DimensionalVortex<?>> activeInvasions = new ConcurrentHashMap<Integer, DimensionalVortex<?>>();
     private Map<Integer, VortexLocation> vortex;
     private static final Logger log = LoggerFactory.getLogger(VortexService.class);
 

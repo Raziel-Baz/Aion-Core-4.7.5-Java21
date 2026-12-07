@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.services.instance;
 
+import java.util.List;
+
 import com.aionemu.commons.network.util.ThreadPoolManager;
 import com.aionemu.commons.services.CronService;
 import com.aionemu.gameserver.configs.main.AutoGroupConfig;
@@ -38,7 +40,7 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.services.AutoGroupService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.World;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,7 +56,7 @@ public class KamarBattlefieldService {
     public static final byte minlevel = 60, maxlevel = 66;
     public static final int maskId = 107;
     private boolean registerAvailable;
-    private final FastList<Integer> playersWithCooldown = FastList.newInstance();
+    private final List<Integer> playersWithCooldown = new ArrayList<>();
 
     
     public boolean isKamarAvailable() {

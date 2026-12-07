@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.services.ecfunctions.oneVsone;
 
+import java.util.LinkedHashMap;
+
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,7 +59,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.WorldPosition;
-import javolution.util.FastMap;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -82,7 +84,7 @@ public class ArenaMasterService{
     public int item2 = EventSystem.ITEM2; //make config++
     public int quantity1 = EventSystem.QUANTITY1; //make config++
     public int quantity2 = EventSystem.QUANTITY2; // make config++
-    public FastMap<Integer, Player> players = new FastMap<Integer, Player>();
+    public Map<Integer, Player> players = new LinkedHashMap<Integer, Player>();
 
     public static ArenaMasterService getInstance(){
         return service;
