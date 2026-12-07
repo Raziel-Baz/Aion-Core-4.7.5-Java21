@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.services.player;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
+
+import java.util.Map;
 
 import com.aionemu.commons.services.CronService;
 import com.aionemu.gameserver.configs.main.CustomConfig;
@@ -43,7 +45,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
  */
 public class PlayerLimitService {
 
-    private static FastMap<Integer, Long> sellLimit = new FastMap<Integer, Long>().shared();
+    private static Map<Integer, Long> sellLimit = new ConcurrentHashMap<Integer, Long>();
 
     public static boolean updateSellLimit(Player player, long reward) {
         if (!CustomConfig.LIMITS_ENABLED) {
@@ -62,7 +64,7 @@ public class PlayerLimitService {
             return false;
         } else {
             limit -= reward;
-            sellLimit.putEntry(accoutnId, limit);
+            sellLimit.put(accoutnId, limit);
             return true;
         }
     }

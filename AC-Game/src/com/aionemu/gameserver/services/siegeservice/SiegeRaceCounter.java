@@ -29,13 +29,15 @@
  */
 package com.aionemu.gameserver.services.siegeservice;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
-import javolution.util.FastMap;
+import java.util.Map;
 
 import com.aionemu.commons.utils.GenericValidator;
 import com.aionemu.gameserver.model.gameobjects.Creature;
@@ -54,10 +56,10 @@ import com.google.common.collect.Maps;
 public class SiegeRaceCounter implements Comparable<SiegeRaceCounter> {
 
     private final AtomicLong totalDamage = new AtomicLong();
-    private final Map<Integer, AtomicLong> playerDamageCounter = new FastMap<Integer, AtomicLong>().shared();
-    private final Map<Integer, AtomicLong> playerAPCounter = new FastMap<Integer, AtomicLong>().shared();
-    private final Map<Integer, AtomicLong> playerGPCounter = new FastMap<Integer, AtomicLong>().shared();
-    private final Map<Integer, AtomicLong> legionDamageCounter = new FastMap<Integer, AtomicLong>().shared();
+    private final Map<Integer, AtomicLong> playerDamageCounter = new ConcurrentHashMap<Integer, AtomicLong>();
+    private final Map<Integer, AtomicLong> playerAPCounter = new ConcurrentHashMap<Integer, AtomicLong>();
+    private final Map<Integer, AtomicLong> playerGPCounter = new ConcurrentHashMap<Integer, AtomicLong>();
+    private final Map<Integer, AtomicLong> legionDamageCounter = new ConcurrentHashMap<Integer, AtomicLong>();
     private final SiegeRace siegeRace;
 
     public SiegeRaceCounter(SiegeRace siegeRace) {

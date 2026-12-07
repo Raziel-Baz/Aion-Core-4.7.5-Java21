@@ -64,7 +64,7 @@ import com.aionemu.gameserver.skillengine.model.SkillTemplate;
 import com.aionemu.gameserver.utils.idfactory.IDFactory;
 import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.WorldPosition;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -174,7 +174,7 @@ public class CMT_CHARACTER_INFORMATION extends AionClientPacket {
         }
 
         int cnt = readD();
-        FastList<String> itemOut = FastList.newInstance();
+        List<String> itemOut = new ArrayList<>();
         for (int a = 0; a < cnt; a++) { //inventory
             int objIdOld = readD();
             int itemId = readD();
@@ -193,7 +193,7 @@ public class CMT_CHARACTER_INFORMATION extends AionClientPacket {
             int optSocket = readD();
             int optFusion = readD();
             int charge = readD();
-            FastList<int[]> manastones = FastList.newInstance(), fusions = FastList.newInstance();
+            List<int[]> manastones = new ArrayList<>(), fusions = new ArrayList<>();
             int len = readD();
             for (int b = 0; b < len; b++) {
                 manastones.add(new int[]{readD(), readD()});
@@ -271,7 +271,7 @@ public class CMT_CHARACTER_INFORMATION extends AionClientPacket {
             int optSocket = readD();
             int optFusion = readD();
             int charge = readD();
-            FastList<int[]> manastones = FastList.newInstance(), fusions = FastList.newInstance();
+            List<int[]> manastones = new ArrayList<>(), fusions = new ArrayList<>();
             byte len = readSC();
             for (byte b = 0; b < len; b++) {
                 manastones.add(new int[]{readD(), readD()});
@@ -336,7 +336,7 @@ public class CMT_CHARACTER_INFORMATION extends AionClientPacket {
             textLog.info(s);
         }
 
-        FastList.recycle(itemOut);
+        
         cnt = readD();
         textLog.info("EmotionList:" + cnt);
         player.setEmotions(new EmotionList(player));

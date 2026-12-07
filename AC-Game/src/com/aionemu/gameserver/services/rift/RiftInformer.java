@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.services.rift;
 
+import java.util.LinkedHashMap;
+
 import com.aionemu.gameserver.controllers.RVController;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -37,7 +39,7 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_RIFT_ANNOUNCE;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.knownlist.Visitor;
-import javolution.util.FastMap;
+import java.util.Map;
 
 import java.util.ArrayList;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -145,8 +147,8 @@ public class RiftInformer {
         });
     }
 
-    private static FastMap<Integer, Integer> getAnnounceData(int worldId) {
-        FastMap<Integer, Integer> localRifts = new FastMap<Integer, Integer>();
+    private static Map<Integer, Integer> getAnnounceData(int worldId) {
+        Map<Integer, Integer> localRifts = new LinkedHashMap<Integer, Integer>();
 
         // init empty list
         for (int i = 0; i < 8; i++) {
@@ -161,20 +163,20 @@ public class RiftInformer {
         return localRifts;
     }
 
-    private static FastMap<Integer, Integer> calcRiftsData(RVController rift, FastMap<Integer, Integer> local) {
+    private static Map<Integer, Integer> calcRiftsData(RVController rift, Map<Integer, Integer> local) {
         if (rift.isMaster()) {
-        	local.putEntry(0, local.get(0) + 1);
+        	local.put(0, local.get(0) + 1);
             if (rift.isVortex()) {
-                local.putEntry(1, local.get(1) + 1);
+                local.put(1, local.get(1) + 1);
             }
-            local.putEntry(2, local.get(2) + 1);//live party
-            local.putEntry(3, local.get(3) + 1);//shugo emperor vault
-            local.putEntry(4, local.get(4) + 1);//rift battle 
+            local.put(2, local.get(2) + 1);//live party
+            local.put(3, local.get(3) + 1);//shugo emperor vault
+            local.put(4, local.get(4) + 1);//rift battle 
         } else {
-            local.putEntry(5, local.get(5) + 1);//rift battle
-            local.putEntry(6, local.get(6) + 1);//rift battle
+            local.put(5, local.get(5) + 1);//rift battle
+            local.put(6, local.get(6) + 1);//rift battle
             if (rift.isVortex()) {
-                local.putEntry(7, local.get(7) + 1);
+                local.put(7, local.get(7) + 1);
             }
         }
         return local;

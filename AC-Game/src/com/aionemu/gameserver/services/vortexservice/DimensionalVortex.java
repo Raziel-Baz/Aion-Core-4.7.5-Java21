@@ -31,7 +31,7 @@ package com.aionemu.gameserver.services.vortexservice;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import javolution.util.FastMap;
+import java.util.Map;
 
 import com.aionemu.commons.callbacks.EnhancedObject;
 import com.aionemu.gameserver.ai2.AbstractAI;
@@ -66,9 +66,9 @@ public abstract class DimensionalVortex<VL extends VortexLocation> {
 
     public abstract void updateInvaders(Player invader);
 
-    public abstract FastMap<Integer, Player> getDefenders();
+    public abstract Map<Integer, Player> getDefenders();
 
-    public abstract FastMap<Integer, Player> getInvaders();
+    public abstract Map<Integer, Player> getInvaders();
 
     public DimensionalVortex(VL vortexLocation) {
         this.vortexLocation = vortexLocation;

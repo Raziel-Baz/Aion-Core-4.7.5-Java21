@@ -29,11 +29,15 @@
  */
 package com.aionemu.gameserver.services.siegeservice;
 
+import java.util.concurrent.ConcurrentHashMap;
+
+import java.util.List;
+
 import java.util.Iterator;
 import java.util.Map;
 
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,8 +70,8 @@ public class BalaurAssaultService {
 
     private static final BalaurAssaultService instance = new BalaurAssaultService();
     private Logger log = LoggerFactory.getLogger("SIEGE_LOG");
-    private final Map<Integer, FortressAssault> fortressAssaults = new FastMap<Integer, FortressAssault>().shared();
-    //private final Map<Integer, ArtifactAssault> artifactAssaults = new FastMap<Integer, ArtifactAssault>().shared();
+    private final Map<Integer, FortressAssault> fortressAssaults = new ConcurrentHashMap<Integer, FortressAssault>();
+    //private final Map<Integer, ArtifactAssault> artifactAssaults = new ConcurrentHashMap<Integer, ArtifactAssault>();
 
     public static BalaurAssaultService getInstance() {
         return instance;
@@ -182,7 +186,7 @@ public class BalaurAssaultService {
 
     public void spawnDredgion(int spawnId) {
         AssembledNpcTemplate template = DataManager.ASSEMBLED_NPC_DATA.getAssembledNpcTemplate(spawnId);
-        FastList<AssembledNpcPart> assembledPatrs = new FastList<AssembledNpcPart>();
+        List<AssembledNpcPart> assembledPatrs = new ArrayList<AssembledNpcPart>();
         for (AssembledNpcTemplate.AssembledNpcPartTemplate npcPart : template.getAssembledNpcPartTemplates()) {
             assembledPatrs.add(new AssembledNpcPart(IDFactory.getInstance().nextId(), npcPart));
         }

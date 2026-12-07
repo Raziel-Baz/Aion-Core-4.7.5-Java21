@@ -35,7 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -438,8 +438,8 @@ public final class PlayerEnterWorldService {
                 client.sendPacket(new SM_ITEM_COOLDOWN(player.getItemCoolDowns()));
             }
 
-            FastList<QuestState> questList = FastList.newInstance();
-            FastList<QuestState> completeQuestList = FastList.newInstance();
+            List<QuestState> questList = new ArrayList<>();
+            List<QuestState> completeQuestList = new ArrayList<>();
             for (QuestState qs : player.getQuestStateList().getAllQuestState()) {
                 if (qs.getStatus() == QuestStatus.NONE && qs.getCompleteCount() == 0) {
                     continue;
@@ -624,7 +624,7 @@ public final class PlayerEnterWorldService {
 
             // Special skill for gm
             if (player.getAccessLevel() >= AdminConfig.COMMAND_SPECIAL_SKILL) {
-                FastList<Integer> gmSkill = FastList.newInstance();
+                List<Integer> gmSkill = new ArrayList<>();
                 gmSkill.add(174);
                 gmSkill.add(175);
                 gmSkill.add(1904);
@@ -642,8 +642,8 @@ public final class PlayerEnterWorldService {
                 gmSkill.add(3239);
                 gmSkill.add(3240);
                 gmSkill.add(3241);
-                for (FastList.Node<Integer> n = gmSkill.head(), end = gmSkill.tail(); (n = n.getNext()) != end; ) {
-                    PlayerSkillEntry skill = new PlayerSkillEntry(n.getValue(), true, 1, PersistentState.NOACTION);
+                for (int skillId : gmSkill) {
+                    PlayerSkillEntry skill = new PlayerSkillEntry(skillId, true, 1, PersistentState.NOACTION);
                     player.getSkillList().addStigmaSkill(player, skill.getSkillId(), skill.getSkillLevel());
                 }
             }
