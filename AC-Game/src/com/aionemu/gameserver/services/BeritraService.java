@@ -29,11 +29,13 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.LinkedHashMap;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +66,7 @@ public class BeritraService {
 	
 	private static final Logger log = LoggerFactory.getLogger(BeritraService.class);
 	private static final int duration = SiegeConfig.BERITRA_DURATION;
-	private final Map<Integer, BeritraInvasion<?>> activeInvasions = new FastMap<Integer, BeritraInvasion<?>>().shared();
+	private final Map<Integer, BeritraInvasion<?>> activeInvasions = new ConcurrentHashMap<Integer, BeritraInvasion<?>>();
 	private Map<Integer, BeritraLocation> beritra;
 	
 	public static BeritraService getInstance() {

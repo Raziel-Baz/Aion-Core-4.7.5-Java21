@@ -29,12 +29,14 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.Map;
+
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -65,7 +67,7 @@ public class LoginEventService {
 	private Timestamp nextCountTime;
 	List<LoginRewardTemplate> newEvents = new ArrayList<LoginRewardTemplate>();
 	List<LoginRewardTemplate> allEvents = DataManager.LOGIN_EVENT_DATA.getAllEvents();
-	FastMap<Integer, LoginRewardTemplate> template = new FastMap<Integer, LoginRewardTemplate>();
+	Map<Integer, LoginRewardTemplate> template = new LinkedHashMap<Integer, LoginRewardTemplate>();
 	private List<LoginRewardTemplate> activeEvents;
 	
 	

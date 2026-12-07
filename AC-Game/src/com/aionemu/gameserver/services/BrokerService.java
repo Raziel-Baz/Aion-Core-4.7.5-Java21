@@ -37,7 +37,7 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
@@ -81,15 +81,15 @@ import com.aionemu.gameserver.world.World;
  */
 public class BrokerService {
 
-    private Map<Integer, BrokerItem> elyosBrokerItems = new FastMap<Integer, BrokerItem>().shared();
-    private Map<Integer, BrokerItem> elyosSettledItems = new FastMap<Integer, BrokerItem>().shared();
-    private Map<Integer, BrokerItem> asmodianBrokerItems = new FastMap<Integer, BrokerItem>().shared();
-    private Map<Integer, BrokerItem> asmodianSettledItems = new FastMap<Integer, BrokerItem>().shared();
+    private Map<Integer, BrokerItem> elyosBrokerItems = new ConcurrentHashMap<Integer, BrokerItem>();
+    private Map<Integer, BrokerItem> elyosSettledItems = new ConcurrentHashMap<Integer, BrokerItem>();
+    private Map<Integer, BrokerItem> asmodianBrokerItems = new ConcurrentHashMap<Integer, BrokerItem>();
+    private Map<Integer, BrokerItem> asmodianSettledItems = new ConcurrentHashMap<Integer, BrokerItem>();
     private static final Logger log = LoggerFactory.getLogger("EXCHANGE_LOG");
     private final int DELAY_BROKER_SAVE = (BrokerConfig.SAVEMANAGER_INTERVAL * 1000) >= 6000 ? (BrokerConfig.SAVEMANAGER_INTERVAL * 1000) : 6000;
     private final int DELAY_BROKER_CHECK = (BrokerConfig.CHECK_EXPIREDITEMS_INTERVAL * 1000) >= 60000 ? (BrokerConfig.CHECK_EXPIREDITEMS_INTERVAL * 1000) : 60000;
     private BrokerPeriodicTaskManager saveManager;
-    private Map<Integer, BrokerPlayerCache> playerBrokerCache = new FastMap<Integer, BrokerPlayerCache>().shared();
+    private Map<Integer, BrokerPlayerCache> playerBrokerCache = new ConcurrentHashMap<Integer, BrokerPlayerCache>();
 
     public static final BrokerService getInstance() {
         return SingletonHolder.instance;

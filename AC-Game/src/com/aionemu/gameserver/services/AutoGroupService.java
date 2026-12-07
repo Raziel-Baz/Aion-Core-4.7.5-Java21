@@ -29,6 +29,10 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.Map;
+
+import java.util.List;
+
 import static ch.lambdaj.Lambda.having;
 import static ch.lambdaj.Lambda.on;
 import static ch.lambdaj.Lambda.select;
@@ -40,8 +44,8 @@ import java.util.Iterator;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -86,9 +90,9 @@ import com.aionemu.gameserver.world.WorldMapInstanceFactory;
 public class AutoGroupService {
 
     private static final Logger log = LoggerFactory.getLogger("AUTOGROUP_LOG");
-    private FastMap<Integer, LookingForParty> searchers = new FastMap<Integer, LookingForParty>().shared();
-    private FastMap<Integer, AutoInstance> autoInstances = new FastMap<Integer, AutoInstance>().shared();
-    private Collection<Integer> penaltys = new FastList<Integer>().shared();
+    private Map<Integer, LookingForParty> searchers = new ConcurrentHashMap<Integer, LookingForParty>();
+    private Map<Integer, AutoInstance> autoInstances = new ConcurrentHashMap<Integer, AutoInstance>();
+    private Collection<Integer> penaltys = new CopyOnWriteArrayList<Integer>();
     private Lock lock = new ReentrantLock();
 
     private AutoGroupService() {

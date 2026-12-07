@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;

@@ -29,9 +29,13 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.LinkedHashMap;
+
+import java.util.Map;
+
 import java.util.concurrent.Future;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,8 +64,8 @@ import com.aionemu.gameserver.world.zone.ZoneInstance;
 public class DuelService {
 
     private static Logger log = LoggerFactory.getLogger(DuelService.class);
-    private FastMap<Integer, Integer> duels;
-    private FastMap<Integer, Future<?>> drawTasks;
+    private Map<Integer, Integer> duels;
+    private Map<Integer, Future<?>> drawTasks;
 
     public static final DuelService getInstance() {
         return SingletonHolder.instance;
@@ -71,8 +75,8 @@ public class DuelService {
      * @param duels
      */
     private DuelService() {
-        this.duels = new FastMap<Integer, Integer>().shared();
-        this.drawTasks = new FastMap<Integer, Future<?>>().shared();
+        this.duels = new ConcurrentHashMap<Integer, Integer>();
+        this.drawTasks = new ConcurrentHashMap<Integer, Future<?>>();
         log.info("DuelService started.");
     }
 

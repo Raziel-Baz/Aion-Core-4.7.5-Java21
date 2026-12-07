@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.services;
 
-import javolution.util.FastList;
+import java.util.List;
+
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,7 +51,7 @@ import com.aionemu.gameserver.world.knownlist.Visitor;
 public class CuringZoneService {
 
     Logger log = LoggerFactory.getLogger(CuringZoneService.class);
-    private FastList<CuringObject> curingObjects = new FastList<CuringObject>();
+    private List<CuringObject> curingObjects = new ArrayList<CuringObject>();
 
     private CuringZoneService() {
         for (CuringTemplate t : DataManager.CURING_OBJECTS_DATA.getCuringObject()) {

@@ -31,7 +31,7 @@ package com.aionemu.gameserver.services;
 
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.gameserver.model.gameobjects.Kisk;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -47,8 +47,8 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 public class KiskService {
 
     private static final KiskService instance = new KiskService();
-    private final Map<Integer, Kisk> boundButOfflinePlayer = new FastMap<Integer, Kisk>().shared();
-    private final Map<Integer, Kisk> ownerPlayer = new FastMap<Integer, Kisk>().shared();
+    private final Map<Integer, Kisk> boundButOfflinePlayer = new ConcurrentHashMap<Integer, Kisk>();
+    private final Map<Integer, Kisk> ownerPlayer = new ConcurrentHashMap<Integer, Kisk>();
 
     /**
      * Remove kisk references and containers.

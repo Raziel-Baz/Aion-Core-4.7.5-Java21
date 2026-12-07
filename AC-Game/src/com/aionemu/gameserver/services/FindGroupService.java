@@ -29,11 +29,13 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.Map;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.commons.callbacks.util.GlobalCallbackHelper;
 import com.aionemu.commons.objects.filter.ObjectFilter;
@@ -62,10 +64,10 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
  */
 public class FindGroupService {
 
-    private FastMap<Integer, FindGroup> elyosRecruitFindGroups = new FastMap<Integer, FindGroup>().shared();
-    private FastMap<Integer, FindGroup> elyosApplyFindGroups = new FastMap<Integer, FindGroup>().shared();
-    private FastMap<Integer, FindGroup> asmodianRecruitFindGroups = new FastMap<Integer, FindGroup>().shared();
-    private FastMap<Integer, FindGroup> asmodianApplyFindGroups = new FastMap<Integer, FindGroup>().shared();
+    private Map<Integer, FindGroup> elyosRecruitFindGroups = new ConcurrentHashMap<Integer, FindGroup>();
+    private Map<Integer, FindGroup> elyosApplyFindGroups = new ConcurrentHashMap<Integer, FindGroup>();
+    private Map<Integer, FindGroup> asmodianRecruitFindGroups = new ConcurrentHashMap<Integer, FindGroup>();
+    private Map<Integer, FindGroup> asmodianApplyFindGroups = new ConcurrentHashMap<Integer, FindGroup>();
 
     private FindGroupService() {
 
@@ -217,7 +219,7 @@ public class FindGroupService {
         cleanMap(asmodianApplyFindGroups, Race.ASMODIANS, 0x04);
     }
 
-    private void cleanMap(FastMap<Integer, FindGroup> map, Race race, int action) {
+    private void cleanMap(Map<Integer, FindGroup> map, Race race, int action) {
         for (FindGroup group : map.values()) {
             if (group.getLastUpdate() + 60 * 60 < System.currentTimeMillis() / 1000) {
                 removeFindGroup(race, action, group.getObjectId());

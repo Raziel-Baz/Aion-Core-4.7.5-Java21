@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.LinkedHashMap;
+
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,7 +54,7 @@ import com.aionemu.gameserver.world.knownlist.Visitor;
 public class BaseService {
 
     private static final Logger log = LoggerFactory.getLogger(BaseService.class);
-    private final Map<Integer, Base<?>> active = new FastMap<Integer, Base<?>>().shared();
+    private final Map<Integer, Base<?>> active = new ConcurrentHashMap<Integer, Base<?>>();
     private Map<Integer, BaseLocation> bases;
 
     public void initBaseLocations() {

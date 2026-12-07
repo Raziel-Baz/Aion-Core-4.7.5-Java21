@@ -29,13 +29,15 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.LinkedHashMap;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,8 +74,8 @@ public class ChallengeTaskService {
     private static final Logger log = LoggerFactory.getLogger(ChallengeTaskService.class);
 
     private ChallengeTaskService() {
-        cityTasks = new FastMap<Integer, Map<Integer, ChallengeTask>>().shared();
-        legionTasks = new FastMap<Integer, Map<Integer, ChallengeTask>>().shared();
+        cityTasks = new ConcurrentHashMap<Integer, Map<Integer, ChallengeTask>>();
+        legionTasks = new ConcurrentHashMap<Integer, Map<Integer, ChallengeTask>>();
         log.info("ChallengeTaskService initialized.");
     }
 

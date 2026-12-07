@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -36,7 +38,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Future;
 
-import javolution.util.FastSet;
+import java.util.HashSet;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -95,7 +97,8 @@ public class AnnouncementService {
      * Load the announcements system
      */
     private void load() {
-        announcements = new FastSet<Announcement>(getDAO().getAnnouncements()).shared();
+        announcements = ConcurrentHashMap.newKeySet();
+        announcements.addAll(getDAO().getAnnouncements());
 
         for (final Announcement announce : announcements) {
             delays.add(ThreadPoolManager.getInstance().scheduleAtFixedRate(new Runnable() {

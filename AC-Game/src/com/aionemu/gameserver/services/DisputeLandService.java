@@ -29,9 +29,11 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.List;
+
 import java.util.Calendar;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,7 +56,7 @@ import com.aionemu.gameserver.world.zone.ZoneAttributes;
 public class DisputeLandService {
 
     private boolean active;
-    private FastList<Integer> worlds = new FastList<Integer>();
+    private List<Integer> worlds = new ArrayList<Integer>();
     private static /*final*/ int chance;// = CustomConfig.DISPUTE_RND_CHANCE;
     private static final String rnd = CustomConfig.DISPUTE_RND_SCHEDULE; //11h to 16h
     private static final String rnd2 = CustomConfig.DISPUTE_RND2_SCHEDULE; //21h to 2h

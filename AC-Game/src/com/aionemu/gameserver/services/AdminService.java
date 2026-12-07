@@ -29,11 +29,13 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.List;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +52,7 @@ public class AdminService {
 
     private final Logger log = LoggerFactory.getLogger(AdminService.class);
     private static final Logger itemLog = LoggerFactory.getLogger("GMITEMRESTRICTION");
-    private FastList<Integer> list;
+    private List<Integer> list;
     private static AdminService instance = new AdminService();
 
     public static AdminService getInstance() {
@@ -58,7 +60,7 @@ public class AdminService {
     }
 
     public AdminService() {
-        list = FastList.newInstance();
+        list = new ArrayList<>();
         if (AdminConfig.ENABLE_TRADEITEM_RESTRICTION) {
             reload();
         }

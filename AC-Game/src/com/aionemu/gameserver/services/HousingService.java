@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -325,8 +325,8 @@ public class HousingService {
         controller.spawnObjects();
     }
 
-    public FastList<House> getCustomHouses() {
-        FastList<House> houses = FastList.newInstance();
+    public List<House> getCustomHouses() {
+        List<House> houses = new ArrayList<>();
         for (List<House> mapHouses : housesByMapId.values()) {
             houses.addAll(mapHouses);
         }
