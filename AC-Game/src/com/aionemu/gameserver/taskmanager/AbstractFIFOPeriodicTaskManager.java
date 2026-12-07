@@ -32,7 +32,9 @@ package com.aionemu.gameserver.taskmanager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.aionemu.commons.utils.AEFastSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import com.aionemu.commons.utils.concurrent.RunnableStatsManager;
 
 /**
@@ -41,8 +43,8 @@ import com.aionemu.commons.utils.concurrent.RunnableStatsManager;
 public abstract class AbstractFIFOPeriodicTaskManager<T> extends AbstractPeriodicTaskManager {
 
     protected static final Logger log = LoggerFactory.getLogger(AbstractFIFOPeriodicTaskManager.class);
-    private final AEFastSet<T> queue = new AEFastSet<T>();
-    private final AEFastSet<T> activeTasks = new AEFastSet<T>();
+    private final Set<T> queue = new LinkedHashSet<T>();
+    private final Set<T> activeTasks = new LinkedHashSet<T>();
 
     public AbstractFIFOPeriodicTaskManager(int period) {
         super(period);
@@ -68,7 +70,7 @@ public abstract class AbstractFIFOPeriodicTaskManager<T> extends AbstractPeriodi
             writeUnlock();
         }
 
-        for (T task; (task = activeTasks.removeFirst()) != null; ) {
+        for (T task : activeTasks) {
             final long begin = System.nanoTime();
 
             try {
@@ -79,6 +81,7 @@ public abstract class AbstractFIFOPeriodicTaskManager<T> extends AbstractPeriodi
                 RunnableStatsManager.handleStats(task.getClass(), getCalledMethodName(), System.nanoTime() - begin);
             }
         }
+        activeTasks.clear();
     }
 
     protected abstract void callTask(T task);

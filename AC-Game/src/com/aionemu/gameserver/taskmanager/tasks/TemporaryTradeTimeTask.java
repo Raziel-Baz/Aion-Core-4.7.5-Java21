@@ -31,8 +31,7 @@ package com.aionemu.gameserver.taskmanager.tasks;
 
 import java.util.Collection;
 import java.util.Map;
-
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -46,8 +45,8 @@ import com.aionemu.gameserver.world.World;
  */
 public class TemporaryTradeTimeTask extends AbstractPeriodicTaskManager {
 
-    private final FastMap<Item, Collection<Integer>> items = new FastMap<Item, Collection<Integer>>();
-    private final FastMap<Integer, Item> itemById = new FastMap<Integer, Item>();
+    private final Map<Item, Collection<Integer>> items = new LinkedHashMap<Item, Collection<Integer>>();
+    private final Map<Integer, Item> itemById = new LinkedHashMap<Integer, Item>();
 
     /**
      * @param period

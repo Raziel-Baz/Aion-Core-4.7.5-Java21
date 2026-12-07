@@ -29,8 +29,9 @@
  */
 package com.aionemu.gameserver.taskmanager.tasks;
 
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.aionemu.gameserver.ai2.event.AIEventType;
 import com.aionemu.gameserver.ai2.poll.AIQuestion;
@@ -45,7 +46,7 @@ import com.aionemu.gameserver.world.zone.ZoneUpdateService;
  */
 public class MoveTaskManager extends AbstractPeriodicTaskManager {
 
-    private final FastMap<Integer, Creature> movingCreatures = new FastMap<Integer, Creature>().shared();
+    private final ConcurrentHashMap<Integer, Creature> movingCreatures = new ConcurrentHashMap<Integer, Creature>();
     private final TargetReachedManager targetReachedManager = new TargetReachedManager();
     private final TargetTooFarManager targetTooFarManager = new TargetTooFarManager();
 
@@ -63,23 +64,20 @@ public class MoveTaskManager extends AbstractPeriodicTaskManager {
 
     @Override
     public void run() {
-        final FastList<Creature> arrivedCreatures = FastList.newInstance();
-        final FastList<Creature> followingCreatures = FastList.newInstance();
+        final List<Creature> arrivedCreatures = new ArrayList<Creature>();
+        final List<Creature> followingCreatures = new ArrayList<Creature>();
 
-        for (FastMap.Entry<Integer, Creature> e = movingCreatures.head(), mapEnd = movingCreatures.tail(); (e = e.getNext()) != mapEnd; ) {
-            Creature creature = e.getValue();
+        for (Creature creature : movingCreatures.values()) {
             creature.getMoveController().moveToDestination();
             if (creature.getAi2().poll(AIQuestion.DESTINATION_REACHED)) {
-                movingCreatures.remove(e.getKey());
-                arrivedCreatures.add(e.getValue());
+                movingCreatures.remove(creature.getObjectId());
+                arrivedCreatures.add(creature);
             } else {
-                followingCreatures.add(e.getValue());
+                followingCreatures.add(creature);
             }
         }
         targetReachedManager.executeAll(arrivedCreatures);
         targetTooFarManager.executeAll(followingCreatures);
-        FastList.recycle(arrivedCreatures);
-        FastList.recycle(followingCreatures);
 
     }
 
