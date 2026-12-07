@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 
@@ -42,7 +42,7 @@ import com.aionemu.gameserver.model.gameobjects.player.Player;
  */
 public class ChainSkills {
 
-    private Map<String, ChainSkill> multiSkills = new FastMap<String, ChainSkill>();
+    private Map<String, ChainSkill> multiSkills = new LinkedHashMap<String, ChainSkill>();
     private ChainSkill chainSkill = new ChainSkill("", 0, 0);
 
     //private Logger log = LoggerFactory.getLogger(ChainSkills.class);

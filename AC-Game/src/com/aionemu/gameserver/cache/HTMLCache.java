@@ -30,7 +30,7 @@
 package com.aionemu.gameserver.cache;
 
 import com.aionemu.gameserver.configs.main.HTMLConfig;
-import javolution.util.FastMap;
+import java.util.HashMap;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,7 +63,7 @@ public final class HTMLCache {
         return SingletonHolder.INSTANCE;
     }
 
-    private FastMap<String, String> cache = new FastMap<String, String>(16000);
+    private HashMap<String, String> cache = new HashMap<String, String>(16000);
     private int loadedFiles;
     private int size;
 
@@ -94,7 +94,7 @@ public final class HTMLCache {
             try {
                 ois = new ObjectInputStream(new BufferedInputStream(new FileInputStream(getCacheFile())));
 
-                cache = (FastMap<String, String>) ois.readObject();
+                cache = (HashMap<String, String>) ois.readObject();
 
                 for (String html : cache.values()) {
                     loadedFiles++;

@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Future;
 
-import javolution.util.FastMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.controllers.attack.AttackStatus;
@@ -163,7 +163,7 @@ public class Effect implements StatOwner {
      * Total hate that will be broadcasted
      */
     private int effectHate;
-    private Map<Integer, EffectTemplate> successEffects = new FastMap<Integer, EffectTemplate>().shared();
+    private Map<Integer, EffectTemplate> successEffects = new ConcurrentHashMap<Integer, EffectTemplate>();
     private int carvedSignet = 0;
     private int signetBurstedCount = 0;
     protected int abnormals;

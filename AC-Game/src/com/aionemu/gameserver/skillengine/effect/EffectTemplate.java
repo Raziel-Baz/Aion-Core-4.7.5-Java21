@@ -39,7 +39,7 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlTransient;
 import javax.xml.bind.annotation.XmlType;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -345,7 +345,7 @@ public abstract class EffectTemplate {
 
         // preeffects
         if (this.getPosition() > 1) {
-            FastList<Integer> positions = getPreEffects();
+            List<Integer> positions = getPreEffects();
             for (int pos : positions) {
                 if (!effect.isInSuccessEffects(pos)) {
                     return false;
@@ -457,8 +457,8 @@ public abstract class EffectTemplate {
         return effectConditions != null ? effectConditions.validate(effect) : true;
     }
 
-    private FastList<Integer> getPreEffects() {
-        FastList<Integer> preEffects = new FastList<Integer>();
+    private List<Integer> getPreEffects() {
+        List<Integer> preEffects = new ArrayList<Integer>();
 
         if (this.getPreEffect() == null) {
             return preEffects;
