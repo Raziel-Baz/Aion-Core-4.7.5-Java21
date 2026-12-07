@@ -31,7 +31,7 @@ package com.aionemu.gameserver.model.trade;
 
 import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import java.util.HashMap;
 import java.util.List;
@@ -48,7 +48,7 @@ public class Exchange {
     private boolean locked;
     private long kinahCount;
     private Map<Integer, ExchangeItem> items = new HashMap<Integer, ExchangeItem>();
-    private List<Item> itemsToUpdate = FastList.newInstance();
+    private List<Item> itemsToUpdate = new ArrayList<>();
 
     public Exchange(Player activeplayer, Player targetPlayer) {
         super();

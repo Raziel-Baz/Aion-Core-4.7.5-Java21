@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.model.siege;
 
+import java.util.Map;
+
 import com.aionemu.gameserver.controllers.observer.ActionObserver;
 import com.aionemu.gameserver.controllers.observer.IActor;
 import com.aionemu.gameserver.geoEngine.scene.Spatial;
@@ -38,7 +40,7 @@ import com.aionemu.gameserver.services.ShieldService;
 import com.aionemu.gameserver.services.SiegeService;
 import com.aionemu.gameserver.world.zone.ZoneInstance;
 import com.aionemu.gameserver.world.zone.handler.ZoneHandler;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 /**
  * Shields have material ID 11 in geo.
@@ -47,7 +49,7 @@ import javolution.util.FastMap;
  */
 public class SiegeShield implements ZoneHandler {
 
-    FastMap<Integer, IActor> observed = new FastMap<Integer, IActor>();
+    Map<Integer, IActor> observed = new LinkedHashMap<Integer, IActor>();
     private Spatial geometry;
     private int siegeLocationId;
     private boolean isEnabled = false;

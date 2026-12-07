@@ -51,7 +51,7 @@ import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.utils.TimeUtil;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,7 +67,7 @@ public class PlayerGroupService {
     private static final Logger log = LoggerFactory.getLogger(PlayerGroupService.class);
     private static final Map<Integer, PlayerGroup> groups = new ConcurrentHashMap<Integer, PlayerGroup>();
     private static final AtomicBoolean offlineCheckStarted = new AtomicBoolean();
-    private static FastMap<Integer, PlayerGroup> groupMembers;
+    private static Map<Integer, PlayerGroup> groupMembers;
 
     public static final void inviteToGroup(final Player inviter, final Player invited) {
         if (canInvite(inviter, invited)) {

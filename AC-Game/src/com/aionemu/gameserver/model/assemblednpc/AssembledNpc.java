@@ -29,25 +29,27 @@
  */
 package com.aionemu.gameserver.model.assemblednpc;
 
-import javolution.util.FastList;
+import java.util.List;
+
+import java.util.ArrayList;
 
 /**
  * @author xTz
  */
 public class AssembledNpc {
 
-    private FastList<AssembledNpcPart> assembledPatrs = new FastList<AssembledNpcPart>();
+    private List<AssembledNpcPart> assembledPatrs = new ArrayList<AssembledNpcPart>();
     private long spawnTime = System.currentTimeMillis();
     private int routeId;
     private int mapId;
 
-    public AssembledNpc(int routeId, int mapId, int liveTime, FastList<AssembledNpcPart> assembledPatrs) {
+    public AssembledNpc(int routeId, int mapId, int liveTime, List<AssembledNpcPart> assembledPatrs) {
         this.assembledPatrs = assembledPatrs;
         this.routeId = routeId;
         this.mapId = mapId;
     }
 
-    public FastList<AssembledNpcPart> getAssembledParts() {
+    public List<AssembledNpcPart> getAssembledParts() {
         return assembledPatrs;
     }
 
