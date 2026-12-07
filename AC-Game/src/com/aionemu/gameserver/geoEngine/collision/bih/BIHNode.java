@@ -37,7 +37,10 @@ import com.aionemu.gameserver.geoEngine.math.Matrix4f;
 import com.aionemu.gameserver.geoEngine.math.Ray;
 import com.aionemu.gameserver.geoEngine.math.Triangle;
 import com.aionemu.gameserver.geoEngine.math.Vector3f;
-import javolution.util.FastList;
+import java.util.ArrayList;
+
+import static java.lang.Math.max;
+import static java.lang.Math.min;
 
 import static java.lang.Math.max;
 import static java.lang.Math.min;
@@ -118,7 +121,7 @@ public final class BIHNode {
      */
     public final int intersectWhere(Collidable col, BoundingBox box, Matrix4f worldMatrix, BIHTree tree, CollisionResults results) {
 
-        FastList<BIHStackData> stack = FastList.newInstance();
+        ArrayList<BIHStackData> stack = new ArrayList<BIHStackData>();
 
         float[] minExts = {box.getCenter().x - box.getXExtent(), box.getCenter().y - box.getYExtent(), box.getCenter().z - box.getZExtent()};
 
@@ -173,7 +176,6 @@ public final class BIHNode {
                  */
             }
         }
-        FastList.recycle(stack);
         return cols;
     }
 
@@ -188,7 +190,7 @@ public final class BIHNode {
 
         int cols = 0;
 
-        FastList<BIHStackData> stack = FastList.newInstance();
+        ArrayList<BIHStackData> stack = new ArrayList<BIHStackData>();
         stack.clear();
         stack.add(new BIHStackData(this, 0, 0));
         while (stack.size() > 0) {
@@ -225,13 +227,12 @@ public final class BIHNode {
                 }
             }
         }
-        FastList.recycle(stack);
         return cols;
     }
 
     public final int intersectWhere(Ray r, Matrix4f worldMatrix, BIHTree tree, float sceneMin, float sceneMax, CollisionResults results) {
 
-        FastList<BIHStackData> stack = FastList.newInstance();
+        ArrayList<BIHStackData> stack = new ArrayList<BIHStackData>();
 
         // float tHit = Float.POSITIVE_INFINITY;
         Vector3f o = r.getOrigin().clone();
@@ -342,7 +343,6 @@ public final class BIHNode {
 
         r.setOrigin(o);
         r.setDirection(d);
-        FastList.recycle(stack);
         return cols;
     }
 }

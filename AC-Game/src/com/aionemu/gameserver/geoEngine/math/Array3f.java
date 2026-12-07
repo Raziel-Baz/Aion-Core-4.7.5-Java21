@@ -30,25 +30,15 @@
 package com.aionemu.gameserver.geoEngine.math;
 
 import com.aionemu.gameserver.configs.main.GeoDataConfig;
-import javolution.context.ObjectFactory;
-import javolution.lang.Reusable;
 
 /**
  * @author MrPoke
  */
-public class Array3f implements Reusable {
+public class Array3f {
 
-    @SuppressWarnings("rawtypes")
-    private static final ObjectFactory FACTORY = new ObjectFactory() {
-        public Object create() {
-            return new Array3f();
-        }
-    };
     public float a = 0;
     public float b = 0;
     public float c = 0;
-
-    @Override
     public void reset() {
         a = 0;
         b = 0;
@@ -64,7 +54,7 @@ public class Array3f implements Reusable {
      */
     public static Array3f newInstance() {
         if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            return (Array3f) FACTORY.object();
+            return new Array3f();
         } else {
             return new Array3f();
         }
@@ -77,10 +67,6 @@ public class Array3f implements Reusable {
      */
     @SuppressWarnings("unchecked")
     public static void recycle(Array3f instance) {
-        if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            FACTORY.recycle(instance);
-        } else {
-            instance = null;
-        }
+        // Empty implementation as requested
     }
 }

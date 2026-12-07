@@ -30,8 +30,6 @@
 package com.aionemu.gameserver.geoEngine.math;
 
 import com.aionemu.gameserver.configs.main.GeoDataConfig;
-import javolution.context.ObjectFactory;
-import javolution.lang.Reusable;
 
 import java.util.logging.Logger;
 
@@ -48,15 +46,9 @@ import java.util.logging.Logger;
  * @author Mark Powell
  * @author Joshua Slack
  */
-public final class Vector3f implements Cloneable, Reusable {
+public final class Vector3f implements Cloneable {
 
     private static final Logger logger = Logger.getLogger(Vector3f.class.getName());
-    @SuppressWarnings("rawtypes")
-    private static final ObjectFactory FACTORY = new ObjectFactory() {
-        public Object create() {
-            return new Vector3f();
-        }
-    };
     public final static Vector3f ZERO = new Vector3f(0, 0, 0);
     public final static Vector3f NAN = new Vector3f(Float.NaN, Float.NaN, Float.NaN);
     public final static Vector3f UNIT_X = new Vector3f(1, 0, 0);
@@ -992,7 +984,6 @@ public final class Vector3f implements Cloneable, Reusable {
     /* (non-Javadoc)
      * @see javolution.lang.Reusable#reset()
      */
-    @Override
     public void reset() {
         x = y = z = 0f;
     }
@@ -1005,13 +996,7 @@ public final class Vector3f implements Cloneable, Reusable {
      * @return a new, preallocated or recycled text builder instance.
      */
     public static Vector3f newInstance() {
-        if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            Vector3f vector3f = (Vector3f) FACTORY.object();
-            vector3f.x = vector3f.y = vector3f.z = 0;
-            return vector3f;
-        } else {
-            return new Vector3f();
-        }
+        return new Vector3f();
     }
 
     /**
@@ -1019,12 +1004,6 @@ public final class Vector3f implements Cloneable, Reusable {
      * the stack when executing in a {@link javolution.context.StackContext
      * StackContext}).
      */
-    @SuppressWarnings("unchecked")
     public static void recycle(Vector3f instance) {
-        if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            FACTORY.recycle(instance);
-        } else {
-            instance = null;
-        }
     }
 }

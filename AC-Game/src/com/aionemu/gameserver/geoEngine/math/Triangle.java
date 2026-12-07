@@ -30,8 +30,6 @@
 package com.aionemu.gameserver.geoEngine.math;
 
 import com.aionemu.gameserver.configs.main.GeoDataConfig;
-import javolution.context.ObjectFactory;
-import javolution.lang.Reusable;
 
 /**
  * <code>Triangle</code> defines a object for containing triangle information.
@@ -41,14 +39,7 @@ import javolution.lang.Reusable;
  * @author Mark Powell
  * @author Joshua Slack
  */
-public class Triangle extends AbstractTriangle implements Reusable {
-
-    @SuppressWarnings("rawtypes")
-    private static final ObjectFactory FACTORY = new ObjectFactory() {
-        public Object create() {
-            return new Triangle();
-        }
-    };
+public class Triangle extends AbstractTriangle {
     private Vector3f pointa = new Vector3f();
     private Vector3f pointb = new Vector3f();
     private Vector3f pointc = new Vector3f();
@@ -306,7 +297,6 @@ public class Triangle extends AbstractTriangle implements Reusable {
     /* (non-Javadoc)
      * @see javolution.lang.Reusable#reset()
      */
-    @Override
     public void reset() {
         pointa.reset();
         pointb.reset();
@@ -325,11 +315,7 @@ public class Triangle extends AbstractTriangle implements Reusable {
      * @return a new, preallocated or recycled text builder instance.
      */
     public static Triangle newInstance() {
-        if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            return (Triangle) FACTORY.object();
-        } else {
-            return new Triangle();
-        }
+        return new Triangle();
     }
 
     /**
@@ -337,12 +323,6 @@ public class Triangle extends AbstractTriangle implements Reusable {
      * the stack when executing in a {@link javolution.context.StackContext
      * StackContext}).
      */
-    @SuppressWarnings("unchecked")
     public static void recycle(Triangle instance) {
-        if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            FACTORY.recycle(instance);
-        } else {
-            instance = null;
-        }
     }
 }

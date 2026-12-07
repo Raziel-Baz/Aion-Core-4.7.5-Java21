@@ -31,8 +31,6 @@ package com.aionemu.gameserver.geoEngine.math;
 
 import com.aionemu.gameserver.configs.main.GeoDataConfig;
 import com.aionemu.gameserver.geoEngine.utils.BufferUtils;
-import javolution.context.ObjectFactory;
-import javolution.lang.Reusable;
 
 import java.nio.FloatBuffer;
 import java.util.logging.Logger;
@@ -46,15 +44,9 @@ import java.util.logging.Logger;
  * @author Mark Powell
  * @author Joshua Slack
  */
-public final class Matrix3f implements Cloneable, Reusable {
+public final class Matrix3f implements Cloneable {
 
     private static final Logger logger = Logger.getLogger(Matrix3f.class.getName());
-    @SuppressWarnings("rawtypes")
-    private static final ObjectFactory FACTORY = new ObjectFactory() {
-        public Object create() {
-            return new Matrix3f();
-        }
-    };
     protected float m00, m01, m02;
     protected float m10, m11, m12;
     protected float m20, m21, m22;
@@ -1284,7 +1276,6 @@ public final class Matrix3f implements Cloneable, Reusable {
     /* (non-Javadoc)
      * @see javolution.lang.Reusable#reset()
      */
-    @Override
     public void reset() {
         loadIdentity();
     }
@@ -1297,11 +1288,7 @@ public final class Matrix3f implements Cloneable, Reusable {
      * @return a new, preallocated or recycled text builder instance.
      */
     public static Matrix3f newInstance() {
-        if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            return (Matrix3f) FACTORY.object();
-        } else {
-            return new Matrix3f();
-        }
+        return new Matrix3f();
     }
 
     /**
@@ -1309,12 +1296,6 @@ public final class Matrix3f implements Cloneable, Reusable {
      * the stack when executing in a {@link javolution.context.StackContext
      * StackContext}).
      */
-    @SuppressWarnings("unchecked")
     public static void recycle(Matrix3f instance) {
-        if (GeoDataConfig.GEO_OBJECT_FACTORY_ENABLE) {
-            FACTORY.recycle(instance);
-        } else {
-            instance = null;
-        }
     }
 }

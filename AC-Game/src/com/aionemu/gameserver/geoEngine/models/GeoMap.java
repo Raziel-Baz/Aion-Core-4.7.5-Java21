@@ -40,7 +40,7 @@ import com.aionemu.gameserver.geoEngine.math.Vector3f;
 import com.aionemu.gameserver.geoEngine.scene.Node;
 import com.aionemu.gameserver.geoEngine.scene.Spatial;
 import com.aionemu.gameserver.geoEngine.scene.mesh.DoorGeometry;
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -55,7 +55,7 @@ public class GeoMap extends Node {
 
     private short[] terrainData;
     private List<BoundingBox> tmpBox = new ArrayList<BoundingBox>();
-    private Map<String, DoorGeometry> doors = new FastMap<String, DoorGeometry>();
+    private Map<String, DoorGeometry> doors = new LinkedHashMap<String, DoorGeometry>();
 
     /**
      * @param name 
