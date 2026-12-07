@@ -29,13 +29,15 @@
  */
 package ai.worlds.pernon;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.aionemu.gameserver.ai2.AIName;
 import com.aionemu.gameserver.ai2.NpcAI2;
 import com.aionemu.gameserver.controllers.observer.GaleCycloneObserver;
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.skillengine.SkillEngine;
-import javolution.util.FastMap;
+import java.util.Map;
 
 /**
  * @author xTz
@@ -43,7 +45,7 @@ import javolution.util.FastMap;
 @AIName("gale_cyclone")
 public class GaleCycloneAI2 extends NpcAI2 {
 
-    private FastMap<Integer, GaleCycloneObserver> observed = new FastMap<Integer, GaleCycloneObserver>().shared();
+    private Map<Integer, GaleCycloneObserver> observed = new ConcurrentHashMap<Integer, GaleCycloneObserver>();
     private boolean blocked;
 
     @Override

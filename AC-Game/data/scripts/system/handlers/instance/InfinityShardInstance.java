@@ -33,8 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Future;
 
-import javolution.util.FastList;
-import javolution.util.FastMap;
+import java.util.ArrayList;
+import java.util.Map;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.ai2.AIState;
@@ -63,8 +63,8 @@ public class InfinityShardInstance extends GeneralInstanceHandler {
     private int protection;
     private boolean isInstanceDestroyed;
     private Future<?> resonator;
-    private FastMap<Integer, Future<?>> skillTask = new FastMap<Integer, Future<?>>().shared();
-    private FastList<Integer> skillCount = FastList.newInstance();
+    private Map<Integer, Future<?>> skillTask = new LinkedHashMap<Integer, Future<?>>().shared();
+    private List<Integer> skillCount = new ArrayList<>();
 	private boolean isDone1;
 	private boolean isDone2;
 	private boolean isDone3;
@@ -245,10 +245,11 @@ public class InfinityShardInstance extends GeneralInstanceHandler {
                     p.getController().onAttack(hyperion, p.getLifeStats().getMaxHp() + 1, true);
                 }
                 cancelResonatorTask();
-                for (FastMap.Entry<Integer, Future<?>> e = skillTask.head(), end = skillTask.tail(); (e = e.getNext()) != end; ) {
-                    if (e.getValue() != null && !e.getValue().isCancelled()) {
-                        e.getValue().cancel(true);
+                for (Future<?> task : skillTask.values()) {
+                    if (task != null && !task.isCancelled()) {
+                        task.cancel(true);
                     }
+                }
                     despawnNpc(e.getKey());
 
                 }

@@ -67,7 +67,7 @@ import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.knownlist.Visitor;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.apache.commons.lang.mutable.MutableInt;
 
@@ -86,7 +86,7 @@ public class KamarBattlefieldInstance extends GeneralInstanceHandler {
     private float loosingGroupMultiplier = 1;
     private boolean isInstanceDestroyed = false;
     protected AtomicBoolean isInstanceStarted = new AtomicBoolean(false);
-    private final FastList<Future<?>> tasks = FastList.newInstance();
+    private final List<Future<?>> tasks = new ArrayList<>();
     private long instanceTime;
 
     protected KamarBattlefieldPlayerReward getPlayerReward(Player player) {
@@ -581,9 +581,9 @@ public class KamarBattlefieldInstance extends GeneralInstanceHandler {
     }
 
     private void stopInstanceTask() {
-        for (FastList.Node<Future<?>> n = tasks.head(), end = tasks.tail(); (n = n.getNext()) != end;) {
-            if (n.getValue() != null) {
-                n.getValue().cancel(true);
+        for (Future<?> task : tasks) {
+            if (task != null) {
+                task.cancel(true);
             }
         }
     }

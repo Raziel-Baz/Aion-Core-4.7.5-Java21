@@ -29,6 +29,8 @@
  */
 package instance;
 
+import java.util.List;
+
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.instance.handlers.GeneralInstanceHandler;
 import com.aionemu.gameserver.instance.handlers.InstanceID;
@@ -48,7 +50,7 @@ import com.aionemu.gameserver.skillengine.SkillEngine;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import java.util.concurrent.Future;
 
@@ -56,12 +58,12 @@ import java.util.concurrent.Future;
 @InstanceID(301160000)
 public class NightmareCircusInstance extends GeneralInstanceHandler {
 
-    private final FastList<Npc> mandurit = FastList.newInstance();
-    private final FastList<Npc> boss = FastList.newInstance();
+    private final List<Npc> mandurit = new ArrayList<>();
+    private final List<Npc> boss = new ArrayList<>();
     private Future<?> manduritTask;
     private Future<?> eventTask;
     private boolean isInstanceDestroyed;
-    private final FastList<Npc> iuFriend = FastList.newInstance();
+    private final List<Npc> iuFriend = new ArrayList<>();
 
     private int getMandurit() {
         int manduritM = 233149;
@@ -144,8 +146,7 @@ public class NightmareCircusInstance extends GeneralInstanceHandler {
     }
 
     private void despawnMandurit() {
-        for (FastList.Node<Npc> n = mandurit.head(), end = mandurit.tail(); (n = n.getNext()) != end; ) {
-            Npc obj = n.getValue();
+        for (Npc obj : mandurit) {
             if (obj == null) {
                 continue;
             }
@@ -156,8 +157,7 @@ public class NightmareCircusInstance extends GeneralInstanceHandler {
     }
 
     private void despawnBoss() {
-        for (FastList.Node<Npc> n = boss.head(), end = boss.tail(); (n = n.getNext()) != end; ) {
-            Npc obj = n.getValue();
+        for (Npc obj : boss) {
             if (obj == null) {
                 continue;
             }
@@ -168,8 +168,7 @@ public class NightmareCircusInstance extends GeneralInstanceHandler {
     }
 
     private void despawnIuFriend() {
-        for (FastList.Node<Npc> n = iuFriend.head(), end = iuFriend.tail(); (n = n.getNext()) != end; ) {
-            Npc obj = n.getValue();
+        for (Npc obj : iuFriend) {
             if (obj == null) {
                 continue;
             }
@@ -307,9 +306,8 @@ public class NightmareCircusInstance extends GeneralInstanceHandler {
         despawnBoss();
         despawnIuFriend();
         isInstanceDestroyed = true;
-        FastList.recycle(mandurit);
-        FastList.recycle(boss);
-        FastList.recycle(iuFriend);
+
+
     }
 
 }

@@ -29,9 +29,11 @@
  */
 package ai.instance.IdgelDome;
 
+import java.util.List;
+
 import java.util.concurrent.Future;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 import ai.ActionItemNpcAI2;
 
 import com.aionemu.gameserver.ai2.AI2Actions;
@@ -52,7 +54,7 @@ import com.aionemu.gameserver.world.knownlist.Visitor;
 @AIName("flame_vent") //802548, 802549
 public class FlameVentAI2 extends ActionItemNpcAI2 {
 
-	private final FastList<Future<?>> ConcurrentTask = FastList.newInstance();
+	private final List<Future<?>> ConcurrentTask = new ArrayList<>();
 	private final int FlameLeversSpawnTime = 2 * 60 * 1000;//Every 2-minutes flame levers will be spawned (NA Retail v4.7.5.17)
 	
     @Override

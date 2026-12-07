@@ -40,7 +40,7 @@ import com.aionemu.gameserver.services.NpcShoutsService;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.WorldPosition;
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,8 +53,8 @@ public class JollyMakekikeAI2 extends AggressiveNpcAI2 {
     private final List<Integer> percents = new ArrayList<Integer>();
     private boolean canThink = true;
     private Future<?> thinkTask;
-    private final FastList<Npc> helpers = FastList.newInstance();
-    private final FastList<Npc> servant = FastList.newInstance();
+    private final List<Npc> helpers = new ArrayList<>();
+    private final List<Npc> servant = new ArrayList<>();
     private int lastSpawn;
 
     @Override
@@ -171,8 +171,7 @@ public class JollyMakekikeAI2 extends AggressiveNpcAI2 {
     }
 
     private void removeHelpers() {
-        for (FastList.Node<Npc> n = helpers.head(), end = helpers.tail(); (n = n.getNext()) != end; ) {
-            Npc obj = n.getValue();
+        for (Npc obj : helpers) {
             if (obj == null) {
                 continue;
             }
@@ -202,8 +201,7 @@ public class JollyMakekikeAI2 extends AggressiveNpcAI2 {
     }
 
     private void removeServant() {
-        for (FastList.Node<Npc> n = servant.head(), end = servant.tail(); (n = n.getNext()) != end; ) {
-            Npc obj = n.getValue();
+        for (Npc obj : servant) {
             if (obj == null) {
                 continue;
             }

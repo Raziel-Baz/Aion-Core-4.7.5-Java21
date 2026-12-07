@@ -29,11 +29,13 @@
  */
 package mysql5;
 
+import java.util.LinkedHashMap;
+
 import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.gameserver.dao.MySQL5DAOUtils;
 import com.aionemu.gameserver.dao.PortalCooldownsDAO;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
-import javolution.util.FastMap;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,7 +55,7 @@ public class MySQL5PortalCooldownsDAO extends PortalCooldownsDAO {
     @Override
     public void loadPortalCooldowns(final Player player) {
         Connection con = null;
-        FastMap<Integer, Long> portalCoolDowns = new FastMap<Integer, Long>();
+        Map<Integer, Long> portalCoolDowns = new LinkedHashMap<Integer, Long>();
         PreparedStatement stmt = null;
         try {
             con = DatabaseFactory.getConnection();

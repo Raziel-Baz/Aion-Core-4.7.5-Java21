@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.apache.commons.lang.mutable.MutableInt;
 
@@ -76,7 +76,7 @@ import com.aionemu.gameserver.world.WorldMapInstance;
 @InstanceID(301310000)
 public class IdgelDomeInstance extends GeneralInstanceHandler
 {
-	private final FastList<Future<?>> idgelTask = FastList.newInstance();
+	private final List<Future<?>> idgelTask = new ArrayList<>();
 	protected AtomicBoolean isInstanceStarted = new AtomicBoolean(false);
     protected IdgelDomeReward idgelDomeReward;
     private float loosingGroupMultiplier = 1;
@@ -396,9 +396,9 @@ public class IdgelDomeInstance extends GeneralInstanceHandler
 	
     private void stopInstanceTask() 
     {
-        for (FastList.Node<Future<?>> n = idgelTask.head(), end = idgelTask.tail(); (n = n.getNext()) != end; ) {
-            if (n.getValue() != null) {
-                n.getValue().cancel(true);
+        for (Future<?> task : idgelTask) {
+            if (task != null) {
+                task.cancel(true);
             }
         }
         IdgelDomePackets.ClearTasks();
