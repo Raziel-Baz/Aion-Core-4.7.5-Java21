@@ -31,7 +31,7 @@ package com.aionemu.gameserver.network.aion.serverpackets;
 
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,7 +66,7 @@ public class SM_SIEGE_LOCATION_INFO extends AionServerPacket {
 
     public SM_SIEGE_LOCATION_INFO(SiegeLocation loc) {
         this.infoType = 1;
-        locations = new FastMap<Integer, SiegeLocation>();
+        locations = new LinkedHashMap<Integer, SiegeLocation>();
         locations.put(loc.getLocationId(), loc);
     }
 

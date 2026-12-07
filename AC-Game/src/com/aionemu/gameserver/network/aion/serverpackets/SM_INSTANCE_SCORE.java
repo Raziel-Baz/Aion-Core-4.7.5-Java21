@@ -31,7 +31,7 @@ package com.aionemu.gameserver.network.aion.serverpackets;
 
 import java.util.List;
 
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -205,14 +205,14 @@ public class SM_INSTANCE_SCORE extends AionServerPacket {
                         writeD(2);
                         writeD(0);
                         writeD(harmonyArena.getRound());
-                        FastList<HarmonyGroupReward> groups = harmonyArena.getHarmonyGroupInside();
+                        List<HarmonyGroupReward> groups = harmonyArena.getHarmonyGroupInside();
                         writeC(groups.size());
                         for (HarmonyGroupReward group : groups) {
                             writeC(harmonyArena.getRank(group.getPoints()));
                             writeD(group.getPvPKills());
                             writeD(group.getPoints());
                             writeD(group.getOwner());
-                            FastList<Player> members = harmonyArena.getPlayersInside(group);
+                            List<Player> members = harmonyArena.getPlayersInside(group);
                             writeC(members.size());
                             int i = 0;
                             for (Player p : members) {
@@ -448,7 +448,7 @@ public class SM_INSTANCE_SCORE extends AionServerPacket {
                 break;
             case 300300000: //Empyrean Crucible
             case 300320000: //Empyrean Crucible Challenge
-                for (CruciblePlayerReward playerReward : (FastList<CruciblePlayerReward>) instanceReward.getInstanceRewards()) {
+                for (CruciblePlayerReward playerReward : (List<CruciblePlayerReward>) instanceReward.getInstanceRewards()) {
                     writeD(playerReward.getOwner());
                     writeD(playerReward.getPoints());
                     writeD(instanceScoreType.isEndProgress() ? 3 : 1);

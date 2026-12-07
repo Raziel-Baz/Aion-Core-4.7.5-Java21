@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import javolution.util.FastList;
+import java.util.List;
+
+import java.util.ArrayList;
 
 import com.aionemu.gameserver.network.PacketLoggerService;
 import com.aionemu.gameserver.network.aion.AionConnection;
@@ -41,9 +43,9 @@ import com.aionemu.gameserver.questEngine.model.QuestState;
  */
 public class SM_QUEST_COMPLETED_LIST extends AionServerPacket {
 
-    private FastList<QuestState> questState;
+    private List<QuestState> questState;
 
-    public SM_QUEST_COMPLETED_LIST(FastList<QuestState> questState) {
+    public SM_QUEST_COMPLETED_LIST(List<QuestState> questState) {
         this.questState = questState;
     }
 
@@ -64,7 +66,6 @@ public class SM_QUEST_COMPLETED_LIST extends AionServerPacket {
 		    writeC(qs.getCompleteCount());
 		    writeC(0);			
 		}
-		FastList.recycle(questState);
 		questState = null;
 	}
 }

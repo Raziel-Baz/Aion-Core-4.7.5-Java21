@@ -32,7 +32,7 @@ package com.aionemu.gameserver.network;
 import java.sql.Timestamp;
 import java.util.Map;
 
-import javolution.util.FastMap;
+import java.util.LinkedHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,7 +52,7 @@ public class BannedMacManager {
         return manager;
     }
 
-    private Map<String, BannedMacEntry> bannedList = new FastMap<String, BannedMacEntry>();
+    private Map<String, BannedMacEntry> bannedList = new LinkedHashMap<String, BannedMacEntry>();
 
     public final void banAddress(String address, long newTime, String details) {
         BannedMacEntry entry;

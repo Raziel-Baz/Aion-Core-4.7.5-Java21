@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import javolution.util.FastMap;
+import java.util.Map;
+
+import java.util.LinkedHashMap;
 
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -86,7 +88,7 @@ public class SM_INSTANCE_INFO extends AionServerPacket {
                     writeD(p.getObjectId());
                     writeH(cooldownList.size()); // cooldownList.size() must become countOfSomething => player count entry already set in portal_cooldown database ?
 
-                    for (FastMap.Entry<Integer, Long> e = cooldownList.getPortalCoolDowns().head(), end = cooldownList.getPortalCoolDowns().tail(); (e = e.getNext()) != end; ) {
+                    for (Map.Entry<Integer, Long> e : cooldownList.getPortalCoolDowns().entrySet()) {
                         writeD(DataManager.INSTANCE_COOLTIME_DATA.getInstanceCooltimeByWorldId(e.getKey()).getId());
                         writeD(0x0);
                         writeD((int) (e.getValue() - System.currentTimeMillis()) / 1000);
@@ -101,7 +103,7 @@ public class SM_INSTANCE_INFO extends AionServerPacket {
                 writeD(player.getObjectId());
                 writeH(cooldownList.size()); // cooldownList.size() must become countOfSomething => player count entry already set in portal_cooldown database ?
 
-                for (FastMap.Entry<Integer, Long> e = cooldownList.getPortalCoolDowns().head(), end = cooldownList.getPortalCoolDowns().tail(); (e = e.getNext()) != end; ) {
+                for (Map.Entry<Integer, Long> e : cooldownList.getPortalCoolDowns().entrySet()) {
                     writeD(DataManager.INSTANCE_COOLTIME_DATA.getInstanceCooltimeByWorldId(e.getKey()).getId());
                     writeD(0x0);
                     writeD((int) (e.getValue() - System.currentTimeMillis()) / 1000);
@@ -118,7 +120,7 @@ public class SM_INSTANCE_INFO extends AionServerPacket {
                 writeD(player.getObjectId());
                 writeH(cooldownList.size()); // cooldownList.size() must become countOfSomething => player count entry already set in portal_cooldown database ?
 
-                for (FastMap.Entry<Integer, Long> e = cooldownList.getPortalCoolDowns().head(), end = cooldownList.getPortalCoolDowns().tail(); (e = e.getNext()) != end; ) {
+                for (Map.Entry<Integer, Long> e : cooldownList.getPortalCoolDowns().entrySet()) {
                     writeD(DataManager.INSTANCE_COOLTIME_DATA.getInstanceCooltimeByWorldId(e.getKey()).getId());
                     writeD(0x0);
                     writeD((int) (e.getValue() - System.currentTimeMillis()) / 1000);

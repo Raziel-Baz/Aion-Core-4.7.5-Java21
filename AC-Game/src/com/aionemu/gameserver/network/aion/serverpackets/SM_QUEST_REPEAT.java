@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import javolution.util.FastList;
+import java.util.List;
+
+import java.util.ArrayList;
 
 import com.aionemu.gameserver.network.PacketLoggerService;
 import com.aionemu.gameserver.network.aion.AionConnection;
@@ -41,9 +43,9 @@ import com.aionemu.gameserver.questEngine.model.QuestState;
  */
 public class SM_QUEST_REPEAT extends AionServerPacket {
 
-    private FastList<QuestState> questState;
+    private List<QuestState> questState;
 
-    public SM_QUEST_REPEAT(FastList<QuestState> questState) {
+    public SM_QUEST_REPEAT(List<QuestState> questState) {
         this.questState = questState;
     }
 
@@ -58,7 +60,6 @@ public class SM_QUEST_REPEAT extends AionServerPacket {
         for (QuestState qs : questState) {
             writeD(qs.getQuestId());
         }
-        FastList.recycle(questState);
         questState = null;
     }
 }

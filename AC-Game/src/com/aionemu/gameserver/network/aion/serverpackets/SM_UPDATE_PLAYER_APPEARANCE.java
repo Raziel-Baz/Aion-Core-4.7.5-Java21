@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import javolution.util.FastList;
+import java.util.List;
+
+import java.util.ArrayList;
 
 import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -49,9 +51,9 @@ public class SM_UPDATE_PLAYER_APPEARANCE extends AionServerPacket {
 
     public int playerId;
     public int size;
-    public FastList<Item> items;
+    public List<Item> items;
 
-    public SM_UPDATE_PLAYER_APPEARANCE(int playerId, FastList<Item> items) {
+    public SM_UPDATE_PLAYER_APPEARANCE(int playerId, List<Item> items) {
         this.playerId = playerId;
         this.items = items;
         this.size = items.size();

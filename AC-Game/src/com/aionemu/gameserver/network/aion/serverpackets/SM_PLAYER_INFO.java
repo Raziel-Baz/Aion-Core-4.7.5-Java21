@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import javolution.util.FastList;
+import java.util.List;
+
+import java.util.ArrayList;
 
 import com.aionemu.gameserver.configs.administration.AdminConfig;
 import com.aionemu.gameserver.configs.main.CustomConfig;
@@ -258,7 +260,7 @@ public class SM_PLAYER_INFO extends AionServerPacket {
 
         int mask = 0;
 
-        FastList<Item> items = player.getEquipment().getEquippedForApparence();
+        List<Item> items = player.getEquipment().getEquippedForApparence();
         for (Item item : items) {
             if (item.getItemTemplate().isTwoHandWeapon()) {
                 ItemSlot[] slots = ItemSlot.getSlotsFor(item.getEquipmentSlot());

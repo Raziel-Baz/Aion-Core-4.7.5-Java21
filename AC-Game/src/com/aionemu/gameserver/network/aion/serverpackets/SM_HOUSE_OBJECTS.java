@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import javolution.util.FastList;
+import java.util.List;
+
+import java.util.ArrayList;
 
 import com.aionemu.gameserver.model.gameobjects.HouseObject;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -51,7 +53,7 @@ public class SM_HOUSE_OBJECTS extends AionServerPacket {
     @Override
     protected void writeImpl(AionConnection con) {
     	PacketLoggerService.getInstance().logPacketSM(this.getPacketName());
-        FastList<HouseObject<?>> objects = player.getHouseRegistry().getSpawnedObjects();
+        List<HouseObject<?>> objects = player.getHouseRegistry().getSpawnedObjects();
         writeH(objects.size());
         for (HouseObject<?> obj : objects) {
             writeD(obj.getObjectTemplate().getTemplateId());
