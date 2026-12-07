@@ -36,7 +36,7 @@ import com.aionemu.gameserver.questEngine.model.QuestStatus;
 import com.aionemu.gameserver.services.item.ItemPacketService.ItemAddType;
 import com.aionemu.gameserver.services.item.ItemPacketService.ItemDeleteType;
 import com.aionemu.gameserver.services.item.ItemPacketService.ItemUpdateType;
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import java.util.List;
 import java.util.Queue;
@@ -197,7 +197,7 @@ public interface IStorage {
     /**
      * @return
      */
-    FastList<Item> getItemsWithKinah();
+    List<Item> getItemsWithKinah();
 
     /**
      * @return

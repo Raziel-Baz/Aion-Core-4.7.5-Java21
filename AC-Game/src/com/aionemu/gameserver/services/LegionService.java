@@ -1086,7 +1086,7 @@ public class LegionService {
             return;
         }
 
-        FastList<Item> allItems = legion.getLegionWarehouse().getItemsWithKinah();
+        List<Item> allItems = legion.getLegionWarehouse().getItemsWithKinah();
         allItems.addAll(legion.getLegionWarehouse().getDeletedItems());
         try {
             /**

@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.List;
+
 import javolution.util.FastList;
 import javolution.util.FastMap;
 
@@ -65,7 +67,7 @@ public class LimitedItemTradeService {
                     log.warn("No goodslist for tradelist of npc " + npcId);
                     continue;
                 }
-                FastList<LimitedItem> limitedItems = goodsList.getLimitedItems();
+                List<LimitedItem> limitedItems = goodsList.getLimitedItems();
                 if (limitedItems.isEmpty()) {
                     continue;
                 }

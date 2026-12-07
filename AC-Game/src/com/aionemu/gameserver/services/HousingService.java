@@ -213,7 +213,7 @@ public class HousingService {
     }
 
     public void resetAppearance(House house) {
-        FastList<HouseDecoration> customParts = house.getRegistry().getCustomParts();
+        List<HouseDecoration> customParts = house.getRegistry().getCustomParts();
         for (HouseDecoration deco : customParts) {
             deco.setPersistentState(PersistentState.DELETED);
         }

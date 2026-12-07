@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.services;
 
+import java.util.List;
+
 import java.util.Iterator;
 import java.util.concurrent.Future;
 
@@ -75,7 +77,7 @@ public class PeriodicSaveService {
             int legionWhUpdated = 0;
             while (legionsIterator.hasNext()) {
                 Legion legion = legionsIterator.next();
-                FastList<Item> allItems = legion.getLegionWarehouse().getItemsWithKinah();
+                List<Item> allItems = legion.getLegionWarehouse().getItemsWithKinah();
                 allItems.addAll(legion.getLegionWarehouse().getDeletedItems());
                 try {
                     /**

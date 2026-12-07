@@ -35,7 +35,7 @@ import com.aionemu.gameserver.questEngine.model.QuestStatus;
 import com.aionemu.gameserver.services.item.ItemPacketService.ItemAddType;
 import com.aionemu.gameserver.services.item.ItemPacketService.ItemDeleteType;
 import com.aionemu.gameserver.services.item.ItemPacketService.ItemUpdateType;
-import javolution.util.FastList;
+import java.util.ArrayList;
 
 import java.util.List;
 import java.util.Queue;
@@ -190,7 +190,7 @@ public class LegionStorageProxy extends Storage {
     }
 
     @Override
-    public FastList<Item> getItemsWithKinah() {
+    public List<Item> getItemsWithKinah() {
         return storage.getItemsWithKinah();
     }
 

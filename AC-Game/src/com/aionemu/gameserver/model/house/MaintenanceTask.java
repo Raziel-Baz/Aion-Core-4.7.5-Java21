@@ -29,6 +29,8 @@
  */
 package com.aionemu.gameserver.model.house;
 
+import java.util.List;
+
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.gameserver.configs.main.HousingConfig;
 import com.aionemu.gameserver.dao.PlayerDAO;
@@ -43,7 +45,7 @@ import com.aionemu.gameserver.services.mail.MailFormatter;
 import com.aionemu.gameserver.taskmanager.AbstractCronTask;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.World;
-import javolution.util.FastList;
+import java.util.ArrayList;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,11 +60,11 @@ import java.util.Date;
 public class MaintenanceTask extends AbstractCronTask {
 
     private static final Logger log = LoggerFactory.getLogger(MaintenanceTask.class);
-    private static final FastList<House> maintainedHouses;
+    private static final List<House> maintainedHouses;
     private static MaintenanceTask instance;
 
     static {
-        maintainedHouses = FastList.newInstance();
+        maintainedHouses = new ArrayList<>();
         try {
             instance = new MaintenanceTask(HousingConfig.HOUSE_MAINTENANCE_TIME);
         } catch (ParseException pe) {
@@ -119,7 +121,7 @@ public class MaintenanceTask extends AbstractCronTask {
         }
 
         Date now = new Date();
-        FastList<House> houses = HousingService.getInstance().getCustomHouses();
+        List<House> houses = HousingService.getInstance().getCustomHouses();
         for (House house : houses) {
             if (house.getStatus() == HouseStatus.INACTIVE) {
                 continue;
