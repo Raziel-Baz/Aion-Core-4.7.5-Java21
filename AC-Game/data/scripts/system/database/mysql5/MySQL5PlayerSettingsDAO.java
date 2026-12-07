@@ -79,10 +79,32 @@ public class MySQL5PlayerSettingsDAO extends PlayerSettingsDAO {
                         playerSettings.setHouseBuddies(resultSet.getBytes("settings"));
                         break;
                     case -1:
-                        playerSettings.setDisplay(resultSet.getInt("settings"));
+                        // La columna settings es de tipo BLOB, pero se almacena como int en el código original
+                        // Para mantener compatibilidad, convertimos los bytes a int si es posible
+                        byte[] settingsBytes = resultSet.getBytes("settings");
+                        if (settingsBytes != null && settingsBytes.length == 4) {
+                            int displayValue = ((settingsBytes[0] & 0xFF) << 24) |
+                                               ((settingsBytes[1] & 0xFF) << 16) |
+                                               ((settingsBytes[2] & 0xFF) << 8) |
+                                               (settingsBytes[3] & 0xFF);
+                            playerSettings.setDisplay(displayValue);
+                        } else {
+                            playerSettings.setDisplay(0);
+                        }
                         break;
                     case -2:
-                        playerSettings.setDeny(resultSet.getInt("settings"));
+                        // La columna settings es de tipo BLOB, pero se almacena como int en el código original
+                        // Para mantener compatibilidad, convertimos los bytes a int si es posible
+                        byte[] denyBytes = resultSet.getBytes("settings");
+                        if (denyBytes != null && denyBytes.length == 4) {
+                            int denyValue = ((denyBytes[0] & 0xFF) << 24) |
+                                           ((denyBytes[1] & 0xFF) << 16) |
+                                           ((denyBytes[2] & 0xFF) << 8) |
+                                           (denyBytes[3] & 0xFF);
+                            playerSettings.setDeny(denyValue);
+                        } else {
+                            playerSettings.setDeny(0);
+                        }
                         break;
                 }
             }
@@ -153,7 +175,13 @@ public class MySQL5PlayerSettingsDAO extends PlayerSettingsDAO {
             public void handleInsertUpdate(PreparedStatement stmt) throws SQLException {
                 stmt.setInt(1, playerId);
                 stmt.setInt(2, -1);
-                stmt.setInt(3, display);
+                // Convertimos el int a bytes para almacenar en la columna BLOB
+                byte[] displayBytes = new byte[4];
+                displayBytes[0] = (byte) ((display >> 24) & 0xFF);
+                displayBytes[1] = (byte) ((display >> 16) & 0xFF);
+                displayBytes[2] = (byte) ((display >> 8) & 0xFF);
+                displayBytes[3] = (byte) (display & 0xFF);
+                stmt.setBytes(3, displayBytes);
                 stmt.execute();
             }
         });
@@ -163,7 +191,13 @@ public class MySQL5PlayerSettingsDAO extends PlayerSettingsDAO {
             public void handleInsertUpdate(PreparedStatement stmt) throws SQLException {
                 stmt.setInt(1, playerId);
                 stmt.setInt(2, -2);
-                stmt.setInt(3, deny);
+                // Convertimos el int a bytes para almacenar en la columna BLOB
+                byte[] denyBytes = new byte[4];
+                denyBytes[0] = (byte) ((deny >> 24) & 0xFF);
+                denyBytes[1] = (byte) ((deny >> 16) & 0xFF);
+                denyBytes[2] = (byte) ((deny >> 8) & 0xFF);
+                denyBytes[3] = (byte) (deny & 0xFF);
+                stmt.setBytes(3, denyBytes);
                 stmt.execute();
             }
         });

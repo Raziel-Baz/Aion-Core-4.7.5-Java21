@@ -1,4 +1,4 @@
-/**
+/** 
  * This file is part of Aion-Lightning <aion-lightning.org>.
  *
  *  Aion-Lightning is free software: you can redistribute it and/or modify
@@ -48,9 +48,9 @@ import com.aionemu.gameserver.dao.PlayerLoginRewardDAO;
 import com.aionemu.gameserver.model.gameobjects.player.LoginReward;
 
 /**
-*
-* @author Ranastic
-*/
+ *
+ * @author Ranastic
+ */
 public class MySQL5PlayerLoginRewardDAO extends PlayerLoginRewardDAO {
 
 	@SuppressWarnings("unused")
@@ -80,7 +80,14 @@ public class MySQL5PlayerLoginRewardDAO extends PlayerLoginRewardDAO {
 				while (rs.next()) {
 					loginRewardList.add(rs.getInt("activated_id"));
 					loginRewardList.add(rs.getInt("login_count"));
-					loginRewardList.add(rs.getInt("next_login_count"));
+					// La columna next_login_count es de tipo TIMESTAMP, no int
+					Timestamp nextLoginCount = rs.getTimestamp("next_login_count");
+					// Convertimos el timestamp a un valor entero para mantener compatibilidad
+					if (nextLoginCount != null) {
+						loginRewardList.add((int) (nextLoginCount.getTime() / 1000)); // Convertimos a segundos
+					} else {
+						loginRewardList.add(0);
+					}
 				}
 			}
 		});

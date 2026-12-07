@@ -1,12 +1,41 @@
+# Maven
+target/
+
+# Compiled class file
 *.class
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+# Log files
+*.log
 
-# Package Files #
+# Jar files (but preserve those in libs directories)
 *.jar
-*.war
-*.ear
+!**/libs/*.jar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
+# Eclipse / IDEs
+.classpath
+.project
+*.iml
+
+# System and temporales
+Thumbs.db
+.DS_Store
+*.tmp
+*.bak
+
+# Logs del servidor (por si están en carpetas sin extensión .log)
+log/
+logs/
+
+# Don't ignore .clinerules or markdown files
+!.clinerules
+!*.md
+
+# Cachés generados por AC-Game al arrancar (HTML y scripts compilados)
+*.cache
+cache/
+
+# Carpeta oculta de configuración de Eclipse (si venía en el repo original)
+.settings/
+
+# Por si algún módulo usa carpeta "lib/" en singular además de "libs/"
+!**/lib/*.jar

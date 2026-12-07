@@ -39,6 +39,8 @@
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21">
 		<attributes>
 			<attribute name="maven.pomderived" value="true"/>
+			<attribute name="module" value="true"/>
+			<attribute name="add-exports" value="java.xml/com.sun.org.apache.xml.internal.serialize=ALL-UNNAMED"/>
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="lib" path="libs/mysql-connector-java-5.1.33.jar"/>
