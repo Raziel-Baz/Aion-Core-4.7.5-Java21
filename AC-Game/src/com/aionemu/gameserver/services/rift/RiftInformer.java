@@ -53,7 +53,7 @@ public class RiftInformer {
     public static List<Npc> getSpawned(int worldId) {
         List<Npc> rifts = RiftManager.getSpawned();
         List<Npc> worldRifts = new CopyOnWriteArrayList<Npc>();
-        for (Npc rift : rifts) {
+        for (Npc rift : new ArrayList<>(rifts)) {
             if (rift.getWorldId() == worldId) {
                 worldRifts.add(rift);
             }

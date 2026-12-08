@@ -262,7 +262,7 @@ public class Base<BL extends BaseLocation> {
 
         List<Npc> spawned = World.getInstance().getBaseSpawns(getId());
         if (spawned != null) {
-            for (Npc npc : spawned) {
+            for (Npc npc : new ArrayList<>(spawned)) {
                 npc.getController().onDelete();
             }
         }
