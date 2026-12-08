@@ -30,6 +30,7 @@
 package instance;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.concurrent.Future;
 
@@ -63,7 +64,7 @@ public class InfinityShardInstance extends GeneralInstanceHandler {
     private int protection;
     private boolean isInstanceDestroyed;
     private Future<?> resonator;
-    private Map<Integer, Future<?>> skillTask = new LinkedHashMap<Integer, Future<?>>().shared();
+    private Map<Integer, Future<?>> skillTask = new LinkedHashMap<Integer, Future<?>>();
     private List<Integer> skillCount = new ArrayList<>();
 	private boolean isDone1;
 	private boolean isDone2;
@@ -249,9 +250,6 @@ public class InfinityShardInstance extends GeneralInstanceHandler {
                     if (task != null && !task.isCancelled()) {
                         task.cancel(true);
                     }
-                }
-                    despawnNpc(e.getKey());
-
                 }
                 skillTask.clear();
 				despawnNpc(231073);

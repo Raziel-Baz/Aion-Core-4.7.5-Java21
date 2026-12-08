@@ -42,6 +42,7 @@ import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlTransient;
 import javax.xml.bind.annotation.XmlRootElement;
 import java.util.List;
 
@@ -58,6 +59,7 @@ public class ItemPurificationData {
     @XmlElement(name = "item_purification")
     protected List<ItemPurificationTemplate> ItemPurificationTemplates;
     private TIntObjectHashMap<ItemPurificationTemplate> itemPurificationSets;
+    @XmlTransient
     private Map<Integer, Map<Integer, PurificationResultItem>> ResultItemMap;
 
     void afterUnmarshal(Unmarshaller u, Object parent) {

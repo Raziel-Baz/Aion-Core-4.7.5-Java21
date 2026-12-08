@@ -30,6 +30,7 @@
 package com.aionemu.gameserver.model.templates.itemgroups;
 
 import com.aionemu.gameserver.model.templates.rewards.CraftReward;
+import javax.xml.bind.annotation.XmlTransient;
 import java.util.Map;
 import org.apache.commons.lang.math.IntRange;
 
@@ -42,6 +43,7 @@ import java.util.Map.Entry;
  */
 public abstract class CraftGroup extends BonusItemGroup {
 
+    @XmlTransient
     private Map<Integer, Map<IntRange, List<CraftReward>>> dataHolder;
 
     public ItemRaceEntry[] getRewards(Integer skillId) {
