@@ -70,7 +70,7 @@ public class SpawnSpotTemplate {
     public SpawnSpotTemplate() {
     }
 
-    private static final Integer ZERO = new Integer(0);
+    private static final Integer ZERO = Integer.valueOf(0);
 
     void beforeMarshal(Marshaller marshaller) {
         if (ZERO.equals(staticId)) {

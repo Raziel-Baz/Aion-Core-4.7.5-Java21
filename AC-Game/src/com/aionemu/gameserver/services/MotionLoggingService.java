@@ -409,7 +409,7 @@ public class MotionLoggingService {
             JAXBContext jaxbContext = JAXBContext.newInstance(templates.getClass());
             Marshaller marshaller = jaxbContext.createMarshaller();
             marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT,
-                    new Boolean(true));
+                    Boolean.valueOf(true));
             marshaller.marshal(templates, new FileOutputStream(file));
         } catch (JAXBException e) {
             e.printStackTrace();
