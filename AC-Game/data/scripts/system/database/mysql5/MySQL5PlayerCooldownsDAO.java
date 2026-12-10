@@ -117,7 +117,7 @@ public class MySQL5PlayerCooldownsDAO extends PlayerCooldownsDAO {
                 con.commit();
 
             } catch (SQLException e) {
-                log.error("Can't save cooldowns for player " + player.getObjectId());
+                log.error("Can't save cooldowns for player " + player.getObjectId(), e);
             } finally {
                 DatabaseFactory.close(st, con);
             }

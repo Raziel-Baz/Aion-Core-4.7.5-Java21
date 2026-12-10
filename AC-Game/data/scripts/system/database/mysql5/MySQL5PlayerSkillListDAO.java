@@ -59,7 +59,7 @@ import java.util.List;
 public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
 
     private static final Logger log = LoggerFactory.getLogger(MySQL5PlayerSkillListDAO.class);
-    public static final String INSERT_QUERY = "INSERT INTO `player_skills` (`player_id`, `skill_id`, `skill_level`) VALUES (?,?,?)";
+    public static final String INSERT_QUERY = "INSERT INTO `player_skills` (`player_id`, `skill_id`, `skill_level`) VALUES (?,?,?) ON DUPLICATE KEY UPDATE `skill_level`=VALUES(`skill_level`)";
     public static final String UPDATE_QUERY = "UPDATE `player_skills` set skill_level=? where player_id=? AND skill_id=?";
     public static final String DELETE_QUERY = "DELETE FROM `player_skills` WHERE `player_id`=? AND skill_id=?";
     public static final String SELECT_QUERY = "SELECT `skill_id`, `skill_level` FROM `player_skills` WHERE `player_id`=?";
@@ -131,7 +131,7 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             updateSkills(con, player, skills);
 
         } catch (SQLException e) {
-            log.error("Failed to open connection to database while saving SkillList for player " + player.getObjectId());
+            log.error("Failed to open connection to database while saving SkillList for player " + player.getObjectId(), e);
         } finally {
             DatabaseFactory.close(con);
         }
@@ -162,7 +162,7 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             ps.executeBatch();
             con.commit();
         } catch (SQLException e) {
-            log.error("Can't add skills for player: " + player.getObjectId());
+            log.error("Can't add skills for player: " + player.getObjectId(), e);
         } finally {
             DatabaseFactory.close(ps);
         }
@@ -189,7 +189,7 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             ps.executeBatch();
             con.commit();
         } catch (SQLException e) {
-            log.error("Can't update skills for player: " + player.getObjectId());
+            log.error("Can't update skills for player: " + player.getObjectId(), e);
         } finally {
             DatabaseFactory.close(ps);
         }
@@ -215,7 +215,7 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             ps.executeBatch();
             con.commit();
         } catch (SQLException e) {
-            log.error("Can't delete skills for player: " + player.getObjectId());
+            log.error("Can't delete skills for player: " + player.getObjectId(), e);
         } finally {
             DatabaseFactory.close(ps);
         }

@@ -180,7 +180,7 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             ps.executeBatch();
             con.commit();
         } catch (SQLException e) {
-            log.error("Failed to insert new quests for player " + playerId);
+            log.error("Failed to insert new quests for player " + playerId, e);
         } finally {
             DatabaseFactory.close(ps);
         }
@@ -225,7 +225,7 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             ps.executeBatch();
             con.commit();
         } catch (SQLException e) {
-            log.error("Failed to update existing quests for player " + playerId);
+            log.error("Failed to update existing quests for player " + playerId, e);
         } finally {
             DatabaseFactory.close(ps);
         }
@@ -252,7 +252,7 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             ps.executeBatch();
             con.commit();
         } catch (SQLException e) {
-            log.error("Failed to delete existing quests for player " + playerId);
+            log.error("Failed to delete existing quests for player " + playerId, e);
         } finally {
             DatabaseFactory.close(ps);
         }

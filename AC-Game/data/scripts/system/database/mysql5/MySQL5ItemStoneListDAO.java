@@ -302,7 +302,6 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
                 st.setInt(1, is.getItemObjId());
                 st.setInt(2, is.getSlot());
                 st.setInt(3, ist.ordinal());
-                st.execute();
                 st.addBatch();
             }
 

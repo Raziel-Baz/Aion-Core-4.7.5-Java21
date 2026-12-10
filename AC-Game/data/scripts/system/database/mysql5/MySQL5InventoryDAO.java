@@ -354,8 +354,8 @@ public class MySQL5InventoryDAO extends InventoryDAO {
             deleteResult = deleteItems(con, itemsToDelete);
             insertResult = insertItems(con, itemsToInsert, playerId, accountId, legionId);
             updateResult = updateItems(con, itemsToUpdate, playerId, accountId, legionId);
-        } catch (@SuppressWarnings("unused") SQLException e) {
-            log.error("Can't open connection to save player inventory: " + playerId);
+        } catch (SQLException e) {
+            log.error("Can't open connection to save player inventory: " + playerId, e);
         } finally {
             DatabaseFactory.close(con);
         }
