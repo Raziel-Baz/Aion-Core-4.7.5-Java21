@@ -29,27 +29,32 @@
  */
 package com.aionemu.gameserver.network.sequrity;
 
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * @author NB4L1
  */
 public final class NetFlusher {
 
-    private static final Timer _timer = new Timer(NetFlusher.class.getName(),
-            true);
+    private static final Logger log = LoggerFactory.getLogger(NetFlusher.class);
+    private static final ScheduledExecutorService _scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, NetFlusher.class.getName());
+        t.setDaemon(true);
+        return t;
+    });
 
     public static void add(final Runnable runnable, long interval) {
-        _timer.scheduleAtFixedRate(new TimerTask() {
-            @Override
-            public void run() {
-                try {
-                    runnable.run();
-                } catch (RuntimeException e) {
-                    e.printStackTrace();
-                }
+        _scheduler.scheduleAtFixedRate(() -> {
+            try {
+                runnable.run();
+            } catch (Exception e) {
+                log.error("Error executing NetFlusher task", e);
             }
-        }, interval, interval);
+        }, interval, interval, TimeUnit.MILLISECONDS);
     }
 }

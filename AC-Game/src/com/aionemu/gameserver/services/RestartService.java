@@ -17,8 +17,6 @@
 package com.aionemu.gameserver.services;
 
 import java.util.Calendar;
-import java.util.Timer;
-import java.util.TimerTask;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +25,7 @@ import com.aionemu.gameserver.ShutdownHook;
 import com.aionemu.gameserver.ShutdownHook.ShutdownMode;
 import com.aionemu.gameserver.configs.main.ShutdownConfig;
 import com.aionemu.gameserver.model.RestartFrequency;
+import com.aionemu.gameserver.utils.ThreadPoolManager;
 
 /**
  *
@@ -89,24 +88,18 @@ public class RestartService
                         case MONTHLY:
                                 calendar.add(Calendar.MONTH, 1);
                 }
-               //Restart timer
-				Timer timer = new Timer();
-                timer.schedule(new TimerTask()
-				{
-
-					    @Override
-                        public void run()
-							{
-                                log.info("Shutdown task is triggered - shutting down gameserver!");
-								if (ShutdownConfig.HOOK_MODE_AUTO == 1) {
-                                ShutdownHook.getInstance().doShutdown(ShutdownConfig.HOOK_DELAY_AUTO, ShutdownConfig.ANNOUNCE_INTERVAL_AUTO, ShutdownMode.SHUTDOWN);
-								} else if (ShutdownConfig.HOOK_MODE == 2) {
-                                ShutdownHook.getInstance().doShutdown(ShutdownConfig.HOOK_DELAY_AUTO, ShutdownConfig.ANNOUNCE_INTERVAL_AUTO, ShutdownMode.RESTART);
-								}
-							}
-				}, calendar.getTime());
-				log.info("Auto restart system started!");
-				log.info("Scheduled next shutdown for " + calendar.getTime().toString()); 
+                //Restart timer
+                long delayMs = Math.max(0L, calendar.getTimeInMillis() - System.currentTimeMillis());
+                ThreadPoolManager.getInstance().schedule(() -> {
+                    log.info("Shutdown task is triggered - shutting down gameserver!");
+                    if (ShutdownConfig.HOOK_MODE_AUTO == 1) {
+                        ShutdownHook.getInstance().doShutdown(ShutdownConfig.HOOK_DELAY_AUTO, ShutdownConfig.ANNOUNCE_INTERVAL_AUTO, ShutdownMode.SHUTDOWN);
+                    } else if (ShutdownConfig.HOOK_MODE_AUTO == 2) {
+                        ShutdownHook.getInstance().doShutdown(ShutdownConfig.HOOK_DELAY_AUTO, ShutdownConfig.ANNOUNCE_INTERVAL_AUTO, ShutdownMode.RESTART);
+                    }
+                }, delayMs);
+                log.info("Auto restart system started!");
+                log.info("Scheduled next shutdown for " + calendar.getTime().toString()); 
         }
         
         private String[] getRestartTime()

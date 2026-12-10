@@ -87,7 +87,7 @@ public class Stat extends AdminCommand {
     }
 
     private String collectDetails(IStatFunction stat) {
-        StringBuffer sb = new StringBuffer();
+        StringBuilder sb = new StringBuilder();
         sb.append(stat.toString() + "\n");
         if (stat instanceof StatFunctionProxy) {
             StatFunctionProxy proxy = (StatFunctionProxy) stat;

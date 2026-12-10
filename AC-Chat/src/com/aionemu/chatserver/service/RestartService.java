@@ -33,8 +33,9 @@ import com.aionemu.chatserver.ShutdownHook;
 import com.aionemu.chatserver.configs.Config;
 import com.aionemu.chatserver.model.RestartFrequency;
 import java.util.Calendar;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,15 +90,21 @@ public class RestartService {
         }
 
         //Restart timer
-        Timer timer = new Timer();
-        timer.schedule(new TimerTask() {
-            @Override
-            public void run() {
+        long delayMs = Math.max(0L, calendar.getTimeInMillis() - System.currentTimeMillis());
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "ChatRestartService");
+            t.setDaemon(true);
+            return t;
+        });
+        scheduler.schedule(() -> {
+            try {
                 RestartService.log.info("Restart task is triggered - restarting chatserver!");
                 ShutdownHook.setRestartOnly(true);
                 ShutdownHook.getInstance().start();
+            } finally {
+                scheduler.shutdown();
             }
-        }, calendar.getTime());
+        }, delayMs, TimeUnit.MILLISECONDS);
 
         log.info("Scheduled next restart for " + calendar.getTime().toString());
     }

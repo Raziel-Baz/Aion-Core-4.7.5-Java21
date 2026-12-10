@@ -115,7 +115,7 @@ public class CAPTCHAUtil {
      * @return CAPTCHA word
      */
     private static String randomWord(int wordLength) {
-        StringBuffer word = new StringBuffer();
+        StringBuilder word = new StringBuilder();
 
         for (int i = 0; i < wordLength; i++) {
             int index = Math.abs((int) (Math.random() * WORD.length()));

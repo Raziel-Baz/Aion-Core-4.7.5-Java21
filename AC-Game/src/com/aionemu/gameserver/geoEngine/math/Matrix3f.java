@@ -1017,7 +1017,7 @@ public final class Matrix3f implements Cloneable {
      * @return the string representation of this object.
      */
     public String toString() {
-        StringBuffer result = new StringBuffer("Matrix3f\n[\n");
+        StringBuilder result = new StringBuilder("Matrix3f\n[\n");
         result.append(" ");
         result.append(m00);
         result.append("  ");

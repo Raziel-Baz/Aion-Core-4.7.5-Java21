@@ -29,13 +29,11 @@
  */
 package com.aionemu.gameserver.services.gc;
 
-import java.util.Timer;
-import java.util.TimerTask;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.aionemu.gameserver.configs.main.GSConfig;
+import com.aionemu.gameserver.utils.ThreadPoolManager;
 
 
 /**
@@ -75,27 +73,20 @@ public class GarbageCollector extends Thread {
 	}
     
     private void StartMemoryOptimization() {
-    	
-    	Timer t = new Timer();
-    	t.schedule(new TimerTask() {
-    		
-			@Override
-			public void run() {
-		    	try
-		    	{
-		    		// When we reload configs, it need to initialized again.
-		    		g_Period = (GSConfig.GC_OPTIMIZATION_TIME < 1) ? 30 : GSConfig.GC_OPTIMIZATION_TIME;
-		    		g_Period = g_Period * 60 * 1000;
-		    		
-		    		if (GSConfig.ENABLE_MEMORY_GC) {
-			    		log.info("Garbage Collector is optimizing memory to free unused heap memory.");
-			    		System.gc();
-			    		System.runFinalization();
-			    		log.info("Garbage Collector has finished optimizing memory.");		    			
-		    		}
-		    	} catch (Exception e) {
-		    	}				
-			}
-    	}, g_Period);
+        ThreadPoolManager.getInstance().scheduleAtFixedRate(() -> {
+            try {
+                // When we reload configs, it need to initialized again.
+                g_Period = (GSConfig.GC_OPTIMIZATION_TIME < 1) ? 30 : GSConfig.GC_OPTIMIZATION_TIME;
+                g_Period = g_Period * 60 * 1000;
+
+                if (GSConfig.ENABLE_MEMORY_GC) {
+                    log.info("Garbage Collector is optimizing memory to free unused heap memory.");
+                    System.gc();
+                    log.info("Garbage Collector has finished optimizing memory.");
+                }
+            } catch (Exception e) {
+                log.error("Garbage Collector optimization failed", e);
+            }
+        }, g_Period, g_Period);
     }
 }
