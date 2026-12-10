@@ -58,21 +58,9 @@
       <version>1.10</version>
     </dependency>
     <dependency>
-      <groupId>com.googlecode.lambdaj</groupId>
-      <artifactId>lambdaj</artifactId>
-      <version>2.4</version>
-      <scope>system</scope>
-      <systemPath>${basedir}/libs/lambdaj-2.4.jar</systemPath>
-    </dependency>
-    <dependency>
       <groupId>com.google.code.findbugs</groupId>
       <artifactId>jsr305</artifactId>
       <version>2.0.1</version>
-    </dependency>
-    <dependency>
-      <groupId>org.hamcrest</groupId>
-      <artifactId>hamcrest-all</artifactId>
-      <version>1.3</version>
     </dependency>
     <dependency>
       <groupId>net.sf.trove4j</groupId>
@@ -134,11 +122,6 @@
       <version>1.5.12</version>
     </dependency>
     <dependency>
-      <groupId>com.jolbox</groupId>
-      <artifactId>bonecp</artifactId>
-      <version>0.7.1.RELEASE</version>
-    </dependency>
-    <dependency>
       <groupId>org.mariadb.jdbc</groupId>
       <artifactId>mariadb-java-client</artifactId>
       <version>3.5.1</version>
@@ -184,10 +167,6 @@
         <configuration>
           <source>21</source>
           <target>21</target>
-          <compilerArgs>
-            <arg>--add-exports</arg>
-            <arg>java.xml/com.sun.org.apache.xml.internal.serialize=ALL-UNNAMED</arg>
-          </compilerArgs>
         </configuration>
       </plugin>
       <plugin>

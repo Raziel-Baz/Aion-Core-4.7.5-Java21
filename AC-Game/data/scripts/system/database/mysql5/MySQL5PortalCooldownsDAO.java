@@ -43,7 +43,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Map;
 
 public class MySQL5PortalCooldownsDAO extends PortalCooldownsDAO {
 
@@ -56,84 +55,73 @@ public class MySQL5PortalCooldownsDAO extends PortalCooldownsDAO {
     public void loadPortalCooldowns(final Player player) {
         Connection con = null;
         Map<Integer, Long> portalCoolDowns = new LinkedHashMap<Integer, Long>();
-        PreparedStatement stmt = null;
         try {
             con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(SELECT_QUERY);
-
-            stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-
-            while (rset.next()) {
-                int worldId = rset.getInt("world_id");
-                long reuseTime = rset.getLong("reuse_time");
-                @SuppressWarnings("unused")
-                int entryCount = rset.getInt("entry_count");
-                if (reuseTime > System.currentTimeMillis()) {
-                    portalCoolDowns.put(worldId, reuseTime);
+            try (PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
+                stmt.setInt(1, player.getObjectId());
+                try (ResultSet rset = stmt.executeQuery()) {
+                    long now = System.currentTimeMillis();
+                    while (rset.next()) {
+                        int worldId = rset.getInt("world_id");
+                        long reuseTime = rset.getLong("reuse_time");
+                        @SuppressWarnings("unused")
+                        int entryCount = rset.getInt("entry_count");
+                        if (reuseTime > now) {
+                            portalCoolDowns.put(worldId, reuseTime);
+                        }
+                    }
                 }
             }
             player.getPortalCooldownList().setPortalCoolDowns(portalCoolDowns);
-            rset.close();
         } catch (SQLException e) {
             log.error("LoadPortalCooldowns", e);
         } finally {
-            DatabaseFactory.close(stmt, con);
+            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void storePortalCooldowns(final Player player) {
-        deletePortalCooldowns(player);
-        Map<Integer, Long> portalCoolDowns = player.getPortalCooldownList().getPortalCoolDowns();
-
-        if (portalCoolDowns == null) {
-            return;
-        }
-
-        for (Map.Entry<Integer, Long> entry : portalCoolDowns.entrySet()) {
-            final int worldId = entry.getKey();
-            final long reuseTime = entry.getValue();
-            final int entryCount = entry.getKey();
-
-            if (reuseTime < System.currentTimeMillis()) {
-                continue;
-            }
-
-            Connection con = null;
-
-            PreparedStatement stmt = null;
-            try {
-                con = DatabaseFactory.getConnection();
-                stmt = con.prepareStatement(INSERT_QUERY);
-
-                stmt.setInt(1, player.getObjectId());
-                stmt.setInt(2, worldId);
-                stmt.setLong(3, reuseTime);
-                stmt.setLong(4, entryCount);
-                stmt.execute();
-            } catch (SQLException e) {
-                log.error("storePortalCooldowns", e);
-            } finally {
-                DatabaseFactory.close(stmt, con);
-            }
-        }
-    }
-
-    private void deletePortalCooldowns(final Player player) {
-
         Connection con = null;
-        PreparedStatement stmt = null;
         try {
             con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(DELETE_QUERY);
+            try (PreparedStatement delStmt = con.prepareStatement(DELETE_QUERY)) {
+                delStmt.setInt(1, player.getObjectId());
+                delStmt.execute();
+            }
 
-            stmt.setInt(1, player.getObjectId());
-            stmt.execute();
+            Map<Integer, Long> portalCoolDowns = player.getPortalCooldownList().getPortalCoolDowns();
+            if (portalCoolDowns == null || portalCoolDowns.isEmpty()) {
+                return;
+            }
+
+            long now = System.currentTimeMillis();
+            try (PreparedStatement insStmt = con.prepareStatement(INSERT_QUERY)) {
+                boolean hasBatch = false;
+                for (Map.Entry<Integer, Long> entry : portalCoolDowns.entrySet()) {
+                    final int worldId = entry.getKey();
+                    final long reuseTime = entry.getValue();
+                    final int entryCount = entry.getKey();
+
+                    if (reuseTime < now) {
+                        continue;
+                    }
+
+                    insStmt.setInt(1, player.getObjectId());
+                    insStmt.setInt(2, worldId);
+                    insStmt.setLong(3, reuseTime);
+                    insStmt.setLong(4, entryCount);
+                    insStmt.addBatch();
+                    hasBatch = true;
+                }
+                if (hasBatch) {
+                    insStmt.executeBatch();
+                }
+            }
         } catch (SQLException e) {
-            log.error("deletePortalCooldowns", e);
+            log.error("storePortalCooldowns", e);
         } finally {
-            DatabaseFactory.close(stmt, con);
+            DatabaseFactory.close(con);
         }
     }
 

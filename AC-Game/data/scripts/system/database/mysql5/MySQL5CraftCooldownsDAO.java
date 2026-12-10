@@ -43,7 +43,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Map;
 
 /**
  * @author synchro2
@@ -61,23 +60,22 @@ public class MySQL5CraftCooldownsDAO extends CraftCooldownsDAO {
         Map<Integer, Long> craftCoolDowns = new LinkedHashMap<Integer, Long>();
         try {
             con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+            try (PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
+                stmt.setInt(1, player.getObjectId());
+                try (ResultSet rset = stmt.executeQuery()) {
+                    long now = System.currentTimeMillis();
+                    while (rset.next()) {
+                        int delayId = rset.getInt("delay_id");
+                        long reuseTime = rset.getLong("reuse_time");
+                        int delay = (int) ((reuseTime - now) / 1000);
 
-            stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-
-            while (rset.next()) {
-                int delayId = rset.getInt("delay_id");
-                long reuseTime = rset.getLong("reuse_time");
-                int delay = (int) ((reuseTime - System.currentTimeMillis()) / 1000);
-
-                if (delay > 0) {
-                    craftCoolDowns.put(delayId, reuseTime);
+                        if (delay > 0) {
+                            craftCoolDowns.put(delayId, reuseTime);
+                        }
+                    }
                 }
             }
             player.getCraftCooldownList().setCraftCoolDowns(craftCoolDowns);
-            rset.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("LoadcraftCoolDowns", e);
         } finally {
@@ -87,50 +85,42 @@ public class MySQL5CraftCooldownsDAO extends CraftCooldownsDAO {
 
     @Override
     public void storeCraftCooldowns(final Player player) {
-        deleteCraftCoolDowns(player);
-        Map<Integer, Long> craftCoolDowns = player.getCraftCooldownList().getCraftCoolDowns();
-
-        if (craftCoolDowns == null) {
-            return;
-        }
-
-        for (Map.Entry<Integer, Long> entry : craftCoolDowns.entrySet()) {
-            final int delayId = entry.getKey();
-            final long reuseTime = entry.getValue();
-
-            if (reuseTime < System.currentTimeMillis()) {
-                continue;
-            }
-
-            Connection con = null;
-
-            try {
-                con = DatabaseFactory.getConnection();
-                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
-
-                stmt.setInt(1, player.getObjectId());
-                stmt.setInt(2, delayId);
-                stmt.setLong(3, reuseTime);
-                stmt.execute();
-            } catch (SQLException e) {
-                log.error("storecraftCoolDowns", e);
-            } finally {
-                DatabaseFactory.close(con);
-            }
-        }
-    }
-
-    private void deleteCraftCoolDowns(final Player player) {
         Connection con = null;
-
         try {
             con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+            try (PreparedStatement delStmt = con.prepareStatement(DELETE_QUERY)) {
+                delStmt.setInt(1, player.getObjectId());
+                delStmt.execute();
+            }
 
-            stmt.setInt(1, player.getObjectId());
-            stmt.execute();
+            Map<Integer, Long> craftCoolDowns = player.getCraftCooldownList().getCraftCoolDowns();
+            if (craftCoolDowns == null || craftCoolDowns.isEmpty()) {
+                return;
+            }
+
+            long now = System.currentTimeMillis();
+            try (PreparedStatement insStmt = con.prepareStatement(INSERT_QUERY)) {
+                boolean hasBatch = false;
+                for (Map.Entry<Integer, Long> entry : craftCoolDowns.entrySet()) {
+                    final int delayId = entry.getKey();
+                    final long reuseTime = entry.getValue();
+
+                    if (reuseTime < now) {
+                        continue;
+                    }
+
+                    insStmt.setInt(1, player.getObjectId());
+                    insStmt.setInt(2, delayId);
+                    insStmt.setLong(3, reuseTime);
+                    insStmt.addBatch();
+                    hasBatch = true;
+                }
+                if (hasBatch) {
+                    insStmt.executeBatch();
+                }
+            }
         } catch (SQLException e) {
-            log.error("deletecraftCoolDowns", e);
+            log.error("storecraftCoolDowns", e);
         } finally {
             DatabaseFactory.close(con);
         }

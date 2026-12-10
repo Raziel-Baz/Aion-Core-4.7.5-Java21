@@ -43,14 +43,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Map;
 
 /**
  * @author Rolandas
  */
 public class MySQL5HouseObjectCooldownsDAO extends HouseObjectCooldownsDAO {
 
-    private static final Logger log = LoggerFactory.getLogger(MySQL5CraftCooldownsDAO.class);
+    private static final Logger log = LoggerFactory.getLogger(MySQL5HouseObjectCooldownsDAO.class);
     public static final String INSERT_QUERY = "INSERT INTO `house_object_cooldowns` (`player_id`, `object_id`, `reuse_time`) VALUES (?,?,?)";
     public static final String DELETE_QUERY = "DELETE FROM `house_object_cooldowns` WHERE `player_id`=?";
     public static final String SELECT_QUERY = "SELECT `object_id`, `reuse_time` FROM `house_object_cooldowns` WHERE `player_id`=?";
@@ -61,23 +60,22 @@ public class MySQL5HouseObjectCooldownsDAO extends HouseObjectCooldownsDAO {
         Map<Integer, Long> houseObjectCoolDowns = new LinkedHashMap<Integer, Long>();
         try {
             con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+            try (PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
+                stmt.setInt(1, player.getObjectId());
+                try (ResultSet rset = stmt.executeQuery()) {
+                    long now = System.currentTimeMillis();
+                    while (rset.next()) {
+                        int objectId = rset.getInt("object_id");
+                        long reuseTime = rset.getLong("reuse_time");
+                        int delay = (int) ((reuseTime - now) / 1000);
 
-            stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-
-            while (rset.next()) {
-                int objectId = rset.getInt("object_id");
-                long reuseTime = rset.getLong("reuse_time");
-                int delay = (int) ((reuseTime - System.currentTimeMillis()) / 1000);
-
-                if (delay > 0) {
-                    houseObjectCoolDowns.put(objectId, reuseTime);
+                        if (delay > 0) {
+                            houseObjectCoolDowns.put(objectId, reuseTime);
+                        }
+                    }
                 }
             }
             player.getHouseObjectCooldownList().setHouseObjectCooldowns(houseObjectCoolDowns);
-            rset.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("LoadHouseObjectCooldowns", e);
         } finally {
@@ -87,50 +85,42 @@ public class MySQL5HouseObjectCooldownsDAO extends HouseObjectCooldownsDAO {
 
     @Override
     public void storeHouseObjectCooldowns(final Player player) {
-        deleteHouseObjectCoolDowns(player);
-        Map<Integer, Long> houseObjectCoolDowns = player.getHouseObjectCooldownList().getHouseObjectCooldowns();
-
-        if (houseObjectCoolDowns == null) {
-            return;
-        }
-
-        for (Map.Entry<Integer, Long> entry : houseObjectCoolDowns.entrySet()) {
-            final int templateId = entry.getKey();
-            final long reuseTime = entry.getValue();
-
-            if (reuseTime < System.currentTimeMillis()) {
-                continue;
-            }
-
-            Connection con = null;
-
-            try {
-                con = DatabaseFactory.getConnection();
-                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
-
-                stmt.setInt(1, player.getObjectId());
-                stmt.setInt(2, templateId);
-                stmt.setLong(3, reuseTime);
-                stmt.execute();
-            } catch (SQLException e) {
-                log.error("storeHouseObjectCoolDowns", e);
-            } finally {
-                DatabaseFactory.close(con);
-            }
-        }
-    }
-
-    private void deleteHouseObjectCoolDowns(final Player player) {
         Connection con = null;
-
         try {
             con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+            try (PreparedStatement delStmt = con.prepareStatement(DELETE_QUERY)) {
+                delStmt.setInt(1, player.getObjectId());
+                delStmt.execute();
+            }
 
-            stmt.setInt(1, player.getObjectId());
-            stmt.execute();
+            Map<Integer, Long> houseObjectCoolDowns = player.getHouseObjectCooldownList().getHouseObjectCooldowns();
+            if (houseObjectCoolDowns == null || houseObjectCoolDowns.isEmpty()) {
+                return;
+            }
+
+            long now = System.currentTimeMillis();
+            try (PreparedStatement insStmt = con.prepareStatement(INSERT_QUERY)) {
+                boolean hasBatch = false;
+                for (Map.Entry<Integer, Long> entry : houseObjectCoolDowns.entrySet()) {
+                    final int templateId = entry.getKey();
+                    final long reuseTime = entry.getValue();
+
+                    if (reuseTime < now) {
+                        continue;
+                    }
+
+                    insStmt.setInt(1, player.getObjectId());
+                    insStmt.setInt(2, templateId);
+                    insStmt.setLong(3, reuseTime);
+                    insStmt.addBatch();
+                    hasBatch = true;
+                }
+                if (hasBatch) {
+                    insStmt.executeBatch();
+                }
+            }
         } catch (SQLException e) {
-            log.error("deleteHouseObjectCoolDowns", e);
+            log.error("storeHouseObjectCoolDowns", e);
         } finally {
             DatabaseFactory.close(con);
         }
