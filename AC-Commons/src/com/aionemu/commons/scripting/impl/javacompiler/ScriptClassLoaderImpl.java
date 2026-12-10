@@ -42,6 +42,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
@@ -138,7 +139,7 @@ public class ScriptClassLoaderImpl extends ScriptClassLoader {
         Enumeration<URL> urls = getResources(packageName.replace('.', '/'));
         while (urls.hasMoreElements()) {
             URL url = urls.nextElement();
-            String path = URLDecoder.decode(url.getPath());
+            String path = URLDecoder.decode(url.getPath(), StandardCharsets.UTF_8);
             if (new File(path).isDirectory()) {
                 Set<String> packageClasses = ClassUtils.getClassNamesFromPackage(new File(path), packageName, false);
                 classNames.addAll(packageClasses);

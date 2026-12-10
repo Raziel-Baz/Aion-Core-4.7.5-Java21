@@ -32,11 +32,9 @@ package com.aionemu.commons.utils.i18n;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.net.URLConnection;
-import java.security.AccessController;
-import java.security.PrivilegedActionException;
-import java.security.PrivilegedExceptionAction;
 import java.util.Locale;
 import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
@@ -111,7 +109,13 @@ public class ResourceBundleControl extends ResourceBundle.Control {
                 // If the class isn't a ResourceBundle subclass, throw a
                 // ClassCastException.
                 if (ResourceBundle.class.isAssignableFrom(bundleClass)) {
-                    bundle = bundleClass.newInstance();
+                    try {
+                        bundle = bundleClass.getDeclaredConstructor().newInstance();
+                    } catch (NoSuchMethodException | InvocationTargetException e) {
+                        InstantiationException ie = new InstantiationException("Failed to instantiate ResourceBundle " + bundleClass.getName());
+                        ie.initCause(e);
+                        throw ie;
+                    }
                 } else {
                     throw new ClassCastException(bundleClass.getName() + " cannot be cast to ResourceBundle");
                 }
@@ -119,38 +123,24 @@ public class ResourceBundleControl extends ResourceBundle.Control {
             }
         } else if (format.equals("java.properties")) {
             final String resourceName = toResourceName(bundleName, "properties");
-            final ClassLoader classLoader = loader;
-            final boolean reloadFlag = reload;
             InputStreamReader isr = null;
-            InputStream stream;
-            try {
-                stream = AccessController.doPrivileged(new PrivilegedExceptionAction<InputStream>() {
-
-                    @Override
-                    public InputStream run() throws IOException {
-                        InputStream is = null;
-                        if (reloadFlag) {
-                            URL url = classLoader.getResource(resourceName);
-                            if (url != null) {
-                                URLConnection connection = url.openConnection();
-                                if (connection != null) {
-                                    // Disable caches to get fresh data for
-                                    // reloading.
-                                    connection.setUseCaches(false);
-                                    is = connection.getInputStream();
-                                }
-                            }
-                        } else {
-                            is = classLoader.getResourceAsStream(resourceName);
-                        }
-                        return is;
+            InputStream stream = null;
+            if (reload) {
+                URL url = loader.getResource(resourceName);
+                if (url != null) {
+                    URLConnection connection = url.openConnection();
+                    if (connection != null) {
+                        // Disable caches to get fresh data for
+                        // reloading.
+                        connection.setUseCaches(false);
+                        stream = connection.getInputStream();
                     }
-                });
-                if (stream != null) {
-                    isr = new InputStreamReader(stream, encoding);
                 }
-            } catch (PrivilegedActionException e) {
-                throw (IOException) e.getException();
+            } else {
+                stream = loader.getResourceAsStream(resourceName);
+            }
+            if (stream != null) {
+                isr = new InputStreamReader(stream, encoding);
             }
             if (isr != null) {
                 try {

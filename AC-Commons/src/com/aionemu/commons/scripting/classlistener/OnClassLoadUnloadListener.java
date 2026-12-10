@@ -76,7 +76,7 @@ public class OnClassLoadUnloadListener implements ClassListener {
                 continue;
             }
 
-            boolean accessible = m.isAccessible();
+            boolean accessible = m.canAccess(null);
             m.setAccessible(true);
 
             if (m.getAnnotation(annotationClass) != null) {

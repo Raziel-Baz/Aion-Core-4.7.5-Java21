@@ -146,7 +146,7 @@ public class ConfigurableProcessor {
      * @param props Properties with kyes\values
      */
     private static void processField(Field f, Object obj, Properties[] props) {
-        boolean oldAccessible = f.isAccessible();
+        boolean oldAccessible = f.canAccess(obj);
         f.setAccessible(true);
         try {
             Property property = f.getAnnotation(Property.class);

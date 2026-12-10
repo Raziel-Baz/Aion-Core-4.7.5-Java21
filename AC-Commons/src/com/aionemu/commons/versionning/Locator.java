@@ -32,6 +32,7 @@ package com.aionemu.commons.versionning;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.text.CharacterIterator;
 import java.text.StringCharacterIterator;
@@ -115,8 +116,8 @@ public final class Locator {
     public static String fromURI(String uri) {
         URL url = null;
         try {
-            url = new URL(uri);
-        } catch (MalformedURLException emYouEarlEx) {
+            url = URI.create(uri).toURL();
+        } catch (MalformedURLException | IllegalArgumentException emYouEarlEx) {
             // Ignore malformed exception
         }
         if (url == null || !("file".equals(url.getProtocol()))) {
