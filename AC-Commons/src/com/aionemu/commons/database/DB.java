@@ -192,17 +192,17 @@ public final class DB {
      */
     public static boolean select(String query, ReadStH reader, String errMsg) {
         Connection con = null;
-        PreparedStatement stmt = null;
-        ResultSet rset;
 
         try {
             con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(query);
-            if (reader instanceof ParamReadStH) {
-                ((ParamReadStH) reader).setParams(stmt);
+            try (PreparedStatement stmt = con.prepareStatement(query)) {
+                if (reader instanceof ParamReadStH) {
+                    ((ParamReadStH) reader).setParams(stmt);
+                }
+                try (ResultSet rset = stmt.executeQuery()) {
+                    reader.handleRead(rset);
+                }
             }
-            rset = stmt.executeQuery();
-            reader.handleRead(rset);
         } catch (Exception e) {
             if (errMsg == null) {
                 log.warn("Error executing select query " + e, e);
@@ -211,16 +211,7 @@ public final class DB {
             }
             return false;
         } finally {
-            try {
-                if (con != null) {
-                    con.close();
-                }
-                if (stmt != null) {
-                    stmt.close();
-                }
-            } catch (Exception e) {
-                log.warn("Failed to close DB connection " + e, e);
-            }
+            DatabaseFactory.close(con);
         }
         return true;
     }
@@ -246,17 +237,17 @@ public final class DB {
      */
     public static boolean call(String query, ReadStH reader, String errMsg) {
         Connection con = null;
-        CallableStatement stmt = null;
-        ResultSet rset;
 
         try {
             con = DatabaseFactory.getConnection();
-            stmt = con.prepareCall(query);
-            if (reader instanceof CallReadStH) {
-                ((CallReadStH) reader).setParams(stmt);
+            try (CallableStatement stmt = con.prepareCall(query)) {
+                if (reader instanceof CallReadStH) {
+                    ((CallReadStH) reader).setParams(stmt);
+                }
+                try (ResultSet rset = stmt.executeQuery()) {
+                    reader.handleRead(rset);
+                }
             }
-            rset = stmt.executeQuery();
-            reader.handleRead(rset);
         } catch (Exception e) {
             if (errMsg == null) {
                 log.warn("Error calling stored procedure " + e, e);
@@ -265,16 +256,7 @@ public final class DB {
             }
             return false;
         } finally {
-            try {
-                if (con != null) {
-                    con.close();
-                }
-                if (stmt != null) {
-                    stmt.close();
-                }
-            } catch (Exception e) {
-                log.warn("Failed to close DB connection " + e, e);
-            }
+            DatabaseFactory.close(con);
         }
         return true;
     }
@@ -328,17 +310,16 @@ public final class DB {
      */
     public static boolean insertUpdate(String query, IUStH batch, String errMsg) {
         Connection con = null;
-        PreparedStatement stmt = null;
 
         try {
             con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(query);
-            if (batch != null) {
-                batch.handleInsertUpdate(stmt);
-            } else {
-                stmt.executeUpdate();
+            try (PreparedStatement stmt = con.prepareStatement(query)) {
+                if (batch != null) {
+                    batch.handleInsertUpdate(stmt);
+                } else {
+                    stmt.executeUpdate();
+                }
             }
-
         } catch (Exception e) {
             if (errMsg == null) {
                 log.warn("Failed to execute IU query " + e, e);
@@ -348,16 +329,7 @@ public final class DB {
 
             return false;
         } finally {
-            try {
-                if (con != null) {
-                    con.close();
-                }
-                if (stmt != null) {
-                    stmt.close();
-                }
-            } catch (Exception e) {
-                log.warn("Failed to close DB connection " + e, e);
-            }
+            DatabaseFactory.close(con);
         }
         return true;
     }
@@ -467,7 +439,11 @@ public final class DB {
      * @param statement statement to close
      */
     public static void close(PreparedStatement statement) {
+        if (statement == null) {
+            return;
+        }
 
+        Connection c = null;
         try {
             if (statement.isClosed()) {
                 // noinspection ThrowableInstanceNeverThrown
@@ -475,11 +451,12 @@ public final class DB {
                 return;
             }
 
-            Connection c = statement.getConnection();
+            c = statement.getConnection();
             statement.close();
-            c.close();
         } catch (Exception e) {
             log.error("Error while closing PreparedStatement", e);
+        } finally {
+            DatabaseFactory.close(c);
         }
     }
 }

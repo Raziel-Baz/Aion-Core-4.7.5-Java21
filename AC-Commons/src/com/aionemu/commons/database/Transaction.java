@@ -92,11 +92,12 @@ public class Transaction {
      * @throws SQLException if something went wrong
      */
     public void insertUpdate(String sql, IUStH iusth) throws SQLException {
-        PreparedStatement statement = connection.prepareStatement(sql);
-        if (iusth != null) {
-            iusth.handleInsertUpdate(statement);
-        } else {
-            statement.executeUpdate();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            if (iusth != null) {
+                iusth.handleInsertUpdate(statement);
+            } else {
+                statement.executeUpdate();
+            }
         }
     }
 
@@ -153,9 +154,12 @@ public class Transaction {
             } catch (SQLException e1) {
                 log.error("Can't rollback transaction", e1);
             }
+        } finally {
+            try {
+                connection.setAutoCommit(true);
+            } finally {
+                connection.close();
+            }
         }
-
-        connection.setAutoCommit(true);
-        connection.close();
     }
 }

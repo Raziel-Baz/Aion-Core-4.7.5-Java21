@@ -93,7 +93,7 @@ public class DatabaseFactory {
         }
 
         try {
-            DatabaseConfig.DATABASE_DRIVER.newInstance();
+            DatabaseConfig.DATABASE_DRIVER.getDeclaredConstructor().newInstance();
         } catch (Exception e) {
             log.error("Error obtaining DB driver", e);
             throw new Error("DB Driver doesnt exist!");
@@ -244,7 +244,12 @@ public class DatabaseFactory {
         }
 
         try {
-            if (!con.getAutoCommit()) {
+            if (!con.isClosed() && !con.getAutoCommit()) {
+                try {
+                    con.rollback();
+                } catch (SQLException e) {
+                    log.error("Failed to rollback uncommitted transaction while closing connection: ", e);
+                }
                 con.setAutoCommit(true);
             }
         } catch (SQLException e) {
