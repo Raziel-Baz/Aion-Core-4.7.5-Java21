@@ -390,19 +390,16 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public void deletePlayer(int playerId) {
-        PreparedStatement statement = DB.prepareStatement("DELETE FROM players WHERE id = ?");
-        try {
-            statement.setInt(1, playerId);
-        } catch (SQLException e) {
-            log.error("Some crap, can't set int parameter to PreparedStatement", e);
-        }
         if (CacheConfig.CACHE_COMMONDATA) {
             PlayerCommonData pcd = playerCommonData.remove(playerId);
-            if (pcd != null) {
+            if (pcd != null && pcd.getName() != null) {
                 playerCommonDataByName.remove(pcd.getName().toLowerCase());
             }
         }
-        DB.executeUpdateAndClose(statement);
+        DB.insertUpdate("DELETE FROM players WHERE id = ?", stmt -> {
+            stmt.setInt(1, playerId);
+            stmt.executeUpdate();
+        }, "Failed to delete player " + playerId);
     }
 
     /**

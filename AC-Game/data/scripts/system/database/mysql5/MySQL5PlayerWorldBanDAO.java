@@ -80,19 +80,23 @@ public class MySQL5PlayerWorldBanDAO extends PlayerWorldBanDAO {
         try {
             con = DatabaseFactory.getConnection();
             con.setReadOnly(false);
-            PreparedStatement stmt = con.prepareStatement(query);
-            stmt.setInt(1, playerObjId);
-            ResultSet rset = stmt.executeQuery();
-            if (!rset.next()) {
+            boolean alreadyBanned;
+            try (PreparedStatement selectStmt = con.prepareStatement(query)) {
+                selectStmt.setInt(1, playerObjId);
+                try (ResultSet rset = selectStmt.executeQuery()) {
+                    alreadyBanned = rset.next();
+                }
+            }
+            if (!alreadyBanned) {
                 query = "INSERT INTO player_world_bans(`player`, `by`, `duration`, `date`, `reason`) VALUES (?,?,?,?,?)";
-                stmt = con.prepareStatement(query);
-                stmt.setInt(1, playerObjId);
-                stmt.setString(2, by);
-                stmt.setLong(3, duration);
-                stmt.setLong(4, date.getTime());
-                stmt.setString(5, reason);
-                stmt.execute();
-                stmt.close();
+                try (PreparedStatement insertStmt = con.prepareStatement(query)) {
+                    insertStmt.setInt(1, playerObjId);
+                    insertStmt.setString(2, by);
+                    insertStmt.setLong(3, duration);
+                    insertStmt.setLong(4, date.getTime());
+                    insertStmt.setString(5, reason);
+                    insertStmt.execute();
+                }
                 result = true;
             } else {
                 log.warn("player #" + playerObjId + " already banned");

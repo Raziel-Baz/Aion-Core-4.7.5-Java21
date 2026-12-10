@@ -152,12 +152,14 @@ public class MySQL5AccountDAO extends AccountDAO {
     @Override
     public int getAccountCount() {
         PreparedStatement st = DB.prepareStatement("SELECT count(*) AS c FROM account_data");
-        ResultSet rs = DB.executeQuerry(st);
+        if (st == null) {
+            return -1;
+        }
 
-        try {
-            rs.next();
-
-            return rs.getInt("c");
+        try (ResultSet rs = DB.executeQuerry(st)) {
+            if (rs != null && rs.next()) {
+                return rs.getInt("c");
+            }
         } catch (SQLException e) {
             log.error("Can't get account count", e);
         } finally {
@@ -320,13 +322,13 @@ public class MySQL5AccountDAO extends AccountDAO {
      */
     @Override
     public void deleteInactiveAccounts(int daysOfInactivity) {
-        PreparedStatement statement = DB.prepareStatement("DELETE FROM account_data WHERE id IN (SELECT account_id FROM account_time WHERE UNIX_TIMESTAMP(CURDATE())-UNIX_TIMESTAMP(last_active) > ? * 24 * 60 * 60)");
-        try {
-            statement.setInt(1, daysOfInactivity);
-        } catch (SQLException e) {
-            log.error("Some crap, can't set int parameter to PreparedStatement", e);
-        }
-        DB.executeUpdateAndClose(statement);
+        DB.insertUpdate(
+                "DELETE FROM account_data WHERE id IN (SELECT account_id FROM account_time WHERE UNIX_TIMESTAMP(CURDATE())-UNIX_TIMESTAMP(last_active) > ? * 24 * 60 * 60)",
+                stmt -> {
+                    stmt.setInt(1, daysOfInactivity);
+                    stmt.executeUpdate();
+                },
+                "Failed to delete inactive accounts");
     }
 
     /**

@@ -229,21 +229,15 @@ public class MySQL5LegionDAO extends LegionDAO {
      */
     @Override
     public void deleteLegion(int legionId) {
-        PreparedStatement statement = DB.prepareStatement(DELETE_LEGION_QUERY);
-        try {
-            statement.setInt(1, legionId);
-        } catch (SQLException e) {
-            log.error("deleteLegion #1", e);
-        }
-        DB.executeUpdateAndClose(statement);
+        DB.insertUpdate(DELETE_LEGION_QUERY, stmt -> {
+            stmt.setInt(1, legionId);
+            stmt.executeUpdate();
+        }, "deleteLegion #1");
 
-        statement = DB.prepareStatement(CLEAR_LEGION_SIEGE);
-        try {
-            statement.setInt(1, legionId);
-        } catch (SQLException e) {
-            log.error("deleteLegion #2", e);
-        }
-        DB.executeUpdateAndClose(statement);
+        DB.insertUpdate(CLEAR_LEGION_SIEGE, stmt -> {
+            stmt.setInt(1, legionId);
+            stmt.executeUpdate();
+        }, "deleteLegion #2");
     }
 
     /**
@@ -335,14 +329,11 @@ public class MySQL5LegionDAO extends LegionDAO {
      */
     @Override
     public void removeAnnouncement(int legionId, Timestamp unixTime) {
-        PreparedStatement statement = DB.prepareStatement(DELETE_ANNOUNCEMENT_QUERY);
-        try {
-            statement.setInt(1, legionId);
-            statement.setTimestamp(2, unixTime);
-        } catch (SQLException e) {
-            log.error("Some crap, can't set int parameter to PreparedStatement", e);
-        }
-        DB.executeUpdateAndClose(statement);
+        DB.insertUpdate(DELETE_ANNOUNCEMENT_QUERY, stmt -> {
+            stmt.setInt(1, legionId);
+            stmt.setTimestamp(2, unixTime);
+            stmt.executeUpdate();
+        }, "Failed to remove legion announcement");
     }
 
     /**

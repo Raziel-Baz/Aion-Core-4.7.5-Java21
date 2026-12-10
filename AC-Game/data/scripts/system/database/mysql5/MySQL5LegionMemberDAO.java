@@ -291,13 +291,10 @@ public class MySQL5LegionMemberDAO extends LegionMemberDAO {
      */
     @Override
     public void deleteLegionMember(int playerObjId) {
-        PreparedStatement statement = DB.prepareStatement(DELETE_LEGIONMEMBER_QUERY);
-        try {
-            statement.setInt(1, playerObjId);
-        } catch (SQLException e) {
-            log.error("Some crap, can't set int parameter to PreparedStatement", e);
-        }
-        DB.executeUpdateAndClose(statement);
+        DB.insertUpdate(DELETE_LEGIONMEMBER_QUERY, stmt -> {
+            stmt.setInt(1, playerObjId);
+            stmt.executeUpdate();
+        }, "Failed to delete legion member");
     }
 
     /**
