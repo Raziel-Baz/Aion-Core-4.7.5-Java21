@@ -29,6 +29,7 @@
  */
 package com.aionemu.gameserver.services.player;
 
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -41,8 +42,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 
 public class PlayerSecurityTokenService {
 
-    private final Logger log = LoggerFactory.getLogger(PlayerSecurityTokenService.class);
-    String token;
+    private static final Logger log = LoggerFactory.getLogger(PlayerSecurityTokenService.class);
 
     public void generateToken(Player player) {
         if (player == null) {
@@ -50,15 +50,19 @@ public class PlayerSecurityTokenService {
             return;
         }
 
-        if (!"".equals(player.getPlayerAccount().getSecurityToken())) {
+        String existingToken = player.getPlayerAccount().getSecurityToken();
+        if (existingToken != null && !existingToken.isEmpty()) {
             log.warn("[SecurityToken] Player with already exist token should'nt get another one!");
             return;
         }
 
-        MD5(player.getName() + "GH58" + player.getRace().toString() + "8HHGZTU");
+        String generatedToken = MD5(player.getName() + "GH58" + player.getRace().toString() + "8HHGZTU");
+        if (generatedToken == null) {
+            return;
+        }
 
-        player.getPlayerAccount().setSecurityToken(token);
-        sendToken(player, player.getPlayerAccount().getSecurityToken());
+        player.getPlayerAccount().setSecurityToken(generatedToken);
+        sendToken(player, generatedToken);
     }
 
     public void sendToken(Player player, String token) {
@@ -69,14 +73,14 @@ public class PlayerSecurityTokenService {
     public String MD5(String md5) {
         try {
             MessageDigest md = MessageDigest.getInstance("MD5");
-            byte[] array = md.digest(md5.getBytes());
-            StringBuilder sb = new StringBuilder();
+            byte[] array = md.digest(md5.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(array.length * 2);
             for (int i = 0; i < array.length; ++i) {
                 sb.append(Integer.toHexString((array[i] & 0xFF) | 0x100).substring(1, 3));
             }
-            return token = sb.toString();
+            return sb.toString();
         } catch (NoSuchAlgorithmException e) {
-            log.warn("[SecurityToken] Error to generate token for player!");
+            log.warn("[SecurityToken] Error to generate token for player!", e);
         }
         return null;
     }
