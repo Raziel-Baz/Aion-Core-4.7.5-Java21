@@ -199,7 +199,8 @@ public final class ThreadPoolManager {
 
             success |= awaitTermination(10000);
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
+            log.warn("ThreadPoolManager shutdown interrupted", e);
         }
 
         log.info("\t... success: " + success + " in " + (System.currentTimeMillis() - begin) + " msec.");

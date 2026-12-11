@@ -29,7 +29,7 @@
  */
 package com.aionemu.chatserver.model.message;
 
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 import com.aionemu.chatserver.model.ChatClient;
 import com.aionemu.chatserver.model.channel.Channel;
@@ -54,11 +54,7 @@ public class Message {
     }
 
     public void setText(String str) {
-        try {
-            this.text = str.getBytes("utf-16le");
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
+        this.text = str.getBytes(StandardCharsets.UTF_16LE);
     }
 
     /**
@@ -88,7 +84,7 @@ public class Message {
 
     public String getSenderString() {
         try {
-            String s = new String(sender.getIdentifier(), "UTF-16le");
+            String s = new String(sender.getIdentifier(), StandardCharsets.UTF_16LE);
             int pos = s.indexOf('@');
             s = s.substring(0, pos);
             return s;
@@ -99,8 +95,7 @@ public class Message {
 
     public String getTextString() {
         try {
-            String s = new String(text, "UTF-16le");
-            return s;
+            return new String(text, StandardCharsets.UTF_16LE);
         } catch (Exception e) {
             return "";
         }

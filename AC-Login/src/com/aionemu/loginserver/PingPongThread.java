@@ -63,7 +63,9 @@ public class PingPongThread implements Runnable {
             try {
                 Thread.sleep(Config.PINGPONG_DELAY);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                Thread.currentThread().interrupt();
+                log.warn("PingPong thread interrupted for gameserver #" + this.connection.getGameServerInfo().getId(), e);
+                return;
             }
 
             if (!uptime || validateResponse()) {
@@ -94,7 +96,7 @@ public class PingPongThread implements Runnable {
                     try {
                         Runtime.getRuntime().exec(new String[]{"taskkill", "/pid", String.valueOf(serverPID), "/f"});
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        log.error("Failed to kill gameserver process " + serverPID, e);
                     }
                 }
             }
