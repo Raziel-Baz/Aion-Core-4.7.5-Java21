@@ -41,6 +41,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
 /**
@@ -50,7 +51,7 @@ public class OneVsOneService implements OneVsOneStruct{
 
     private static final Logger log = LoggerFactory.getLogger(OneVsOneService.class);
     private static final OneVsOneService Service = new OneVsOneService();
-    public List<Player> playersToArena = new ArrayList<Player>();
+    public List<Player> playersToArena = new CopyOnWriteArrayList<Player>();
     public boolean Initialized = false;
 
     public static OneVsOneService getInstance(){
@@ -114,32 +115,25 @@ public class OneVsOneService implements OneVsOneStruct{
     }
 
     public boolean deletePlayer(Player player) {
-        for (int i = 0; i < this.playersToArena.size(); i++) {
-            Player p = this.playersToArena.get(i);
-            if (p == null || !p.isOnline()) {
-                this.playersToArena.remove(i);
-                i--;
-                continue;
-            }
-            if (p.getObjectId() == player.getObjectId()) {
-                this.playersToArena.remove(i);
-                return true;
-            }
+        this.playersToArena.removeIf(p -> p == null || !p.isOnline());
+        if (player == null) {
+            return false;
         }
-        return false;
+        return this.playersToArena.removeIf(p -> p.getObjectId() == player.getObjectId());
     }
 
     @Override
     public void increaseCode(){
         checkIfAllAreOnlineIfNotRemove(playersToArena);
-        List<Player> regEdPlayers = playersToArena;
+        List<Player> regEdPlayers = new ArrayList<Player>(playersToArena);
         Collections.shuffle(regEdPlayers);
         for(Player eachPlayer : regEdPlayers){
             int AC = eachPlayer.getArenaCode();
             if(eachPlayer.getArenaCode() == 0){
                 eachPlayer.setArenaCode(AC + 1);
-                Collections.shuffle(playersToArena);
-                for(Player sPlayer : playersToArena){
+                List<Player> candidates = new ArrayList<Player>(playersToArena);
+                Collections.shuffle(candidates);
+                for(Player sPlayer : candidates){
                     if(sPlayer.getArenaCode() == eachPlayer.getArenaCode() && sPlayer != eachPlayer){
                         removePortedPlayers(sPlayer, eachPlayer);
                         startPort(sPlayer, eachPlayer);

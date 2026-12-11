@@ -29,7 +29,7 @@
  */
 package com.aionemu.gameserver.services.transfers;
 
-import java.util.LinkedHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.gameserver.configs.main.GSConfig;
@@ -54,7 +54,6 @@ import org.slf4j.LoggerFactory;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author KID
@@ -70,7 +69,7 @@ public class PlayerTransferService {
     }
 
     private PlayerDAO dao;
-    private Map<Integer, TransferablePlayer> transfers = new LinkedHashMap<>();
+    private Map<Integer, TransferablePlayer> transfers = new ConcurrentHashMap<>();
     private List<Integer> rsList = new ArrayList<>();
 
     public PlayerTransferService() {

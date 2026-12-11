@@ -29,7 +29,7 @@
  */
 package com.aionemu.gameserver.services;
 
-import java.util.LinkedHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +78,7 @@ public class PvpService {
     private Map<Integer, KillList> pvpKillLists;
 
     private PvpService() {
-        pvpKillLists = new LinkedHashMap<Integer, KillList>();
+        pvpKillLists = new ConcurrentHashMap<Integer, KillList>();
     }
 
     /**
@@ -100,12 +100,7 @@ public class PvpService {
      * @param victimId
      */
     private void addKillFor(int winnerId, int victimId) {
-        KillList winnerKillList = pvpKillLists.get(winnerId);
-        if (winnerKillList == null) {
-            winnerKillList = new KillList();
-            pvpKillLists.put(winnerId, winnerKillList);
-        }
-        winnerKillList.addKillFor(victimId);
+        pvpKillLists.computeIfAbsent(winnerId, k -> new KillList()).addKillFor(victimId);
     }
 
     /**

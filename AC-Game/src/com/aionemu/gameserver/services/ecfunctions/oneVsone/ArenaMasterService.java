@@ -29,7 +29,7 @@
  */
 package com.aionemu.gameserver.services.ecfunctions.oneVsone;
 
-import java.util.LinkedHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 import java.util.ArrayList;
@@ -59,7 +59,6 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.WorldPosition;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,7 +71,7 @@ public class ArenaMasterService{
     public WorldMapInstance instance = null;
     public static final ArenaMasterService service = new ArenaMasterService();
     private static final Logger log = LoggerFactory.getLogger(ArenaMasterService.class);
-    protected Map<Integer, WorldPosition> previousLocations = new HashMap<Integer, WorldPosition>();
+    protected Map<Integer, WorldPosition> previousLocations = new ConcurrentHashMap<Integer, WorldPosition>();
     static Point3D loc1 = new Point3D(EventSystem.ONEVSONE_POINTX_1, EventSystem.ONEVSONE_POINTY_1, EventSystem.ONEVSONE_POINTZ_1); // done config  //winer point++
     static Point3D loc2 = new Point3D(EventSystem.ONEVSONE_POINTX_2, EventSystem.ONEVSONE_POINTY_2, EventSystem.ONEVSONE_POINTZ_2); // done config //loser point++
     static Point3D loc21 = new Point3D(EventSystem.ONEVSONE_POINT2X_1, EventSystem.ONEVSONE_POINT2Y_1, EventSystem.ONEVSONE_POINT2Z_1);
@@ -84,7 +83,7 @@ public class ArenaMasterService{
     public int item2 = EventSystem.ITEM2; //make config++
     public int quantity1 = EventSystem.QUANTITY1; //make config++
     public int quantity2 = EventSystem.QUANTITY2; // make config++
-    public Map<Integer, Player> players = new LinkedHashMap<Integer, Player>();
+    public Map<Integer, Player> players = new ConcurrentHashMap<Integer, Player>();
 
     public static ArenaMasterService getInstance(){
         return service;

@@ -30,6 +30,7 @@
 package com.aionemu.gameserver.services;
 
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -65,7 +66,7 @@ public class AnnouncementService {
      */
     private static final Logger log = LoggerFactory.getLogger(AnnouncementService.class);
     private Collection<Announcement> announcements;
-    private List<Future<?>> delays = new ArrayList<Future<?>>();
+    private List<Future<?>> delays = new CopyOnWriteArrayList<Future<?>>();
 
     private AnnouncementService() {
         this.load();
@@ -78,12 +79,13 @@ public class AnnouncementService {
     /**
      * Reload the announcements system
      */
-    public void reload() {
+    public synchronized void reload() {
         // Cancel all tasks
-        if (delays != null && delays.size() > 0) {
+        if (delays != null && !delays.isEmpty()) {
             for (Future<?> delay : delays) {
                 delay.cancel(false);
             }
+            delays.clear();
         }
 
         // Clear all announcements

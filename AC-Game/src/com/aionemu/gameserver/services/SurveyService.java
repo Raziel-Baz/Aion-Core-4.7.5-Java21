@@ -29,7 +29,7 @@
  */
 package com.aionemu.gameserver.services;
 
-import java.util.LinkedHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import java.util.List;
 
@@ -74,7 +74,7 @@ public class SurveyService {
     }
 
     public SurveyService() {
-        activeItems = new LinkedHashMap<>();
+        activeItems = new ConcurrentHashMap<>();
         this.htmlTemplate = HTMLCache.getInstance().getHTML("surveyTemplate.xhtml");
         ThreadPoolManager.getInstance().scheduleAtFixedRate(new TaskUpdate(), 2000, SecurityConfig.SURVEY_DELAY * 60000);
     }

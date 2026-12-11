@@ -53,7 +53,7 @@ public class KillList {
      * @param victimId
      * @return killsForVictimId
      */
-    public int getKillsFor(int victimId) {
+    public synchronized int getKillsFor(int victimId) {
         List<Long> killTimes = killList.get(victimId);
 
         if (killTimes == null) {
@@ -77,7 +77,7 @@ public class KillList {
     /**
      * @param victimId
      */
-    public void addKillFor(int victimId) {
+    public synchronized void addKillFor(int victimId) {
         List<Long> killTimes = killList.get(victimId);
         if (killTimes == null) {
             killTimes = new ArrayList<Long>();
