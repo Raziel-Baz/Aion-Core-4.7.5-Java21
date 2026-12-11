@@ -34,9 +34,6 @@
             <directory>${project.basedir}/libs</directory>
             <outputDirectory>gameserver/libs</outputDirectory>
             <includes>
-                <include>lambdaj-*.jar</include>
-                <include>cglib-nodep-*.jar</include>
-                <include>objenesis-*.jar</include>
                 <include>xercesImpl-*.jar</include>
             </includes>
         </fileSet>
