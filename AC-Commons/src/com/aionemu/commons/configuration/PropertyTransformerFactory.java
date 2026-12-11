@@ -68,7 +68,7 @@ public class PropertyTransformerFactory {
 
         if (tc != null) {
             try {
-                return tc.newInstance();
+                return tc.getDeclaredConstructor().newInstance();
             } catch (Exception e) {
                 throw new TransformationException("Can't instantiate property transfromer", e);
             }

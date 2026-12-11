@@ -329,7 +329,7 @@ public class ScriptContextImpl implements ScriptContext {
 
         ScriptCompiler sc;
         try {
-            sc = (ScriptCompiler) Class.forName(getCompilerClassName(), true, cl).newInstance();
+            sc = (ScriptCompiler) Class.forName(getCompilerClassName(), true, cl).getDeclaredConstructor().newInstance();
         } catch (Exception e) {
             log.error("Can't create instance of compiler");
             throw new RuntimeException(e);

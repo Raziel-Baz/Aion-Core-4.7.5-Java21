@@ -39,6 +39,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.xml.bind.JAXBException;
 import java.io.FileNotFoundException;
+import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -152,7 +153,14 @@ public class DAOManager {
      */
     public static void registerDAO(Class<? extends DAO> daoClass) throws DAOAlreadyRegisteredException,
             IllegalAccessException, InstantiationException {
-        DAO dao = daoClass.newInstance();
+        DAO dao;
+        try {
+            dao = daoClass.getDeclaredConstructor().newInstance();
+        } catch (NoSuchMethodException | InvocationTargetException e) {
+            InstantiationException ie = new InstantiationException("Failed to instantiate DAO " + daoClass.getName());
+            ie.initCause(e);
+            throw ie;
+        }
 
         if (!dao.supports(getDatabaseName(), getDatabaseMajorVersion(), getDatabaseMinorVersion())) {
             return;
