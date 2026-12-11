@@ -39,3 +39,5 @@ cache/
 
 # Por si algún módulo usa carpeta "lib/" en singular además de "libs/"
 !**/lib/*.jar
+.vscode/
+.agents/
