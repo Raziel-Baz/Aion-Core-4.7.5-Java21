@@ -26,8 +26,8 @@ Thumbs.db
 log/
 logs/
 
-# Don't ignore .clinerules or markdown files
-!.clinerules
+# Don't ignore .agents or markdown files
+!.agents/
 !*.md
 
 # Cachés generados por AC-Game al arrancar (HTML y scripts compilados)
