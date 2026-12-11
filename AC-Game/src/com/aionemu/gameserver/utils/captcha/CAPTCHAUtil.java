@@ -33,10 +33,15 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.nio.ByteBuffer;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * @author Cura
  */
 public class CAPTCHAUtil {
+
+    private static final Logger log = LoggerFactory.getLogger(CAPTCHAUtil.class);
 
     private final static int DEFAULT_WORD_LENGTH = 6;
     private final static String WORD = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789";
@@ -68,11 +73,12 @@ public class CAPTCHAUtil {
      */
     private static BufferedImage createImage(String word) {
         BufferedImage bImg = null;
+        Graphics2D g2 = null;
 
         try {
             // image create
             bImg = new BufferedImage(IMAGE_WIDTH, IMAGE_HEIGHT, BufferedImage.TYPE_INT_ARGB_PRE);
-            Graphics2D g2 = bImg.createGraphics();
+            g2 = bImg.createGraphics();
 
             // set backgroup color
             g2.setColor(Color.BLACK);
@@ -93,12 +99,13 @@ public class CAPTCHAUtil {
                 char ch = chars[i];
                 g2.drawString(String.valueOf(ch), x + font.getSize() * i, y + (int) Math.pow(-1, i) * (TEXT_SIZE / 6));
             }
-
-            // resource dispose
-            g2.dispose();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Failed to create CAPTCHA image", e);
             bImg = null;
+        } finally {
+            if (g2 != null) {
+                g2.dispose();
+            }
         }
 
         return bImg;

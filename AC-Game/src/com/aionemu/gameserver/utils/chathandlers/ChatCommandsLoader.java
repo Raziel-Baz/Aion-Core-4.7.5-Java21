@@ -34,6 +34,9 @@ import com.aionemu.commons.utils.ClassUtils;
 
 import java.lang.reflect.Modifier;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Created on: 12.09.2009 14:13:24
  *
@@ -41,6 +44,7 @@ import java.lang.reflect.Modifier;
  */
 public class ChatCommandsLoader implements ClassListener {
 
+    private static final Logger log = LoggerFactory.getLogger(ChatCommandsLoader.class);
     private ChatProcessor processor;
 
     public ChatCommandsLoader(ChatProcessor processor) {
@@ -58,7 +62,7 @@ public class ChatCommandsLoader implements ClassListener {
                 try {
                     processor.registerCommand((ChatCommand) tmp.getDeclaredConstructor().newInstance());
                 } catch (ReflectiveOperationException e) {
-                    e.printStackTrace();
+                    log.error("Failed to register chat command " + tmp.getName(), e);
                 }
             }
         }

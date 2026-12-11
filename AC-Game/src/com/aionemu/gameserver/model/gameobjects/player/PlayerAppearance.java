@@ -29,10 +29,15 @@
  */
 package com.aionemu.gameserver.model.gameobjects.player;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * @author SoulKeeper, srx47, alexa026
  */
 public class PlayerAppearance implements Cloneable {
+
+    private static final Logger log = LoggerFactory.getLogger(PlayerAppearance.class);
 
     /**
      * Player's face
@@ -1044,7 +1049,7 @@ public class PlayerAppearance implements Cloneable {
         try {
             newObject = super.clone();
         } catch (CloneNotSupportedException e) {
-            e.printStackTrace();
+            log.error("Failed to clone PlayerAppearance", e);
         }
 
         return newObject;

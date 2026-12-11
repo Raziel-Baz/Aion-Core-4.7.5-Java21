@@ -33,6 +33,9 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.gameserver.configs.main.WeddingsConfig;
 import com.aionemu.gameserver.dao.WeddingDAO;
@@ -47,6 +50,7 @@ import com.aionemu.gameserver.world.World;
  */
 public class WeddingService {
 
+    private static final Logger log = LoggerFactory.getLogger(WeddingService.class);
     private Map<Integer, Wedding> weddings = new ConcurrentHashMap<Integer, Wedding>();
 
     public static final WeddingService getInstance() {
@@ -128,7 +132,7 @@ public class WeddingService {
                     }
                 }
             } catch (NumberFormatException e) {
-                e.printStackTrace();
+                log.error("Invalid wedding suit id in WeddingsConfig.WEDDINGS_SUITS", e);
             } finally {
                 if (!success1 || !success2) {
                     PacketSendUtility.sendMessage(player, "One of players not have required suit.");

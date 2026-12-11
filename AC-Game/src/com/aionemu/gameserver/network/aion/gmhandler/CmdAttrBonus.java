@@ -34,6 +34,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.aionemu.gameserver.model.EmotionType;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.stats.calc.Stat2;
@@ -45,6 +48,8 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_EMOTION;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 
 public class CmdAttrBonus extends AbstractGMHandler implements StatOwner {
+
+    private static final Logger log = LoggerFactory.getLogger(CmdAttrBonus.class);
 
     public CmdAttrBonus(Player admin, String params) {
         super(admin, params);
@@ -58,21 +63,18 @@ public class CmdAttrBonus extends AbstractGMHandler implements StatOwner {
         Pattern pattern = Pattern.compile("((.*)\\s(\\d+))");
         Matcher matcher = pattern.matcher(params);
         if (!matcher.find()) {
-            System.out.println("no matches found");
+            log.debug("CmdAttrBonus: no matches found for params '{}'", params);
             return;
         }
 
         String func = matcher.group(2).toUpperCase();
         Integer value = Integer.parseInt(matcher.group(3));
 
-        System.out.println("func: " + func);
-        System.out.println("value: " + value);
-
         AttrBonusAction a = null;
         try {
             a = AttrBonusAction.valueOf(func);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Invalid AttrBonusAction: " + func, e);
             return;
         }
 

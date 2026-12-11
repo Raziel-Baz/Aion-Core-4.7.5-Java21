@@ -186,7 +186,7 @@ public class GeoWorldLoader {
                         try {
                             nodeClone = node.clone();
                         } catch (CloneNotSupportedException e) {
-                            e.printStackTrace();
+                            log.error("Failed to clone DoorGeometry node", e);
                         }
                         createDoors(nodeClone, worldId, matrix3f, loc, scale);
                         map.attachChild(nodeClone);
@@ -205,7 +205,7 @@ public class GeoWorldLoader {
                     }
                 }
             } catch (Throwable t) {
-                System.out.println(t);
+                log.error("Error loading geo node for worldId " + worldId, t);
             }
         }
         destroyDirectByteBuffer(geo);
@@ -218,7 +218,7 @@ public class GeoWorldLoader {
         try {
             nodeClone = node.clone();
         } catch (CloneNotSupportedException e) {
-            e.printStackTrace();
+            log.error("Failed to clone Spatial node", e);
         }
         nodeClone.setTransform(matrix, location, scale);
         nodeClone.updateModelBound();
