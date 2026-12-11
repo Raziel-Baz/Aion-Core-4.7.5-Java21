@@ -1,26 +1,42 @@
-@ECHO off
-@COLOR 0C
-TITLE Aion-Core LS v4.7.5.x by GiGatR00n
+@ECHO OFF
+SETLOCAL
+CHCP 65001 >NUL
+CD /D "%~dp0"
+COLOR 0C
+TITLE Aion-Core LoginServer (Java 21)
+
+IF "%MODE%"=="" (
+    CALL "%~dp0PanelLS.bat" SELECT_ONLY
+)
+IF /I "%MODE%"=="QUIT" EXIT /B 0
+IF "%MODE%"=="" EXIT /B 0
+
+SET "COMMON_OPTS=-Dfile.encoding=UTF-8 -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=./log/ --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED"
+
 :START
 CLS
-IF "%MODE%" == "" (
-CALL PanelLS.bat
+ECHO Starting Aion-Core LoginServer in %MODE% mode...
+java %COMMON_OPTS% %JAVA_OPTS% -cp "./libs/*" com.aionemu.loginserver.LoginServer
+SET "EXIT_CODE=%ERRORLEVEL%"
+
+IF "%EXIT_CODE%"=="2" (
+    ECHO.
+    ECHO LoginServer requested restart. Restarting in 3 seconds...
+    TIMEOUT /T 3 /NOBREAK >NUL
+    GOTO START
 )
-ECHO Starting Aion-Core Login in %MODE% mode.
-JAVA --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED %JAVA_OPTS% -cp ./libs/*;ac-login.jar com.aionemu.loginserver.LoginServer
-SET CLASSPATH=%OLDCLASSPATH%
-IF ERRORLEVEL 2 GOTO START
-IF ERRORLEVEL 1 GOTO ERROR
-IF ERRORLEVEL 0 GOTO END
+IF "%EXIT_CODE%"=="0" GOTO END
+
 :ERROR
 ECHO.
-ECHO Login Server has terminated abnormaly!
+ECHO LoginServer has terminated abnormally! (Exit code: %EXIT_CODE%)
 ECHO.
 PAUSE
-EXIT
+EXIT /B %EXIT_CODE%
+
 :END
 ECHO.
-ECHO Login Server is terminated!
+ECHO LoginServer is terminated cleanly.
 ECHO.
 PAUSE
-EXIT
+EXIT /B 0

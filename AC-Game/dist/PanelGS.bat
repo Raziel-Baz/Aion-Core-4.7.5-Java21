@@ -1,38 +1,50 @@
-@ECHO off
-@COLOR 0C
-TITLE Aion-Core GS v4.7.5.x by GiGatR00n
+@ECHO OFF
+CHCP 65001 >NUL
+CD /D "%~dp0"
+COLOR 0C
+TITLE Aion-Core GameServer - Panel (Java 21 - ZGC)
+
 :MENU
 CLS
 ECHO.
-ECHO   ^*--------------------------------------------------------------------------^*
-ECHO                         Aion-Core GS v4.7.5.x by GiGatR00n                  
-ECHO   ^*--------------------------------------------------------------------------^*
+ECHO   *--------------------------------------------------------------------------*
+ECHO                    Aion-Core GameServer - Java 21 LTS (ZGC)
+ECHO   *--------------------------------------------------------------------------*
 ECHO   ^|                                                                          ^|
-ECHO   ^|    1 - Development                                       4 - Quit        ^|
-ECHO   ^|    2 - Production X1                                                     ^|
-ECHO   ^|    3 - Production X2                                                     ^|
+ECHO   ^|    1 - Development   (2G - 4G, -ea, JDWP 127.0.0.1:8998)   4 - Quit      ^|
+ECHO   ^|    2 - Production X1 (4G - 4G, ZGC Generational)                         ^|
+ECHO   ^|    3 - Production X2 (4G - 6G, ZGC Generational)                         ^|
 ECHO   ^|                                                                          ^|
-ECHO   ^*--------------------------------------------------------------------------^*
+ECHO   *--------------------------------------------------------------------------*
 ECHO.
-SET /P OPTION=Type your option and press ENTER: 
-IF %OPTION% == 1 (
-SET MODE=DEVELOPMENT
-SET JAVA_OPTS=-Xms3072m -Xmx3072m -XX:MaxHeapSize=3072m -Xdebug -Xrunjdwp:transport=dt_socket,address=8998,server=y,suspend=n -ea
-CALL StartGS.bat
+SET "OPTION="
+SET /P "OPTION=Type your option and press ENTER: "
+
+IF "%OPTION%"=="1" (
+    SET "MODE=DEVELOPMENT"
+    SET "JAVA_OPTS=-Xms2G -Xmx4G -ea -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:8998"
+    GOTO LAUNCH
 )
-IF %OPTION% == 2 (
-SET MODE=PRODUCTION
-SET JAVA_OPTS=-Xms1536m -Xmx1536m -server
-CALL StartGS.bat
+IF "%OPTION%"=="2" (
+    SET "MODE=PRODUCTION X1"
+    SET "JAVA_OPTS=-Xms4G -Xmx4G"
+    GOTO LAUNCH
 )
-IF %OPTION% == 3 (
-SET MODE=PRODUCTION X2
-SET JAVA_OPTS=-Xms3872m -Xmx3872m -server
-CALL StartGS.bat
+IF "%OPTION%"=="3" (
+    SET "MODE=PRODUCTION X2"
+    SET "JAVA_OPTS=-Xms4G -Xmx6G"
+    GOTO LAUNCH
 )
-IF %OPTION% == 4 (
-EXIT
+IF "%OPTION%"=="4" (
+    SET "MODE=QUIT"
+    SET "JAVA_OPTS="
+    EXIT /B 0
 )
-IF %OPTION% GEQ 5 (
-GOTO :MENU
-)
+GOTO MENU
+
+:LAUNCH
+IF /I "%~1"=="SELECT_ONLY" EXIT /B 0
+CALL "%~dp0StartGS.bat"
+SET "MODE="
+SET "JAVA_OPTS="
+EXIT /B %ERRORLEVEL%

@@ -1,33 +1,42 @@
-@ECHO off
-@COLOR 0C
-TITLE Aion-Core GS v4.7.5.x by GiGatR00n
+@ECHO OFF
+SETLOCAL
+CHCP 65001 >NUL
+CD /D "%~dp0"
+COLOR 0C
+TITLE Aion-Core GameServer (Java 21 - ZGC)
+
+IF "%MODE%"=="" (
+    CALL "%~dp0PanelGS.bat" SELECT_ONLY
+)
+IF /I "%MODE%"=="QUIT" EXIT /B 0
+IF "%MODE%"=="" EXIT /B 0
+
+SET "COMMON_OPTS=-Dfile.encoding=UTF-8 -XX:+UseZGC -XX:+ZGenerational -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=./log/ --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED -javaagent:./libs/ac-commons-1.3.jar"
+
 :START
 CLS
-SET JAVAVER=1.7
-SET NUMAENABLE=false
-CLS
-IF "%MODE%" == "" (
-CALL PanelGS.bat
-)
+ECHO Starting Aion-Core GameServer in %MODE% mode...
+java %COMMON_OPTS% %JAVA_OPTS% -cp "./libs/*" com.aionemu.gameserver.GameServer
+SET "EXIT_CODE=%ERRORLEVEL%"
 
-IF "%NUMAENABLE%" == "true" (
-SET JAVA_OPTS=-XX:+UseNUMA %JAVA_OPTS%
+IF "%EXIT_CODE%"=="2" (
+    ECHO.
+    ECHO GameServer requested restart. Restarting in 3 seconds...
+    TIMEOUT /T 3 /NOBREAK >NUL
+    GOTO START
 )
-ECHO Starting Aion-Core GameServer in %MODE% mode.
-JAVA -Xms1024m -Xmx6144m --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED -ea -javaagent:./libs/ac-commons-1.3.jar -cp ./libs/*;ac-game.jar com.aionemu.gameserver.GameServer
-SET CLASSPATH=%OLDCLASSPATH%
-IF ERRORLEVEL 2 GOTO START
-IF ERRORLEVEL 1 GOTO ERROR
-IF ERRORLEVEL 0 GOTO END
+IF "%EXIT_CODE%"=="0" GOTO END
+
 :ERROR
 ECHO.
-ECHO Game Server has terminated abnormaly!
+ECHO GameServer has terminated abnormally! (Exit code: %EXIT_CODE%)
 ECHO.
 PAUSE
-EXIT
+EXIT /B %EXIT_CODE%
+
 :END
 ECHO.
-ECHO Game Server is terminated!
+ECHO GameServer is terminated cleanly.
 ECHO.
 PAUSE
-EXIT
+EXIT /B 0
