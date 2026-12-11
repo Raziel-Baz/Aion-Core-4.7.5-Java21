@@ -29,7 +29,6 @@
  */
 package com.aionemu.gameserver.spawnengine;
 
-import ch.lambdaj.group.Group;
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.gameobjects.Npc;
@@ -37,8 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
-
-import static ch.lambdaj.Lambda.*;
+import java.util.stream.Collectors;
 
 /**
  * @author Rolandas
@@ -78,13 +76,13 @@ public class InstanceWalkerFormations {
      */
     protected void organizeAndSpawn() {
         for (List<ClusteredNpc> candidates : groupedSpawnObjects.values()) {
-            Group<ClusteredNpc> bySize = group(candidates, by(on(ClusteredNpc.class).getPositionHash()));
-            Set<String> keys = bySize.keySet();
+            Map<Integer, List<ClusteredNpc>> bySize = candidates.stream()
+                    .collect(Collectors.groupingBy(ClusteredNpc::getPositionHash, LinkedHashMap::new, Collectors.toList()));
             int maxSize = 0;
             List<ClusteredNpc> npcs = null;
-            for (String key : keys) {
-                if (bySize.find(key).size() > maxSize) {
-                    npcs = bySize.find(key);
+            for (List<ClusteredNpc> group : bySize.values()) {
+                if (group.size() > maxSize) {
+                    npcs = group;
                     maxSize = npcs.size();
                 }
             }
@@ -152,7 +150,12 @@ public class InstanceWalkerFormations {
         if (varGroups == null) {
             return;
         }
-        List<WalkerGroup> notSpawned = select(varGroups, having(!on(WalkerGroup.class).isSpawned()));
+        List<WalkerGroup> notSpawned = varGroups.stream()
+                .filter(wg -> !wg.isSpawned())
+                .collect(Collectors.toList());
+        if (notSpawned.isEmpty()) {
+            return;
+        }
         WalkerGroup newGroup = notSpawned.get(Rnd.get(notSpawned.size()));
         newGroup.spawn();
         if (walkerGroup.isSpawned()) {
@@ -173,7 +176,12 @@ public class InstanceWalkerFormations {
         if (varWalkers == null) {
             return;
         }
-        List<ClusteredNpc> notSpawned = select(varWalkers, having(!on(ClusteredNpc.class).getNpc().isSpawned()));
+        List<ClusteredNpc> notSpawned = varWalkers.stream()
+                .filter(w -> !w.getNpc().isSpawned())
+                .collect(Collectors.toList());
+        if (notSpawned.isEmpty()) {
+            return;
+        }
         ClusteredNpc newWalker = notSpawned.get(Rnd.get(notSpawned.size()));
         newWalker.spawn(newWalker.getNpc().getZ());
         if (!npc.isSpawned()) {

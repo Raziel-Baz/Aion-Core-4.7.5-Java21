@@ -49,8 +49,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 
-import static ch.lambdaj.Lambda.*;
-
 /**
  * @author ATracer, xTz
  */
@@ -94,7 +92,11 @@ public class ChestAI2 extends ActionItemNpcAI2 {
             } else {
                 players.add(player);
             }
-            DropRegistrationService.getInstance().registerDrop(getOwner(), player, maxFrom(players).getLevel(), players);
+            int highestLevel = players.stream()
+                    .mapToInt(Player::getLevel)
+                    .max()
+                    .orElse(player.getLevel());
+            DropRegistrationService.getInstance().registerDrop(getOwner(), player, highestLevel, players);
             DropService.getInstance().requestDropList(player, getObjectId());
             super.handleUseItemFinish(player);
         } else {

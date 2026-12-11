@@ -37,13 +37,13 @@ import com.aionemu.gameserver.ai2.manager.WalkManager;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.templates.spawns.SpawnTemplate;
 import com.aionemu.gameserver.model.templates.zone.Point2D;
-import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
-
-import static ch.lambdaj.Lambda.*;
+import java.util.stream.Collectors;
 
 /**
  * @author vlog
@@ -62,7 +62,9 @@ public class WalkerGroup {
     private boolean isSpawned;
 
     public WalkerGroup(List<ClusteredNpc> members) {
-        this.members = sort(members, on(ClusteredNpc.class).getWalkerIndex());
+        this.members = members.stream()
+                .sorted(Comparator.comparingInt(ClusteredNpc::getWalkerIndex))
+                .collect(Collectors.toList());
         memberSteps = new int[members.size()];
         walkerXpos = members.get(0).getX();
         walkerYpos = members.get(0).getY();
@@ -73,13 +75,16 @@ public class WalkerGroup {
     public void form() {
         if (getWalkType() == WalkerGroupType.SQUARE) {
             int[] rows = members.get(0).getWalkTemplate().getRows();
-            if (sum(ArrayUtils.toObject(rows), on(Integer.class)) != members.size()) {
+            if (Arrays.stream(rows).sum() != members.size()) {
                 log.warn("Invalid row sizes for walk cluster " + members.get(0).getWalkTemplate().getRouteId());
             }
             if (rows.length == 1) {
                 // Line formation: distance 2 meters from each other (divide by 2 and multiple by 2)
                 // negative at left hand and positive at the right hand
-                float bounds = sum(members, on(ClusteredNpc.class).getNpc().getObjectTemplate().getBoundRadius().getSide());
+                float bounds = 0f;
+                for (ClusteredNpc member : members) {
+                    bounds += member.getNpc().getObjectTemplate().getBoundRadius().getSide();
+                }
                 float distance = (1 - members.size()) / 2f * (WalkerGroupShift.DISTANCE + bounds);
                 Point2D origin = new Point2D(walkerXpos, walkerYpos);
                 Point2D destination = new Point2D(members.get(0).getWalkTemplate().getRouteStep(2).getX(), members.get(0).getWalkTemplate()

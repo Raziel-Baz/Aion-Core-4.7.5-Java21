@@ -643,8 +643,7 @@ public final class PlayerEnterWorldService {
                 gmSkill.add(3240);
                 gmSkill.add(3241);
                 for (int skillId : gmSkill) {
-                    PlayerSkillEntry skill = new PlayerSkillEntry(skillId, true, 1, PersistentState.NOACTION);
-                    player.getSkillList().addStigmaSkill(player, skill.getSkillId(), skill.getSkillLevel());
+                    player.getSkillList().addAbyssSkill(player, skillId, 1);
                 }
             }
             // Alliance Packet after SetBindPoint

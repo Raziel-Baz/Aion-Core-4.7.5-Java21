@@ -44,10 +44,10 @@ import com.aionemu.gameserver.world.knownlist.NpcKnownList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * @author Source
@@ -55,7 +55,7 @@ import java.util.Map;
 public class RiftManager {
 
     private static Logger log = LoggerFactory.getLogger(RiftManager.class);
-    private static List<Npc> rifts = new ArrayList<Npc>();
+    private static List<Npc> rifts = new CopyOnWriteArrayList<Npc>();
     private static Map<String, SpawnTemplate> riftGroups = new HashMap<String, SpawnTemplate>();
 
     public static void addRiftSpawnTemplate(SpawnGroup2 spawn) {

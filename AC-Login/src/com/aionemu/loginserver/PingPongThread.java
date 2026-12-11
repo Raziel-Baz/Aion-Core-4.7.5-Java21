@@ -92,7 +92,7 @@ public class PingPongThread implements Runnable {
             if (killProcess && serverPID != -1) {
                 if (System.getProperty("os.name").toLowerCase().indexOf("windows") != -1) {
                     try {
-                        Runtime.getRuntime().exec("taskkill /pid " + serverPID + " /f");
+                        Runtime.getRuntime().exec(new String[]{"taskkill", "/pid", String.valueOf(serverPID), "/f"});
                     } catch (IOException e) {
                         e.printStackTrace();
                     }

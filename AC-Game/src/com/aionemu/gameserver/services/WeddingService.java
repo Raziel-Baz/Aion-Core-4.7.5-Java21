@@ -29,9 +29,9 @@
  */
 package com.aionemu.gameserver.services;
 
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.commons.database.dao.DAOManager;
 import com.aionemu.gameserver.configs.main.WeddingsConfig;
@@ -47,7 +47,7 @@ import com.aionemu.gameserver.world.World;
  */
 public class WeddingService {
 
-    private Map<Integer, Wedding> weddings = new HashMap<Integer, Wedding>();
+    private Map<Integer, Wedding> weddings = new ConcurrentHashMap<Integer, Wedding>();
 
     public static final WeddingService getInstance() {
         return SingletonHolder.instance;

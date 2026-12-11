@@ -29,8 +29,8 @@
  */
 package com.aionemu.gameserver.services;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,7 +53,7 @@ public class FastTrackService {
     private Logger log = LoggerFactory.getLogger(FastTrackService.class);
     
     private static final FastTrackService instance = new FastTrackService();
-    private Map<Integer, Player> accountsOnFast = new HashMap<Integer, Player>(1);
+    private Map<Integer, Player> accountsOnFast = new ConcurrentHashMap<Integer, Player>(1);
 
     /**
 	 * @param player  

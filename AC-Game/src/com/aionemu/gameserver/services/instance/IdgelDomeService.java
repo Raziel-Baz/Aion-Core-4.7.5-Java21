@@ -29,11 +29,9 @@
  */
 package com.aionemu.gameserver.services.instance;
 
-import java.util.List;
-
 import java.util.Iterator;
-
-import java.util.ArrayList;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,7 +66,7 @@ public class IdgelDomeService {
 	private boolean registerAvailable;
 	
 	// Determines whether the given player is already registered for instance?
-	private List<Integer> playersWithCooldown = new ArrayList<Integer>();
+	private final Set<Integer> playersWithCooldown = ConcurrentHashMap.newKeySet();
 
 	// MaskId for Idgel Dome Instance.
 	public static final int maskId = 111;

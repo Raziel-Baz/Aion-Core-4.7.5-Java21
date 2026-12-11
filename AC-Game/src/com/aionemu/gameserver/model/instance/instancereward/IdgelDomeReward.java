@@ -29,11 +29,9 @@
  */
 package com.aionemu.gameserver.model.instance.instancereward;
 
-import static ch.lambdaj.Lambda.on;
-import static ch.lambdaj.Lambda.sort;
-
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.mutable.MutableInt;
 
@@ -42,7 +40,6 @@ import com.aionemu.gameserver.model.Race;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.geometry.Point3D;
 import com.aionemu.gameserver.model.instance.playerreward.IdgelDomePlayerReward;
-import com.aionemu.gameserver.model.instance.playerreward.PvPArenaPlayerReward;
 import com.aionemu.gameserver.services.teleport.TeleportService2;
 import com.aionemu.gameserver.world.WorldMapInstance;
 
@@ -144,12 +141,9 @@ public class IdgelDomeReward extends InstanceReward<IdgelDomePlayerReward> {
     }    
     
     public List<IdgelDomePlayerReward> sortPoints() {
-        return sort(getInstanceRewards(), on(PvPArenaPlayerReward.class).getScorePoints(), new Comparator<Integer>() {
-            @Override
-            public int compare(Integer o1, Integer o2) {
-                return o2 != null ? o2.compareTo(o1) : -o1.compareTo(o2);
-            }
-        });
+        return getInstanceRewards().stream()
+                .sorted(Comparator.comparingInt(IdgelDomePlayerReward::getScorePoints).reversed())
+                .collect(Collectors.toList());
     }
 
     public void portToPosition(Player player) 

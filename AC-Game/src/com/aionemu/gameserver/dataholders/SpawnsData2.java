@@ -72,8 +72,7 @@ import java.util.AbstractMap.SimpleEntry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
-import static ch.lambdaj.Lambda.*;
+import java.util.stream.Collectors;
 
 /**
  * @author xTz
@@ -251,7 +250,9 @@ public class SpawnsData2 {
         if (!allSpawnMaps.containsKey(worldId)) {
             return Collections.emptyList();
         }
-        return flatten(extractIterator(allSpawnMaps.get(worldId).values(), on(SimpleEntry.class).getKey()));
+        return allSpawnMaps.get(worldId).values().stream()
+                .map(SimpleEntry::getKey)
+                .collect(Collectors.toList());
     }
 
     public Spawn getSpawnsForNpc(int worldId, int npcId) {

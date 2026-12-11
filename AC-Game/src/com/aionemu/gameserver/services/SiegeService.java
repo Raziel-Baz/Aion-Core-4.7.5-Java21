@@ -30,6 +30,7 @@
 package com.aionemu.gameserver.services;
 
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import java.util.LinkedHashMap;
 
@@ -163,7 +164,7 @@ public class SiegeService {
     private Map<Integer, VisibleObject> moltenusAbyssBoss = new ConcurrentHashMap<Integer, VisibleObject>();
     private Map<Integer, VisibleObject> godElite = new ConcurrentHashMap<Integer, VisibleObject>();
     // Player list on RVR Event.
-    private List<Player> rvrPlayersOnEvent = new ArrayList<Player>();
+    private final CopyOnWriteArrayList<Player> rvrPlayersOnEvent = new CopyOnWriteArrayList<Player>();
 
     /**
      * Returns the single instance of siege service
@@ -1139,14 +1140,14 @@ public class SiegeService {
 
     //check if player is in RVR event list, if not the player is added.
     public void checkRvrPlayerOnEvent(Player player) {
-        if (player != null && !rvrPlayersOnEvent.contains(player)) {
-            rvrPlayersOnEvent.add(player);
+        if (player != null) {
+            rvrPlayersOnEvent.addIfAbsent(player);
         }
     }
 
     //clear RVR event players list
     public void clearRvrPlayersOnEvent() {
-        rvrPlayersOnEvent = new ArrayList<Player>();
+        rvrPlayersOnEvent.clear();
     }
 
     public void fortressBuffApply(Player player) {

@@ -29,9 +29,9 @@
  */
 package com.aionemu.gameserver.services;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,7 +63,7 @@ import com.aionemu.gameserver.utils.audit.AuditLogger;
 public class ExchangeService {
 
     private static final Logger log = LoggerFactory.getLogger("EXCHANGE_LOG");
-    private Map<Integer, Exchange> exchanges = new HashMap<Integer, Exchange>();
+    private Map<Integer, Exchange> exchanges = new ConcurrentHashMap<Integer, Exchange>();
     private ExchangePeriodicTaskManager saveManager;
     private final int DELAY_EXCHANGE_SAVE = 5000;
 

@@ -47,8 +47,6 @@ import com.aionemu.gameserver.utils.audit.AuditLogger;
 import java.util.Collection;
 import java.util.HashSet;
 
-import static ch.lambdaj.Lambda.maxFrom;
-
 /**
  * @author Swig
  */
@@ -95,7 +93,11 @@ public class ShugoRelicsAI2 extends ActionItemNpcAI2 {
         } else {
             players.add(player);
         }
-        DropRegistrationService.getInstance().registerDrop(getOwner(), player, maxFrom(players).getLevel(), players);
+        int highestLevel = players.stream()
+                .mapToInt(Player::getLevel)
+                .max()
+                .orElse(player.getLevel());
+        DropRegistrationService.getInstance().registerDrop(getOwner(), player, highestLevel, players);
         DropService.getInstance().requestDropList(player, getObjectId());
     }
 }

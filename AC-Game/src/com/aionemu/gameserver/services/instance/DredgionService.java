@@ -29,7 +29,8 @@
  */
 package com.aionemu.gameserver.services.instance;
 
-import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.aionemu.commons.network.util.ThreadPoolManager;
 import com.aionemu.commons.services.CronService;
@@ -40,8 +41,6 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.services.AutoGroupService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.World;
-
-import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,7 +55,7 @@ public class DredgionService {
 
     private static final Logger log = LoggerFactory.getLogger(DredgionService.class);
     private boolean registerAvailable;
-    private List<Integer> playersWithCooldown = new ArrayList<Integer>();
+    private final Set<Integer> playersWithCooldown = ConcurrentHashMap.newKeySet();
     private SM_AUTO_GROUP[] autoGroupUnreg, autoGroupReg;
     private final byte maskLvlGradeC = 1, maskLvlGradeB = 2, maskLvlGradeA = 3;
     public static final byte minlevel = 45, maxlevel = 61;

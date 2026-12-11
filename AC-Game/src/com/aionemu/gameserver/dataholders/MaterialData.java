@@ -36,9 +36,6 @@ import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.*;
 import java.util.*;
 
-import static ch.lambdaj.Lambda.extract;
-import static ch.lambdaj.Lambda.on;
-
 /**
  * @author Rolandas
  */
@@ -62,7 +59,9 @@ public class MaterialData {
         for (MaterialTemplate template : materialTemplates) {
             materialsById.put(template.getId(), template);
             if (template.getSkills() != null) {
-                skillIds.addAll(extract(template.getSkills(), on(MaterialSkill.class).getId()));
+                for (MaterialSkill skill : template.getSkills()) {
+                    skillIds.add(skill.getId());
+                }
             }
         }
 

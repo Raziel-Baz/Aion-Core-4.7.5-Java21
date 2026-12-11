@@ -29,18 +29,13 @@
  */
 package com.aionemu.gameserver.model.templates.item.actions;
 
-import static ch.lambdaj.Lambda.having;
-import static ch.lambdaj.Lambda.on;
-import static ch.lambdaj.Lambda.select;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.not;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
@@ -321,7 +316,10 @@ public class DecomposeAction extends AbstractItemAction {
 	                                                itemQuality = ItemQuality.EPIC;
 	                                            }
 	                                            
-	                                            List<ItemTemplate> selectedStones = select(stones, having(on(ItemTemplate.class).getItemQuality(), equalTo(itemQuality)));
+	                                            final ItemQuality targetQuality = itemQuality;
+	                                            List<ItemTemplate> selectedStones = stones.stream()
+	                                                    .filter(stone -> stone.getItemQuality() == targetQuality)
+	                                                    .collect(Collectors.toList());
 	                                            if (selectedStones.size() == 0) {
 	                                            	randomId = 0;
 	                                            	break;
@@ -329,7 +327,9 @@ public class DecomposeAction extends AbstractItemAction {
 	                                            
 	                                            randomId = selectedStones.get(Rnd.get(selectedStones.size() - 1)).getTemplateId();
 	                                        } else {
-	                                            List<ItemTemplate> selectedStones = select(stones, having(on(ItemTemplate.class).getItemQuality(), not(equalTo(ItemQuality.LEGEND))));
+	                                            List<ItemTemplate> selectedStones = stones.stream()
+	                                                    .filter(stone -> stone.getItemQuality() != ItemQuality.LEGEND)
+	                                                    .collect(Collectors.toList());
 	                                            randomId = selectedStones.get(Rnd.get(selectedStones.size() - 1)).getTemplateId();
 	                                        }
 	                                        break;

@@ -35,6 +35,7 @@ import java.util.List;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,8 +61,8 @@ import com.aionemu.gameserver.world.knownlist.Visitor;
  */
 public class SerialKillerService {
 
-    private Map<Integer, SerialKiller> serialKillers = new LinkedHashMap<Integer, SerialKiller>();
-    private Map<Integer, Map<Integer, Player>> worldKillers = new LinkedHashMap<Integer, Map<Integer, Player>>();
+    private Map<Integer, SerialKiller> serialKillers = new ConcurrentHashMap<Integer, SerialKiller>();
+    private Map<Integer, Map<Integer, Player>> worldKillers = new ConcurrentHashMap<Integer, Map<Integer, Player>>();
     private static final Map<Integer, WorldType> handledWorlds = new LinkedHashMap<Integer, WorldType>();
     private int refresh = CustomConfig.SERIALKILLER_REFRESH;
     private int levelDiff = CustomConfig.SERIALKILLER_LEVEL_DIFF;
@@ -118,13 +119,7 @@ public class SerialKillerService {
     }
 
     public Map<Integer, Player> getWorldKillers(int worldId) {
-        if (worldKillers.containsKey(worldId)) {
-            return worldKillers.get(worldId);
-        } else {
-            Map<Integer, Player> killers = new LinkedHashMap<Integer, Player>();
-            worldKillers.put(worldId, killers);
-            return killers;
-        }
+        return worldKillers.computeIfAbsent(worldId, k -> new ConcurrentHashMap<Integer, Player>());
     }
 
     public void onLogin(Player player) {
@@ -132,9 +127,10 @@ public class SerialKillerService {
             return;
         }
 
-        if (serialKillers.containsKey(player.getObjectId())) {
-            player.setSKInfo(serialKillers.get(player.getObjectId()));
-            player.getSKInfo().refreshOwner(player);
+        SerialKiller info = serialKillers.get(player.getObjectId());
+        if (info != null) {
+            player.setSKInfo(info);
+            info.refreshOwner(player);
         }
     }
 
@@ -240,9 +236,7 @@ public class SerialKillerService {
                     });
                 }
 
-                if (!serialKillers.containsKey(killer.getObjectId())) {
-                    serialKillers.put(killer.getObjectId(), info);
-                }
+                serialKillers.putIfAbsent(killer.getObjectId(), info);
             }
         }
     }

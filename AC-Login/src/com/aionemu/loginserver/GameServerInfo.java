@@ -34,9 +34,9 @@ import com.aionemu.loginserver.model.Account;
 import com.aionemu.loginserver.network.gameserver.GsConnection;
 import com.aionemu.loginserver.network.gameserver.GsConnection.State;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * This class represents GameServer at LoginServer side. It contain info about
@@ -82,7 +82,7 @@ public class GameServerInfo {
     /**
      * Map<AccId,Account> of accounts logged in on this GameServer.
      */
-    private final Map<Integer, Account> accountsOnGameServer = new HashMap<Integer, Account>();
+    private final Map<Integer, Account> accountsOnGameServer = new ConcurrentHashMap<Integer, Account>();
 
     /**
      * Constructor.

@@ -29,15 +29,12 @@
  */
 package com.aionemu.gameserver.services;
 
-import java.util.LinkedHashMap;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
-
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,7 +68,7 @@ public class RiftService {
     private RiftSchedule schedule;
     private Map<Integer, RiftLocation> locations;
     private final Lock closing = new ReentrantLock();
-    private Map<Integer, RiftLocation> activeRifts = new LinkedHashMap<Integer, RiftLocation>();
+    private Map<Integer, RiftLocation> activeRifts = new ConcurrentHashMap<Integer, RiftLocation>();
     
 
     public static RiftService getInstance() {

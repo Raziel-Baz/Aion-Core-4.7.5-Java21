@@ -36,7 +36,6 @@ import com.aionemu.gameserver.model.geometry.Point3D;
 import com.aionemu.gameserver.model.instance.playerreward.EternalBastionGroupReward;
 import com.aionemu.gameserver.model.instance.playerreward.EternalBastionWarPlayerReward;
 import com.aionemu.gameserver.model.instance.playerreward.InstancePlayerReward;
-import com.aionemu.gameserver.model.instance.playerreward.PvPArenaPlayerReward;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_INSTANCE_SCORE;
 import com.aionemu.gameserver.services.teleport.TeleportService2;
 import com.aionemu.gameserver.utils.PacketSendUtility;
@@ -47,9 +46,7 @@ import org.apache.commons.lang.mutable.MutableInt;
 
 import java.util.Comparator;
 import java.util.List;
-
-import static ch.lambdaj.Lambda.on;
-import static ch.lambdaj.Lambda.sort;
+import java.util.stream.Collectors;
 
 /**
  * @author Eloann
@@ -120,12 +117,9 @@ public class EternalBastionWarReward extends InstanceReward<EternalBastionWarPla
     }
 
     public List<EternalBastionWarPlayerReward> sortPoints() {
-        return sort(getInstanceRewards(), on(PvPArenaPlayerReward.class).getScorePoints(), new Comparator<Integer>() {
-            @Override
-            public int compare(Integer o1, Integer o2) {
-                return o2 != null ? o2.compareTo(o1) : -o1.compareTo(o2);
-            }
-        });
+        return getInstanceRewards().stream()
+                .sorted(Comparator.comparingInt(EternalBastionWarPlayerReward::getScorePoints).reversed())
+                .collect(Collectors.toList());
     }
 
     private void setStartPositions() {

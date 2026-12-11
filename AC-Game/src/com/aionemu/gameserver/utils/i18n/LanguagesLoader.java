@@ -64,7 +64,7 @@ public class LanguagesLoader implements ClassListener {
                 Class<? extends Language> language = (Class<? extends Language>) clazz;
                 if (language != null) {
                     try {
-                        handler.registerLanguage(language.newInstance());
+                        handler.registerLanguage(language.getDeclaredConstructor().newInstance());
                     } catch (Exception e) {
                         log.error("Registering " + language.getName(), e);
                     }

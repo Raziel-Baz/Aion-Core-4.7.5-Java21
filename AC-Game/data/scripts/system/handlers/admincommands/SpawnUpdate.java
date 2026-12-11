@@ -43,9 +43,6 @@ import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
 import java.io.IOException;
 import java.util.List;
 
-import static ch.lambdaj.Lambda.*;
-import static org.hamcrest.Matchers.*;
-
 /**
  * @author KID
  * @modified Rolandas
@@ -211,10 +208,13 @@ public class SpawnUpdate extends AdminCommand {
                         PacketSendUtility.sendMessage(admin, "No such template exists in npc_walker.xml.");
                         return;
                     }
+                    final String targetWalkerId = walkerId;
                     List<SpawnGroup2> allSpawns = DataManager.SPAWNS_DATA2.getSpawnsByWorldId(npc.getWorldId());
-                    List<SpawnTemplate> allSpots = flatten(extractIterator(allSpawns, on(SpawnGroup2.class).getSpawnTemplates()));
-                    List<SpawnTemplate> sameIds = filter(having(on(SpawnTemplate.class).getWalkerId(), equalTo(walkerId)), allSpots);
-                    if (sameIds.size() >= template.getPool()) {
+                    long sameIdCount = allSpawns.stream()
+                            .flatMap(group -> group.getSpawnTemplates().stream())
+                            .filter(spot -> targetWalkerId.equals(spot.getWalkerId()))
+                            .count();
+                    if (sameIdCount >= template.getPool()) {
                         PacketSendUtility.sendMessage(admin, "Can not assign, walker pool reached the limit.");
                         return;
                     }

@@ -35,12 +35,11 @@ import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.instance.instancereward.InstanceReward;
 import com.aionemu.gameserver.world.WorldMapInstance;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static ch.lambdaj.Lambda.on;
-import static ch.lambdaj.Lambda.sort;
+import java.util.stream.Collectors;
 
 /**
  * @author xTz
@@ -62,7 +61,9 @@ public abstract class AutoInstance extends AbstractLockManager implements AutoIn
         if (i < count) {
             return false;
         }
-        items = sort(items, on(Item.class).getExpireTime());
+        items = items.stream()
+                .sorted(Comparator.comparingInt(Item::getExpireTime))
+                .collect(Collectors.toList());
         for (Item item : items) {
             long l = player.getInventory().decreaseItemCount(item, count);
             if (l == 0) {
