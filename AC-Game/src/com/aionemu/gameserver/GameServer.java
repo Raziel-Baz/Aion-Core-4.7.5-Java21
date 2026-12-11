@@ -305,7 +305,8 @@ public class GameServer {
         try {
             progressLatch.await();
         } catch (InterruptedException e1) {
-            e1.printStackTrace();
+            Thread.currentThread().interrupt();
+            log.error("Engine loading interrupted", e1);
         }
         Util.printSection("===========================");
         // This is loading only siege location data

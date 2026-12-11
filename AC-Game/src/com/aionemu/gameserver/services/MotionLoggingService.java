@@ -33,8 +33,8 @@ import java.util.LinkedHashMap;
 
 import java.util.concurrent.ConcurrentHashMap;
 
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -405,16 +405,14 @@ public class MotionLoggingService {
     }
 
     public static void marshallFile(Object templates, String file) {
-        try {
+        try (FileOutputStream fos = new FileOutputStream(file)) {
             JAXBContext jaxbContext = JAXBContext.newInstance(templates.getClass());
             Marshaller marshaller = jaxbContext.createMarshaller();
             marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT,
                     Boolean.valueOf(true));
-            marshaller.marshal(templates, new FileOutputStream(file));
-        } catch (JAXBException e) {
-            e.printStackTrace();
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
+            marshaller.marshal(templates, fos);
+        } catch (JAXBException | IOException e) {
+            log.error("Failed to marshall motion templates to " + file, e);
         }
     }
 

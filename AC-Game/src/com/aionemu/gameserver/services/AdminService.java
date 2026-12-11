@@ -71,10 +71,8 @@ public class AdminService {
             list.clear();
         }
 
-        BufferedReader br = null;
-        try {
-            br = new BufferedReader(new FileReader("./config/administration/item.restriction.txt"));
-            String line = null;
+        try (BufferedReader br = new BufferedReader(new FileReader("./config/administration/item.restriction.txt"))) {
+            String line;
             while ((line = br.readLine()) != null) {
                 if (line.startsWith("#") || line.trim().length() == 0) {
                     continue;
@@ -84,15 +82,7 @@ public class AdminService {
                 list.add(Integer.parseInt(pt));
             }
         } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (br != null) {
-                try {
-                    br.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
+            log.error("Error loading item restrictions", e);
         }
 
         log.info("AdminService loaded " + list.size() + " operational items.");

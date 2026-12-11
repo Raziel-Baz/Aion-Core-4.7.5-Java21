@@ -64,8 +64,7 @@ public class ZCXInfo {
                         ELYOS_COUNT = DAOManager.getDAO(PlayerDAO.class).getCharacterCountForRace(Race.ELYOS);
                         computeRatios();
                     } catch (Exception e) {
-                    	log.error("[Error] Something went wrong on checking ratio limitation");
-            			e.printStackTrace();
+                    	log.error("[Error] Something went wrong on checking ratio limitation", e);
                     } finally {
                         lock.unlock();
                     }
@@ -91,8 +90,7 @@ public class ZCXInfo {
 
 			computeRatios();
 		} catch (Exception e) {
-			log.error("[Error] Cant update ratio limits");
-			e.printStackTrace();
+			log.error("[Error] Cant update ratio limits", e);
 		} finally {
 			lock.unlock();
 		}
