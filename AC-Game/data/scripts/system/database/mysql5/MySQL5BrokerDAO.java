@@ -30,6 +30,7 @@
 package mysql5;
 
 import com.aionemu.commons.database.DB;
+import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.commons.database.IUStH;
 import com.aionemu.commons.database.ReadStH;
 import com.aionemu.commons.database.dao.DAOManager;
@@ -44,6 +45,7 @@ import com.aionemu.gameserver.model.gameobjects.PersistentState;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -233,20 +235,18 @@ public class MySQL5BrokerDAO extends BrokerDAO {
 
     @Override
     public boolean preBuyCheck(int itemForCheck) {
-        PreparedStatement st = DB.prepareStatement("SELECT * FROM broker WHERE `item_pointer` = ? and `is_sold` = 0");
         log.info("Checking broker item: " + itemForCheck);
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement st = con.prepareStatement("SELECT * FROM broker WHERE `item_pointer` = ? and `is_sold` = 0")) {
             st.setInt(1, itemForCheck);
 
-            ResultSet rs = st.executeQuery();
-
-            if (rs.next()) {
-                return true;
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    return true;
+                }
             }
         } catch (SQLException e) {
             log.error("Can't to prebuy broker check: ", e);
-        } finally {
-            DB.close(st);
         }
         return false;
     }
@@ -297,11 +297,10 @@ public class MySQL5BrokerDAO extends BrokerDAO {
 
     @Override
     public int[] getUsedIDs() {
-        PreparedStatement statement = DB.prepareStatement("SELECT id FROM players", ResultSet.TYPE_SCROLL_INSENSITIVE,
-                ResultSet.CONCUR_READ_ONLY);
-
-        try {
-            ResultSet rs = statement.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement statement = con.prepareStatement("SELECT id FROM players", ResultSet.TYPE_SCROLL_INSENSITIVE,
+                     ResultSet.CONCUR_READ_ONLY);
+             ResultSet rs = statement.executeQuery()) {
             rs.last();
             int count = rs.getRow();
             rs.beforeFirst();
@@ -313,8 +312,6 @@ public class MySQL5BrokerDAO extends BrokerDAO {
             return ids;
         } catch (SQLException e) {
             log.error("Can't get list of id's from players table", e);
-        } finally {
-            DB.close(statement);
         }
 
         return new int[0];

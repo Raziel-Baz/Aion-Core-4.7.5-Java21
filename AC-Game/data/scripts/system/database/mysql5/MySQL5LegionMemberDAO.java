@@ -30,6 +30,7 @@
 package mysql5;
 
 import com.aionemu.commons.database.DB;
+import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.commons.database.IUStH;
 import com.aionemu.commons.database.ParamReadStH;
 import com.aionemu.gameserver.dao.LegionMemberDAO;
@@ -42,6 +43,7 @@ import com.aionemu.gameserver.services.LegionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -75,18 +77,17 @@ public class MySQL5LegionMemberDAO extends LegionMemberDAO {
      */
     @Override
     public boolean isIdUsed(final int playerObjId) {
-        PreparedStatement s = DB
-                .prepareStatement("SELECT count(player_id) as cnt FROM legion_members WHERE ? = legion_members.player_id");
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement s = con
+                     .prepareStatement("SELECT count(player_id) as cnt FROM legion_members WHERE ? = legion_members.player_id")) {
             s.setInt(1, playerObjId);
-            ResultSet rs = s.executeQuery();
-            rs.next();
-            return rs.getInt("cnt") > 0;
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                return rs.getInt("cnt") > 0;
+            }
         } catch (SQLException e) {
             log.error("Can't check if name " + playerObjId + ", is used, returning possitive result", e);
             return true;
-        } finally {
-            DB.close(s);
         }
     }
 

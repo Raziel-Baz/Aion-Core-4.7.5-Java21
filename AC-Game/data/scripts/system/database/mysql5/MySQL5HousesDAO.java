@@ -29,7 +29,6 @@
  */
 package mysql5;
 
-import com.aionemu.commons.database.DB;
 import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.gameserver.dao.HousesDAO;
 import com.aionemu.gameserver.dao.MySQL5DAOUtils;
@@ -66,11 +65,10 @@ public class MySQL5HousesDAO extends HousesDAO {
 
     @Override
     public int[] getUsedIDs() {
-        PreparedStatement statement = DB.prepareStatement("SELECT DISTINCT id FROM houses", ResultSet.TYPE_SCROLL_INSENSITIVE,
-                ResultSet.CONCUR_READ_ONLY);
-
-        try {
-            ResultSet rs = statement.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement statement = con.prepareStatement("SELECT DISTINCT id FROM houses", ResultSet.TYPE_SCROLL_INSENSITIVE,
+                     ResultSet.CONCUR_READ_ONLY);
+             ResultSet rs = statement.executeQuery()) {
             rs.last();
             int count = rs.getRow();
             rs.beforeFirst();
@@ -82,8 +80,6 @@ public class MySQL5HousesDAO extends HousesDAO {
             return ids;
         } catch (SQLException e) {
             log.error("Can't get list of id's from houses table", e);
-        } finally {
-            DB.close(statement);
         }
 
         return new int[0];
@@ -96,17 +92,16 @@ public class MySQL5HousesDAO extends HousesDAO {
 
     @Override
     public boolean isIdUsed(int houseObjectId) {
-        PreparedStatement s = DB.prepareStatement("SELECT count(id) as cnt FROM houses WHERE ? = houses.id");
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement s = con.prepareStatement("SELECT count(id) as cnt FROM houses WHERE ? = houses.id")) {
             s.setInt(1, houseObjectId);
-            ResultSet rs = s.executeQuery();
-            rs.next();
-            return rs.getInt(1) > 0;
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
         } catch (SQLException e) {
             log.error("Can't check if house " + houseObjectId + ", is used, returning possitive result", e);
             return true;
-        } finally {
-            DB.close(s);
         }
     }
 
@@ -120,11 +115,8 @@ public class MySQL5HousesDAO extends HousesDAO {
     }
 
     private void insertNewHouse(House house) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(ADD_HOUSE_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(ADD_HOUSE_QUERY)) {
             stmt.setInt(1, house.getObjectId());
             stmt.setInt(2, house.getAddress().getId());
             stmt.setInt(3, house.getBuilding().getId());
@@ -159,24 +151,17 @@ public class MySQL5HousesDAO extends HousesDAO {
             }
 
             stmt.execute();
-            stmt.close();
             house.setPersistentState(PersistentState.UPDATED);
         } catch (Exception e) {
             log.error("Could not store studio data. " + e.getMessage(), e);
             return;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return;
     }
 
     private void updateHouse(House house) {
-
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_HOUSE_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(UPDATE_HOUSE_QUERY)) {
             stmt.setInt(1, house.getBuilding().getId());
             stmt.setInt(2, house.getOwnerId());
             if (house.getAcquiredTime() == null) {
@@ -210,12 +195,9 @@ public class MySQL5HousesDAO extends HousesDAO {
 
             stmt.setInt(10, house.getObjectId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not store house data. " + e.getMessage(), e);
             return;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return;
     }
@@ -234,13 +216,9 @@ public class MySQL5HousesDAO extends HousesDAO {
 
         HashMap<Integer, Integer> addressHouseIds = new HashMap<Integer, Integer>();
 
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(studios ? SELECT_STUDIOS_QUERY : SELECT_HOUSES_QUERY);
-            ResultSet rset = stmt.executeQuery();
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(studios ? SELECT_STUDIOS_QUERY : SELECT_HOUSES_QUERY);
+             ResultSet rset = stmt.executeQuery()) {
             while (rset.next()) {
                 int houseId = rset.getInt("id");
                 int buildingId = rset.getInt("building_id");
@@ -272,41 +250,33 @@ public class MySQL5HousesDAO extends HousesDAO {
                 house.setNextPay(rset.getTimestamp("next_pay"));
                 house.setSellStarted(rset.getTimestamp("sell_started"));
 
-                InputStream binaryStream = rset.getBinaryStream("sign_notice");
-                if (binaryStream != null) {
-                    byte[] bytes = new byte[House.NOTICE_LENGTH];
-                    int bytesRead = binaryStream.read(bytes);
-                    if (bytesRead > 0) {
-                        house.setSignNotice(bytes);
+                try (InputStream binaryStream = rset.getBinaryStream("sign_notice")) {
+                    if (binaryStream != null) {
+                        byte[] bytes = new byte[House.NOTICE_LENGTH];
+                        int bytesRead = binaryStream.read(bytes);
+                        if (bytesRead > 0) {
+                            house.setSignNotice(bytes);
+                        }
                     }
                 }
 
                 int id = studios ? house.getOwnerId() : address.getId();
                 houses.put(id, house);
             }
-            rset.close();
         } catch (Exception e) {
             log.error("Could not restore House data from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
         return houses;
     }
 
     @Override
     public void deleteHouse(int playerId) {
-        Connection con = null;
-
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_HOUSE_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(DELETE_HOUSE_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.execute();
         } catch (SQLException e) {
             log.error("Delete House failed", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 }
