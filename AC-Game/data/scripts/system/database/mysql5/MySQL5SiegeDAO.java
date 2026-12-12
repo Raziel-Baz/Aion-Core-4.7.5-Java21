@@ -57,26 +57,20 @@ public class MySQL5SiegeDAO extends SiegeDAO {
     @Override
     public boolean loadSiegeLocations(final Map<Integer, SiegeLocation> locations) {
         boolean success = true;
-        Connection con = null;
         List<Integer> loaded = new ArrayList<Integer>();
 
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(SELECT_QUERY);
-            ResultSet resultSet = stmt.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+                ResultSet resultSet = stmt.executeQuery()) {
             while (resultSet.next()) {
                 SiegeLocation loc = locations.get(resultSet.getInt("id"));
                 loc.setRace(SiegeRace.valueOf(resultSet.getString("race")));
                 loc.setLegionId(resultSet.getInt("legion_id"));
                 loaded.add(loc.getLocationId());
             }
-            resultSet.close();
         } catch (Exception e) {
             log.warn("Error loading Siege informaiton from database: " + e.getMessage(), e);
             success = false;
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
 
         for (Map.Entry<Integer, SiegeLocation> entry : locations.entrySet()) {
@@ -91,11 +85,8 @@ public class MySQL5SiegeDAO extends SiegeDAO {
 
     @Override
     public boolean updateSiegeLocation(final SiegeLocation siegeLocation) {
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setString(1, siegeLocation.getRace().toString());
             stmt.setInt(2, siegeLocation.getLegionId());
             stmt.setInt(3, siegeLocation.getLocationId());
@@ -104,8 +95,6 @@ public class MySQL5SiegeDAO extends SiegeDAO {
             log.error("Error update Siege Location: " + siegeLocation.getLocationId() + " to race: "
                     + siegeLocation.getRace().toString(), e);
             return false;
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
         return true;
     }
@@ -115,11 +104,8 @@ public class MySQL5SiegeDAO extends SiegeDAO {
      * @return success
      */
     private boolean insertSiegeLocation(final SiegeLocation siegeLocation) {
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, siegeLocation.getLocationId());
             stmt.setString(2, siegeLocation.getRace().toString());
             stmt.setInt(3, siegeLocation.getLegionId());
@@ -127,9 +113,6 @@ public class MySQL5SiegeDAO extends SiegeDAO {
         } catch (Exception e) {
             log.error("Error insert Siege Location: " + siegeLocation.getLocationId(), e);
             return false;
-        } finally {
-            DatabaseFactory.close(stmt, con);
-
         }
         return true;
     }

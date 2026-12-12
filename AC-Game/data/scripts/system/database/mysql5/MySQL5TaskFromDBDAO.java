@@ -57,14 +57,9 @@ public class MySQL5TaskFromDBDAO extends TaskFromDBDAO {
     public ArrayList<TaskFromDBTrigger> getAllTasks() {
         final ArrayList<TaskFromDBTrigger> result = new ArrayList<TaskFromDBTrigger>();
 
-        Connection con = null;
-
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(SELECT_ALL_QUERY);
-
-            ResultSet rset = stmt.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_ALL_QUERY);
+                ResultSet rset = stmt.executeQuery()) {
 
             while (rset.next()) {
                 try {
@@ -91,13 +86,8 @@ public class MySQL5TaskFromDBDAO extends TaskFromDBDAO {
                     log.error(ex.getMessage(), ex);
                 }
             }
-
-            rset.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("Loading tasks failed: ", e);
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
 
         return result;

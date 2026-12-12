@@ -53,58 +53,43 @@ public class MySQL5WeddingDAO extends WeddingDAO {
 
     @Override
     public int loadPartnerId(final Player player) {
-        Connection con = null;
         int playerId = player.getObjectId();
         int partnerId = 0;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.setInt(2, playerId);
-            ResultSet rset = stmt.executeQuery();
-            int partner1Id = 0;
-            int partner2Id = 0;
-            if (rset.next()) {
-                partner1Id = rset.getInt("player1");
-                partner2Id = rset.getInt("player2");
+            try (ResultSet rset = stmt.executeQuery()) {
+                int partner1Id = 0;
+                int partner2Id = 0;
+                if (rset.next()) {
+                    partner1Id = rset.getInt("player1");
+                    partner2Id = rset.getInt("player2");
+                }
+                partnerId = playerId == partner1Id ? partner2Id : partner1Id;
             }
-            partnerId = playerId == partner1Id ? partner2Id : partner1Id;
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not get partner for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return partnerId;
     }
 
     @Override
     public void storeWedding(final Player partner1, final Player partner2) {
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(INSERT_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, partner1.getObjectId());
             stmt.setInt(2, partner2.getObjectId());
             stmt.execute();
         } catch (SQLException e) {
             log.error("storeWeddings", e);
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
     }
 
     @Override
     public void deleteWedding(final Player partner1, final Player partner2) {
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(DELETE_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             stmt.setInt(1, partner1.getObjectId());
             stmt.setInt(2, partner2.getObjectId());
             stmt.setInt(3, partner1.getObjectId());
@@ -112,8 +97,6 @@ public class MySQL5WeddingDAO extends WeddingDAO {
             stmt.execute();
         } catch (SQLException e) {
             log.error("deleteWedding", e);
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
     }
 

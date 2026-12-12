@@ -60,29 +60,24 @@ public class MySQL5SurveyControllerDAO extends SurveyControllerDAO {
     public List<SurveyItem> getAllNew() {
         List<SurveyItem> list = new ArrayList<SurveyItem>();
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, 0);
 
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                SurveyItem item = new SurveyItem();
-                item.uniqueId = rset.getInt("unique_id");
-                item.ownerId = rset.getInt("owner_id");
-                item.itemId = rset.getInt("item_id");
-                item.count = rset.getLong("item_count");
-                item.html = rset.getString("html_text");
-                item.radio = rset.getString("html_radio");
-                list.add(item);
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    SurveyItem item = new SurveyItem();
+                    item.uniqueId = rset.getInt("unique_id");
+                    item.ownerId = rset.getInt("owner_id");
+                    item.itemId = rset.getInt("item_id");
+                    item.count = rset.getLong("item_count");
+                    item.html = rset.getString("html_text");
+                    item.radio = rset.getString("html_radio");
+                    list.add(item);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.warn("getAllNew() from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return list;
@@ -90,20 +85,14 @@ public class MySQL5SurveyControllerDAO extends SurveyControllerDAO {
 
     @Override
     public boolean useItem(int id) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt;
-            stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setInt(1, 1);
             stmt.setInt(2, id);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("useItem", e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return true;

@@ -60,26 +60,21 @@ public class MySQL5RewardServiceDAO extends RewardServiceDAO {
     public List<RewardEntryItem> getAvailable(int playerId) {
         List<RewardEntryItem> list = new ArrayList<RewardEntryItem>();
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.setInt(2, 0);
 
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                int unique = rset.getInt("unique");
-                int item_id = rset.getInt("item_id");
-                long count = rset.getLong("item_count");
-                list.add(new RewardEntryItem(unique, item_id, count));
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    int unique = rset.getInt("unique");
+                    int item_id = rset.getInt("item_id");
+                    long count = rset.getLong("item_count");
+                    list.add(new RewardEntryItem(unique, item_id, count));
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.warn("getAvailable() for " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return list;
@@ -87,21 +82,15 @@ public class MySQL5RewardServiceDAO extends RewardServiceDAO {
 
     @Override
     public void uncheckAvailable(List<Integer> ids) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt;
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             for (int uniqid : ids) {
-                stmt = con.prepareStatement(UPDATE_QUERY);
                 stmt.setInt(1, 1);
                 stmt.setInt(2, uniqid);
                 stmt.execute();
-                stmt.close();
             }
         } catch (Exception e) {
             log.error("uncheckAvailable", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 }
