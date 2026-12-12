@@ -30,6 +30,7 @@
 package mysql5;
 
 import com.aionemu.commons.database.DB;
+import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.commons.database.IUStH;
 import com.aionemu.commons.database.ParamReadStH;
 import com.aionemu.gameserver.dao.LegionDAO;
@@ -41,6 +42,7 @@ import com.aionemu.gameserver.model.team.legion.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -94,17 +96,16 @@ public class MySQL5LegionDAO extends LegionDAO {
      */
     @Override
     public boolean isNameUsed(final String name) {
-        PreparedStatement s = DB.prepareStatement("SELECT count(id) as cnt FROM legions WHERE ? = legions.name");
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement s = con.prepareStatement("SELECT count(id) as cnt FROM legions WHERE ? = legions.name")) {
             s.setString(1, name);
-            ResultSet rs = s.executeQuery();
-            rs.next();
-            return rs.getInt("cnt") > 0;
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                return rs.getInt("cnt") > 0;
+            }
         } catch (SQLException e) {
             log.error("Can't check if name " + name + ", is used, returning possitive result", e);
             return true;
-        } finally {
-            DB.close(s);
         }
     }
 
@@ -245,11 +246,10 @@ public class MySQL5LegionDAO extends LegionDAO {
      */
     @Override
     public int[] getUsedIDs() {
-        PreparedStatement statement = DB.prepareStatement("SELECT id FROM legions", ResultSet.TYPE_SCROLL_INSENSITIVE,
-                ResultSet.CONCUR_READ_ONLY);
-
-        try {
-            ResultSet rs = statement.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement statement = con.prepareStatement("SELECT id FROM legions", ResultSet.TYPE_SCROLL_INSENSITIVE,
+                     ResultSet.CONCUR_READ_ONLY);
+             ResultSet rs = statement.executeQuery()) {
             rs.last();
             int count = rs.getRow();
             rs.beforeFirst();
@@ -261,8 +261,6 @@ public class MySQL5LegionDAO extends LegionDAO {
             return ids;
         } catch (SQLException e) {
             log.error("Can't get list of id's from legions table", e);
-        } finally {
-            DB.close(statement);
         }
 
         return new int[0];
@@ -367,19 +365,17 @@ public class MySQL5LegionDAO extends LegionDAO {
      * @param legionid
      */
     public boolean checkEmblem(final int legionid) {
-        PreparedStatement st = DB.prepareStatement(SELECT_EMBLEM_QUERY);
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement st = con.prepareStatement(SELECT_EMBLEM_QUERY)) {
             st.setInt(1, legionid);
 
-            ResultSet rs = st.executeQuery();
-
-            if (rs.next()) {
-                return true;
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    return true;
+                }
             }
         } catch (SQLException e) {
             log.error("Can't check " + legionid + " legion emblem: ", e);
-        } finally {
-            DB.close(st);
         }
         return false;
     }

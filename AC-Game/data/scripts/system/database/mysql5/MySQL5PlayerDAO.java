@@ -78,17 +78,16 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public boolean isNameUsed(final String name) {
-        PreparedStatement s = DB.prepareStatement("SELECT count(id) as cnt FROM players WHERE ? = players.name");
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement s = con.prepareStatement("SELECT count(id) as cnt FROM players WHERE ? = players.name")) {
             s.setString(1, name);
-            ResultSet rs = s.executeQuery();
-            rs.next();
-            return rs.getInt("cnt") > 0;
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                return rs.getInt("cnt") > 0;
+            }
         } catch (SQLException e) {
             log.error("Can't check if name " + name + ", is used, returning possitive result", e);
             return true;
-        } finally {
-            DB.close(s);
         }
     }
 
@@ -103,9 +102,9 @@ public class MySQL5PlayerDAO extends PlayerDAO {
 
         String sql = "SELECT id, `name` FROM players WHERE id IN(%s)";
         sql = String.format(sql, StringUtils.join(playerObjectIds, ", "));
-        PreparedStatement s = DB.prepareStatement(sql);
-        try {
-            ResultSet rs = s.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement s = con.prepareStatement(sql);
+             ResultSet rs = s.executeQuery()) {
             while (rs.next()) {
                 int id = rs.getInt("id");
                 String name = rs.getString("name");
@@ -113,8 +112,6 @@ public class MySQL5PlayerDAO extends PlayerDAO {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Failed to load player names", e);
-        } finally {
-            DB.close(s);
         }
 
         return result;
@@ -125,19 +122,14 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public void changePlayerId(final Player player, final int accountId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con
-                    .prepareStatement("UPDATE players SET account_id=? WHERE id=?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con
+                     .prepareStatement("UPDATE players SET account_id=? WHERE id=?")) {
             stmt.setInt(1, accountId);
             stmt.setInt(2, player.getObjectId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Error saving player: " + player.getObjectId() + " " + player.getName(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
@@ -146,12 +138,9 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public void storePlayer(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con
-                    .prepareStatement("UPDATE players SET name=?, exp=?, recoverexp=?, x=?, y=?, z=?, heading=?, world_id=?, gender=?, race=?, player_class=?, last_online=?, quest_expands=?, npc_expands=?, advanced_stigma_slot_size=?, warehouse_size=?, note=?, title_id=?, bonus_title_id=?, dp=?, soul_sickness=?, mailbox_letters=?, reposte_energy=?, event_exp=?, bg_points=?, mentor_flag_time=?, initial_gamestats=?, world_owner=?, fatigue=?, fatigueRecover=?, fatigueReset=? WHERE id=?");
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con
+                     .prepareStatement("UPDATE players SET name=?, exp=?, recoverexp=?, x=?, y=?, z=?, heading=?, world_id=?, gender=?, race=?, player_class=?, last_online=?, quest_expands=?, npc_expands=?, advanced_stigma_slot_size=?, warehouse_size=?, note=?, title_id=?, bonus_title_id=?, dp=?, soul_sickness=?, mailbox_letters=?, reposte_energy=?, event_exp=?, bg_points=?, mentor_flag_time=?, initial_gamestats=?, world_owner=?, fatigue=?, fatigueRecover=?, fatigueReset=? WHERE id=?")) {
             log.debug("[DAO: MySQL5PlayerDAO] storing player " + player.getObjectId() + " " + player.getName());
             PlayerCommonData pcd = player.getCommonData();
             stmt.setString(1, player.getName());
@@ -194,11 +183,8 @@ public class MySQL5PlayerDAO extends PlayerDAO {
             stmt.setInt(31, pcd.getFatigueReset());
             stmt.setInt(32, player.getObjectId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Error saving player: " + player.getObjectId() + " " + player.getName(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         if (CacheConfig.CACHE_COMMONDATA) {
             PlayerCommonData cached = playerCommonData.get(player.getObjectId());
@@ -214,13 +200,10 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public boolean saveNewPlayer(final PlayerCommonData pcd, final int accountId, final String accountName) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement preparedStatement = con
-                    .prepareStatement("INSERT INTO players(id, `name`, account_id, account_name, x, y, z, heading, world_id, gender, race, player_class , quest_expands, npc_expands, warehouse_size, online) "
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)");
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement preparedStatement = con
+                     .prepareStatement("INSERT INTO players(id, `name`, account_id, account_name, x, y, z, heading, world_id, gender, race, player_class , quest_expands, npc_expands, warehouse_size, online) "
+                             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)")) {
             log.debug("[DAO: MySQL5PlayerDAO] saving new player: " + pcd.getPlayerObjId() + " " + pcd.getName());
 
             preparedStatement.setInt(1, pcd.getPlayerObjId());
@@ -239,12 +222,9 @@ public class MySQL5PlayerDAO extends PlayerDAO {
             preparedStatement.setInt(14, pcd.getNpcExpands());
             preparedStatement.setInt(15, pcd.getWarehouseSize());
             preparedStatement.execute();
-            preparedStatement.close();
         } catch (Exception e) {
             log.error("Error saving new player: " + pcd.getPlayerObjId() + " " + pcd.getName(), e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         if (CacheConfig.CACHE_COMMONDATA) {
             playerCommonData.put(pcd.getPlayerObjId(), pcd);
@@ -265,21 +245,16 @@ public class MySQL5PlayerDAO extends PlayerDAO {
         }
         int playerObjId = 0;
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement("SELECT id FROM players WHERE name = ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement("SELECT id FROM players WHERE name = ?")) {
             stmt.setString(1, name);
-            ResultSet rset = stmt.executeQuery();
-            if (rset.next()) {
-                playerObjId = rset.getInt("id");
+            try (ResultSet rset = stmt.executeQuery()) {
+                if (rset.next()) {
+                    playerObjId = rset.getInt("id");
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore playerId data for player name: " + name + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         if (playerObjId == 0) {
@@ -298,81 +273,76 @@ public class MySQL5PlayerDAO extends PlayerDAO {
         }
         final PlayerCommonData cd = new PlayerCommonData(playerObjId);
         boolean success = false;
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement("SELECT * FROM players WHERE id = ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement("SELECT * FROM players WHERE id = ?")) {
             stmt.setInt(1, playerObjId);
-            ResultSet resultSet = stmt.executeQuery();
-            log.debug("[DAO: MySQL5PlayerDAO] loading from db " + playerObjId);
+            try (ResultSet resultSet = stmt.executeQuery()) {
+                log.debug("[DAO: MySQL5PlayerDAO] loading from db " + playerObjId);
 
-            if (resultSet.next()) {
-                success = true;
-                cd.setName(resultSet.getString("name"));
-                // set player class before exp
-                cd.setPlayerClass(PlayerClass.valueOf(resultSet.getString("player_class")));
-                cd.setExp(resultSet.getLong("exp"));
-                cd.setRecoverableExp(resultSet.getLong("recoverexp"));
-                cd.setRace(Race.valueOf(resultSet.getString("race")));
-                cd.setGender(Gender.valueOf(resultSet.getString("gender")));
-                cd.setLastOnline(resultSet.getTimestamp("last_online"));
-                cd.setNote(resultSet.getString("note"));
-                cd.setQuestExpands(resultSet.getInt("quest_expands"));
-                cd.setNpcExpands(resultSet.getInt("npc_expands"));
-                cd.setAdvancedStigmaSlotSize(resultSet.getInt("advanced_stigma_slot_size"));
-                cd.setTitleId(resultSet.getInt("title_id"));
-                cd.setBonusTitleId(resultSet.getInt("bonus_title_id"));
-                cd.setWarehouseSize(resultSet.getInt("warehouse_size"));
-                cd.setOnline(resultSet.getBoolean("online"));
-                cd.setMailboxLetters(resultSet.getInt("mailbox_letters"));
-                cd.setDp(resultSet.getInt("dp"));
-                cd.setDeathCount(resultSet.getInt("soul_sickness"));
-                cd.setCurrentReposteEnergy(resultSet.getLong("reposte_energy"));
-                cd.setCurrentEventExp(resultSet.getLong("event_exp"));
-                cd.setBattleGroundPoints(resultSet.getInt("bg_points"));
+                if (resultSet.next()) {
+                    success = true;
+                    cd.setName(resultSet.getString("name"));
+                    // set player class before exp
+                    cd.setPlayerClass(PlayerClass.valueOf(resultSet.getString("player_class")));
+                    cd.setExp(resultSet.getLong("exp"));
+                    cd.setRecoverableExp(resultSet.getLong("recoverexp"));
+                    cd.setRace(Race.valueOf(resultSet.getString("race")));
+                    cd.setGender(Gender.valueOf(resultSet.getString("gender")));
+                    cd.setLastOnline(resultSet.getTimestamp("last_online"));
+                    cd.setNote(resultSet.getString("note"));
+                    cd.setQuestExpands(resultSet.getInt("quest_expands"));
+                    cd.setNpcExpands(resultSet.getInt("npc_expands"));
+                    cd.setAdvancedStigmaSlotSize(resultSet.getInt("advanced_stigma_slot_size"));
+                    cd.setTitleId(resultSet.getInt("title_id"));
+                    cd.setBonusTitleId(resultSet.getInt("bonus_title_id"));
+                    cd.setWarehouseSize(resultSet.getInt("warehouse_size"));
+                    cd.setOnline(resultSet.getBoolean("online"));
+                    cd.setMailboxLetters(resultSet.getInt("mailbox_letters"));
+                    cd.setDp(resultSet.getInt("dp"));
+                    cd.setDeathCount(resultSet.getInt("soul_sickness"));
+                    cd.setCurrentReposteEnergy(resultSet.getLong("reposte_energy"));
+                    cd.setCurrentEventExp(resultSet.getLong("event_exp"));
+                    cd.setBattleGroundPoints(resultSet.getInt("bg_points"));
 
-                float x = resultSet.getFloat("x");
-                float y = resultSet.getFloat("y");
-                float z = resultSet.getFloat("z");
-                byte heading = resultSet.getByte("heading");
-                int worldId = resultSet.getInt("world_id");
-                PlayerInitialData playerInitialData = DataManager.PLAYER_INITIAL_DATA;
-                boolean checkThis = World.getInstance().getWorldMap(worldId).isInstanceType();
-                // this helps to pretend an player loading error
-                // if you have a better idea do it :)
-                if (checkThis) {
-                    mr = null;
+                    float x = resultSet.getFloat("x");
+                    float y = resultSet.getFloat("y");
+                    float z = resultSet.getFloat("z");
+                    byte heading = resultSet.getByte("heading");
+                    int worldId = resultSet.getInt("world_id");
+                    PlayerInitialData playerInitialData = DataManager.PLAYER_INITIAL_DATA;
+                    boolean checkThis = World.getInstance().getWorldMap(worldId).isInstanceType();
+                    // this helps to pretend an player loading error
+                    // if you have a better idea do it :)
+                    if (checkThis) {
+                        mr = null;
+                    } else {
+                        mr = World.getInstance().getWorldMap(worldId).getMainWorldMapInstance().getRegion(x, y, z);
+                    }
+                    if (mr == null && playerInitialData != null) {
+                        // unstuck unlucky characters :)
+                        LocationData ld = playerInitialData.getSpawnLocation(cd.getRace());
+                        x = ld.getX();
+                        y = ld.getY();
+                        z = ld.getZ();
+                        heading = ld.getHeading();
+                        worldId = ld.getMapId();
+                    }
+
+                    WorldPosition position = World.getInstance().createPosition(worldId, x, y, z, heading, 0);
+                    cd.setPosition(position);
+                    cd.setWorldOwnerId(resultSet.getInt("world_owner"));
+                    cd.setMentorFlagTime(resultSet.getInt("mentor_flag_time"));
+                    cd.setInitialGameStats(resultSet.getInt("initial_gamestats"));
+                    cd.setLastTransferTime(resultSet.getLong("last_transfer_time"));
+                    cd.setFatigue(resultSet.getInt("fatigue"));
+                    cd.setFatigueRecover(resultSet.getInt("fatigueRecover"));
+                    cd.setFatigueReset(resultSet.getInt("fatigueReset"));
                 } else {
-                    mr = World.getInstance().getWorldMap(worldId).getMainWorldMapInstance().getRegion(x, y, z);
+                    log.info("Missing PlayerCommonData from db " + playerObjId);
                 }
-                if (mr == null && playerInitialData != null) {
-                    // unstuck unlucky characters :)
-                    LocationData ld = playerInitialData.getSpawnLocation(cd.getRace());
-                    x = ld.getX();
-                    y = ld.getY();
-                    z = ld.getZ();
-                    heading = ld.getHeading();
-                    worldId = ld.getMapId();
-                }
-
-                WorldPosition position = World.getInstance().createPosition(worldId, x, y, z, heading, 0);
-                cd.setPosition(position);
-                cd.setWorldOwnerId(resultSet.getInt("world_owner"));
-                cd.setMentorFlagTime(resultSet.getInt("mentor_flag_time"));
-                cd.setInitialGameStats(resultSet.getInt("initial_gamestats"));
-                cd.setLastTransferTime(resultSet.getLong("last_transfer_time"));
-                cd.setFatigue(resultSet.getInt("fatigue"));
-                cd.setFatigueRecover(resultSet.getInt("fatigueRecover"));
-                cd.setFatigueReset(resultSet.getInt("fatigueReset"));
-            } else {
-                log.info("Missing PlayerCommonData from db " + playerObjId);
             }
-            resultSet.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore PlayerCommonData data for player: " + playerObjId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         if (success) {
@@ -493,11 +463,10 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public int[] getUsedIDs() {
-        PreparedStatement statement = DB.prepareStatement("SELECT id FROM players", ResultSet.TYPE_SCROLL_INSENSITIVE,
-                ResultSet.CONCUR_READ_ONLY);
-
-        try {
-            ResultSet rs = statement.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement statement = con.prepareStatement("SELECT id FROM players", ResultSet.TYPE_SCROLL_INSENSITIVE,
+                     ResultSet.CONCUR_READ_ONLY);
+             ResultSet rs = statement.executeQuery()) {
             rs.last();
             int count = rs.getRow();
             rs.beforeFirst();
@@ -509,8 +478,6 @@ public class MySQL5PlayerDAO extends PlayerDAO {
             return ids;
         } catch (SQLException e) {
             log.error("Can't get list of id's from players table", e);
-        } finally {
-            DB.close(statement);
         }
 
         return new int[0];
@@ -588,21 +555,16 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public int getAccountIdByName(final String name) {
-        Connection con = null;
         int accountId = 0;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement s = con.prepareStatement("SELECT `account_id` FROM `players` WHERE `name` = ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement s = con.prepareStatement("SELECT `account_id` FROM `players` WHERE `name` = ?")) {
             s.setString(1, name);
-            ResultSet rs = s.executeQuery();
-            rs.next();
-            accountId = rs.getInt("account_id");
-            rs.close();
-            s.close();
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                accountId = rs.getInt("account_id");
+            }
         } catch (Exception e) {
             return 0;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return accountId;
     }
@@ -612,45 +574,34 @@ public class MySQL5PlayerDAO extends PlayerDAO {
      */
     @Override
     public void storePlayerName(final PlayerCommonData recipientCommonData) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement("UPDATE players SET name=? WHERE id=?");
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement("UPDATE players SET name=? WHERE id=?")) {
             log.debug("[DAO: MySQL5PlayerDAO] storing playerName " + recipientCommonData.getPlayerObjId() + " "
                     + recipientCommonData.getName());
 
             stmt.setString(1, recipientCommonData.getName());
             stmt.setInt(2, recipientCommonData.getPlayerObjId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error(
                     "Error saving playerName: " + recipientCommonData.getPlayerObjId() + " " + recipientCommonData.getName(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public int getCharacterCountOnAccount(final int accountId) {
-        Connection con = null;
         int cnt = 0;
 
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con
-                    .prepareStatement("SELECT COUNT(*) AS cnt FROM `players` WHERE `account_id` = ? AND (players.deletion_date IS NULL || players.deletion_date > CURRENT_TIMESTAMP)");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con
+                     .prepareStatement("SELECT COUNT(*) AS cnt FROM `players` WHERE `account_id` = ? AND (players.deletion_date IS NULL || players.deletion_date > CURRENT_TIMESTAMP)")) {
             stmt.setInt(1, accountId);
-            ResultSet rs = stmt.executeQuery();
-            rs.next();
-            cnt = rs.getInt("cnt");
-            rs.close();
-            stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                rs.next();
+                cnt = rs.getInt("cnt");
+            }
         } catch (Exception e) {
             return 0;
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return cnt;
@@ -658,23 +609,18 @@ public class MySQL5PlayerDAO extends PlayerDAO {
 
     @Override
     public int getCharacterCountForRace(Race race) {
-        Connection con = null;
         int count = 0;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con
-                    .prepareStatement("SELECT COUNT(DISTINCT(`account_name`)) AS `count` FROM `players` WHERE `race` = ? AND `exp` >= ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con
+                     .prepareStatement("SELECT COUNT(DISTINCT(`account_name`)) AS `count` FROM `players` WHERE `race` = ? AND `exp` >= ?")) {
             stmt.setString(1, race.name());
             stmt.setLong(2, DataManager.PLAYER_EXPERIENCE_TABLE.getStartExpForLevel(GSConfig.RATIO_MIN_REQUIRED_LEVEL));
-            ResultSet rs = stmt.executeQuery();
-            rs.next();
-            count = rs.getInt("count");
-            rs.close();
-            stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                rs.next();
+                count = rs.getInt("count");
+            }
         } catch (Exception e) {
             return 0;
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return count;
@@ -682,21 +628,16 @@ public class MySQL5PlayerDAO extends PlayerDAO {
 
     @Override
     public int getOnlinePlayerCount() {
-        Connection con = null;
         int count = 0;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement("SELECT COUNT(*) AS `count` FROM `players` WHERE `online` = ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement("SELECT COUNT(*) AS `count` FROM `players` WHERE `online` = ?")) {
             stmt.setBoolean(1, true);
-            ResultSet rs = stmt.executeQuery();
-            rs.next();
-            count = rs.getInt("count");
-            rs.close();
-            stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                rs.next();
+                count = rs.getInt("count");
+            }
         } catch (Exception e) {
             return 0;
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return count;
@@ -763,23 +704,17 @@ public class MySQL5PlayerDAO extends PlayerDAO {
     
     @Override
     public Timestamp getCharacterCreationDateId(final int obj) {
-        Connection con = null;
         Timestamp creationDate;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement s = con.prepareStatement("SELECT `creation_date` FROM `players` WHERE `id` = ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement s = con.prepareStatement("SELECT `creation_date` FROM `players` WHERE `id` = ?")) {
             s.setInt(1, obj);
-            ResultSet rs = s.executeQuery();
-            rs.next();
-            creationDate = rs.getTimestamp("creation_date");
-            rs.close();
-            s.close();
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                creationDate = rs.getTimestamp("creation_date");
+            }
         }
         catch (@SuppressWarnings("unused") Exception e) {
             return null;
-        }
-        finally {
-            DatabaseFactory.close(con);
         }
         return creationDate;
     }
