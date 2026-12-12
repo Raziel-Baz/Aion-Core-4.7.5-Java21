@@ -51,34 +51,28 @@ public class MySQL5PlayerWorldBanDAO extends PlayerWorldBanDAO {
 
     @Override
     public void loadWorldBan(Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setReadOnly(false);
-            PreparedStatement stmt = con.prepareStatement("SELECT * FROM player_world_bans WHERE `player` = ?");
-            stmt.setInt(1, player.getObjectId());
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                player.setBannedFromWorld(rs.getString("by"), rs.getString("reason"), rs.getLong("duration"), new Date(rs.getLong("date")));
+            try (PreparedStatement stmt = con.prepareStatement("SELECT * FROM player_world_bans WHERE `player` = ?")) {
+                stmt.setInt(1, player.getObjectId());
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        player.setBannedFromWorld(rs.getString("by"), rs.getString("reason"), rs.getLong("duration"), new Date(rs.getLong("date")));
+                    }
+                }
             }
-            rs.close();
-            stmt.close();
         } catch (SQLDataException mde) {
         } catch (Exception e) {
             log.error("cannot load world ban for player #" + player.getObjectId());
             log.warn(e.getMessage());
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public boolean addWorldBan(int playerObjId, String by, long duration, Date date, String reason) {
         String query = "SELECT * FROM player_world_bans WHERE `player` = ?";
-        Connection con = null;
         boolean result = false;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setReadOnly(false);
             boolean alreadyBanned;
             try (PreparedStatement selectStmt = con.prepareStatement(query)) {
@@ -108,8 +102,6 @@ public class MySQL5PlayerWorldBanDAO extends PlayerWorldBanDAO {
             log.error("cannot insert world ban for player #" + playerObjId);
             log.warn(e.getMessage());
             result = false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return result;
     }
@@ -117,20 +109,16 @@ public class MySQL5PlayerWorldBanDAO extends PlayerWorldBanDAO {
     @Override
     public void removeWorldBan(int playerObjId) {
         String query = "DELETE FROM player_world_bans WHERE `player` = ?";
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setReadOnly(false);
-            PreparedStatement stmt = con.prepareStatement(query);
-            stmt.setInt(1, playerObjId);
-            stmt.execute();
-            stmt.close();
+            try (PreparedStatement stmt = con.prepareStatement(query)) {
+                stmt.setInt(1, playerObjId);
+                stmt.execute();
+            }
         } catch (SQLDataException mde) {
         } catch (Exception e) {
             log.error("cannot delete world ban for player #" + playerObjId);
             log.warn(e.getMessage());
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

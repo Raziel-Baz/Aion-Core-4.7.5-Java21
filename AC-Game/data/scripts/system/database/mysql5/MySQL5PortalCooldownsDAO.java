@@ -53,38 +53,31 @@ public class MySQL5PortalCooldownsDAO extends PortalCooldownsDAO {
 
     @Override
     public void loadPortalCooldowns(final Player player) {
-        Connection con = null;
         Map<Integer, Long> portalCoolDowns = new LinkedHashMap<Integer, Long>();
-        try {
-            con = DatabaseFactory.getConnection();
-            try (PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
-                stmt.setInt(1, player.getObjectId());
-                try (ResultSet rset = stmt.executeQuery()) {
-                    long now = System.currentTimeMillis();
-                    while (rset.next()) {
-                        int worldId = rset.getInt("world_id");
-                        long reuseTime = rset.getLong("reuse_time");
-                        @SuppressWarnings("unused")
-                        int entryCount = rset.getInt("entry_count");
-                        if (reuseTime > now) {
-                            portalCoolDowns.put(worldId, reuseTime);
-                        }
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
+            stmt.setInt(1, player.getObjectId());
+            try (ResultSet rset = stmt.executeQuery()) {
+                long now = System.currentTimeMillis();
+                while (rset.next()) {
+                    int worldId = rset.getInt("world_id");
+                    long reuseTime = rset.getLong("reuse_time");
+                    @SuppressWarnings("unused")
+                    int entryCount = rset.getInt("entry_count");
+                    if (reuseTime > now) {
+                        portalCoolDowns.put(worldId, reuseTime);
                     }
                 }
             }
             player.getPortalCooldownList().setPortalCoolDowns(portalCoolDowns);
         } catch (SQLException e) {
             log.error("LoadPortalCooldowns", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void storePortalCooldowns(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             try (PreparedStatement delStmt = con.prepareStatement(DELETE_QUERY)) {
                 delStmt.setInt(1, player.getObjectId());
                 delStmt.execute();
@@ -120,8 +113,6 @@ public class MySQL5PortalCooldownsDAO extends PortalCooldownsDAO {
             }
         } catch (SQLException e) {
             log.error("storePortalCooldowns", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

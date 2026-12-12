@@ -56,38 +56,31 @@ public class MySQL5CraftCooldownsDAO extends CraftCooldownsDAO {
 
     @Override
     public void loadCraftCooldowns(final Player player) {
-        Connection con = null;
         Map<Integer, Long> craftCoolDowns = new LinkedHashMap<Integer, Long>();
-        try {
-            con = DatabaseFactory.getConnection();
-            try (PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
-                stmt.setInt(1, player.getObjectId());
-                try (ResultSet rset = stmt.executeQuery()) {
-                    long now = System.currentTimeMillis();
-                    while (rset.next()) {
-                        int delayId = rset.getInt("delay_id");
-                        long reuseTime = rset.getLong("reuse_time");
-                        int delay = (int) ((reuseTime - now) / 1000);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
+            stmt.setInt(1, player.getObjectId());
+            try (ResultSet rset = stmt.executeQuery()) {
+                long now = System.currentTimeMillis();
+                while (rset.next()) {
+                    int delayId = rset.getInt("delay_id");
+                    long reuseTime = rset.getLong("reuse_time");
+                    int delay = (int) ((reuseTime - now) / 1000);
 
-                        if (delay > 0) {
-                            craftCoolDowns.put(delayId, reuseTime);
-                        }
+                    if (delay > 0) {
+                        craftCoolDowns.put(delayId, reuseTime);
                     }
                 }
             }
             player.getCraftCooldownList().setCraftCoolDowns(craftCoolDowns);
         } catch (SQLException e) {
             log.error("LoadcraftCoolDowns", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void storeCraftCooldowns(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             try (PreparedStatement delStmt = con.prepareStatement(DELETE_QUERY)) {
                 delStmt.setInt(1, player.getObjectId());
                 delStmt.execute();
@@ -121,8 +114,6 @@ public class MySQL5CraftCooldownsDAO extends CraftCooldownsDAO {
             }
         } catch (SQLException e) {
             log.error("storecraftCoolDowns", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

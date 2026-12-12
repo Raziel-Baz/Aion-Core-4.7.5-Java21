@@ -56,38 +56,31 @@ public class MySQL5HouseObjectCooldownsDAO extends HouseObjectCooldownsDAO {
 
     @Override
     public void loadHouseObjectCooldowns(final Player player) {
-        Connection con = null;
         Map<Integer, Long> houseObjectCoolDowns = new LinkedHashMap<Integer, Long>();
-        try {
-            con = DatabaseFactory.getConnection();
-            try (PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
-                stmt.setInt(1, player.getObjectId());
-                try (ResultSet rset = stmt.executeQuery()) {
-                    long now = System.currentTimeMillis();
-                    while (rset.next()) {
-                        int objectId = rset.getInt("object_id");
-                        long reuseTime = rset.getLong("reuse_time");
-                        int delay = (int) ((reuseTime - now) / 1000);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
+            stmt.setInt(1, player.getObjectId());
+            try (ResultSet rset = stmt.executeQuery()) {
+                long now = System.currentTimeMillis();
+                while (rset.next()) {
+                    int objectId = rset.getInt("object_id");
+                    long reuseTime = rset.getLong("reuse_time");
+                    int delay = (int) ((reuseTime - now) / 1000);
 
-                        if (delay > 0) {
-                            houseObjectCoolDowns.put(objectId, reuseTime);
-                        }
+                    if (delay > 0) {
+                        houseObjectCoolDowns.put(objectId, reuseTime);
                     }
                 }
             }
             player.getHouseObjectCooldownList().setHouseObjectCooldowns(houseObjectCoolDowns);
         } catch (SQLException e) {
             log.error("LoadHouseObjectCooldowns", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void storeHouseObjectCooldowns(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             try (PreparedStatement delStmt = con.prepareStatement(DELETE_QUERY)) {
                 delStmt.setInt(1, player.getObjectId());
                 delStmt.execute();
@@ -121,8 +114,6 @@ public class MySQL5HouseObjectCooldownsDAO extends HouseObjectCooldownsDAO {
             }
         } catch (SQLException e) {
             log.error("storeHouseObjectCoolDowns", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

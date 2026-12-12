@@ -86,48 +86,40 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
     @Override
     public AbyssRank loadAbyssRank(int playerId) {
         AbyssRank abyssRank = null;
-        Connection con = null;
 
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, playerId);
 
-            ResultSet resultSet = stmt.executeQuery();
+            try (ResultSet resultSet = stmt.executeQuery()) {
+                if (resultSet.next()) {
+                    int daily_ap = resultSet.getInt("daily_ap");
+                    int daily_gp = resultSet.getInt("daily_gp");
+                    int weekly_ap = resultSet.getInt("weekly_ap");
+                    int weekly_gp = resultSet.getInt("weekly_gp");
+                    int ap = resultSet.getInt("ap");
+                    int gp = resultSet.getInt("gp");
+                    int rank = resultSet.getInt("rank");
+                    int top_ranking = resultSet.getInt("top_ranking");
+                    int daily_kill = resultSet.getInt("daily_kill");
+                    int weekly_kill = resultSet.getInt("weekly_kill");
+                    int all_kill = resultSet.getInt("all_kill");
+                    int max_rank = resultSet.getInt("max_rank");
+                    int last_kill = resultSet.getInt("last_kill");
+                    int last_ap = resultSet.getInt("last_ap");
+                    int last_gp = resultSet.getInt("last_gp");
+                    long last_update = resultSet.getLong("last_update");
 
-            if (resultSet.next()) {
-                int daily_ap = resultSet.getInt("daily_ap");
-                int daily_gp = resultSet.getInt("daily_gp");
-                int weekly_ap = resultSet.getInt("weekly_ap");
-                int weekly_gp = resultSet.getInt("weekly_gp");
-                int ap = resultSet.getInt("ap");
-                int gp = resultSet.getInt("gp");
-                int rank = resultSet.getInt("rank");
-                int top_ranking = resultSet.getInt("top_ranking");
-                int daily_kill = resultSet.getInt("daily_kill");
-                int weekly_kill = resultSet.getInt("weekly_kill");
-                int all_kill = resultSet.getInt("all_kill");
-                int max_rank = resultSet.getInt("max_rank");
-                int last_kill = resultSet.getInt("last_kill");
-                int last_ap = resultSet.getInt("last_ap");
-                int last_gp = resultSet.getInt("last_gp");
-                long last_update = resultSet.getLong("last_update");
-
-                abyssRank = new AbyssRank(daily_ap, daily_gp, weekly_ap, weekly_gp, ap, gp, rank, top_ranking, daily_kill, weekly_kill, all_kill,
-                        max_rank, last_kill, last_ap, last_gp, last_update);
-                abyssRank.setPersistentState(PersistentState.UPDATED);
-            } else {
-                abyssRank = new AbyssRank(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, System.currentTimeMillis());
-                abyssRank.setPersistentState(PersistentState.NEW);
+                    abyssRank = new AbyssRank(daily_ap, daily_gp, weekly_ap, weekly_gp, ap, gp, rank, top_ranking, daily_kill, weekly_kill, all_kill,
+                            max_rank, last_kill, last_ap, last_gp, last_update);
+                    abyssRank.setPersistentState(PersistentState.UPDATED);
+                } else {
+                    abyssRank = new AbyssRank(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, System.currentTimeMillis());
+                    abyssRank.setPersistentState(PersistentState.NEW);
+                }
             }
-
-            resultSet.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("loadAbyssRank", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return abyssRank;
     }
@@ -160,12 +152,8 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
      * @return
      */
     private boolean addRank(final int objectId, final AbyssRank rank) {
-        Connection con = null;
-
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, objectId);
             stmt.setInt(2, rank.getDailyAP());
             stmt.setInt(3, rank.getDailyGP());
@@ -184,15 +172,12 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
             stmt.setInt(16, rank.getLastGP());
             stmt.setLong(17, rank.getLastUpdate());
             stmt.execute();
-            stmt.close();
 
             return true;
         } catch (SQLException e) {
             log.error("addRank", e);
 
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
@@ -202,11 +187,8 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
      * @return
      */
     private boolean updateRank(final int objectId, final AbyssRank rank) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setInt(1, rank.getDailyAP());
             stmt.setInt(2, rank.getDailyGP());
             stmt.setInt(3, rank.getWeeklyAP());
@@ -225,62 +207,52 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
             stmt.setLong(16, rank.getLastUpdate());
             stmt.setInt(17, objectId);
             stmt.execute();
-            stmt.close();
 
             return true;
         } catch (SQLException e) {
             log.error("updateRank", e);
 
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public ArrayList<AbyssRankingResult> getAbyssRankingPlayers(final Race race, final int maxOfflineDays) {
-        Connection con = null;
         final ArrayList<AbyssRankingResult> results = new ArrayList<AbyssRankingResult>();
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(maxOfflineDays > 0 ? SELECT_PLAYERS_RANKING_ACTIVE_ONLY : SELECT_PLAYERS_RANKING);
-
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(maxOfflineDays > 0 ? SELECT_PLAYERS_RANKING_ACTIVE_ONLY : SELECT_PLAYERS_RANKING)) {
             stmt.setString(1, race.toString());
 
             if (maxOfflineDays > 0) {
                 stmt.setInt(2, maxOfflineDays);
             }
 
-            ResultSet resultSet = stmt.executeQuery();
-
-            while (resultSet.next()) {
-                String name = resultSet.getString("players.name");
-                int playerAbyssRank = resultSet.getInt("abyss_rank.rank");
-                int ap = resultSet.getInt("abyss_rank.ap");
-                int gp = resultSet.getInt("abyss_rank.gp");
-                int playerTitle = resultSet.getInt("players.title_id");
-                int playerId = resultSet.getInt("players.id");
-                String playerClassStr = resultSet.getString("players.player_class");
-                String playerGenderStr = resultSet.getString("players.gender");
-                int playerLevel = DataManager.PLAYER_EXPERIENCE_TABLE.getLevelForExp(resultSet.getLong("players.exp"));
-                String playerLegion = resultSet.getString("legions.name");
-                int oldRankPos = resultSet.getInt("old_rank_pos");
-                int rankPos = resultSet.getInt("rank_pos");
-                PlayerClass playerClass = PlayerClass.getPlayerClassByString(playerClassStr);
-                Gender playerGender = Gender.getGenderByString(playerGenderStr);
-                if (playerClass == null) {
-                    continue;
+            try (ResultSet resultSet = stmt.executeQuery()) {
+                while (resultSet.next()) {
+                    String name = resultSet.getString("players.name");
+                    int playerAbyssRank = resultSet.getInt("abyss_rank.rank");
+                    int ap = resultSet.getInt("abyss_rank.ap");
+                    int gp = resultSet.getInt("abyss_rank.gp");
+                    int playerTitle = resultSet.getInt("players.title_id");
+                    int playerId = resultSet.getInt("players.id");
+                    String playerClassStr = resultSet.getString("players.player_class");
+                    String playerGenderStr = resultSet.getString("players.gender");
+                    int playerLevel = DataManager.PLAYER_EXPERIENCE_TABLE.getLevelForExp(resultSet.getLong("players.exp"));
+                    String playerLegion = resultSet.getString("legions.name");
+                    int oldRankPos = resultSet.getInt("old_rank_pos");
+                    int rankPos = resultSet.getInt("rank_pos");
+                    PlayerClass playerClass = PlayerClass.getPlayerClassByString(playerClassStr);
+                    Gender playerGender = Gender.getGenderByString(playerGenderStr);
+                    if (playerClass == null) {
+                        continue;
+                    }
+                    AbyssRankingResult rsl = new AbyssRankingResult(name, playerAbyssRank, playerId, ap, gp, playerTitle,
+                            playerClass, playerGender, playerLevel, playerLegion, oldRankPos, rankPos);
+                    results.add(rsl);
                 }
-                AbyssRankingResult rsl = new AbyssRankingResult(name, playerAbyssRank, playerId, ap, gp, playerTitle,
-                        playerClass, playerGender, playerLevel, playerLegion, oldRankPos, rankPos);
-                results.add(rsl);
             }
-            resultSet.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("getAbyssRankingPlayers", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return results;
     }
@@ -384,21 +356,15 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
 
     @Override
     public void updateAbyssRank(int playerId, AbyssRankEnum rankEnum) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_RANK);
-
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_RANK)) {
             stmt.setInt(1, rankEnum.getId());
             stmt.setInt(2, rankEnum.getQuota());
             stmt.setInt(3, playerId);
 
             stmt.execute();
-            stmt.close();
         } catch (SQLException e) {
             log.error("updateAbyssRank", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
@@ -412,9 +378,7 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
      */
     @Override
     public void updateRankList(final int maxOfflineDays) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             try (Statement resetStmt = con.createStatement();
                  PreparedStatement playerStmt = con.prepareStatement(maxOfflineDays > 0 ? UPDATE_PLAYER_RANK_LIST_ACTIVE_ONLY : UPDATE_PLAYER_RANK_LIST)) {
                 resetStmt.execute("SET @a:=0;");
@@ -444,8 +408,6 @@ public class MySQL5AbyssRankDAO extends AbyssRankDAO {
             }
         } catch (SQLException e) {
             log.error("updateRank", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 }

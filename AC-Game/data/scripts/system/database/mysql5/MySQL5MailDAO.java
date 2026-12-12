@@ -111,24 +111,19 @@ public class MySQL5MailDAO extends MailDAO {
 
     @Override
     public boolean haveUnread(int playerId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement("SELECT * FROM mail WHERE mail_recipient_id = ? ORDER BY recieved_time DESC LIMIT 100");
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement("SELECT * FROM mail WHERE mail_recipient_id = ? ORDER BY recieved_time DESC LIMIT 100")) {
             stmt.setInt(1, playerId);
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                int unread = rset.getInt("unread");
-                if (unread == 1) {
-                    return true;
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    int unread = rset.getInt("unread");
+                    if (unread == 1) {
+                        return true;
+                    }
                 }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not read mail for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return false;
     }
@@ -290,10 +285,10 @@ public class MySQL5MailDAO extends MailDAO {
 
     @Override
     public int[] getUsedIDs() {
-        PreparedStatement statement = DB.prepareStatement("SELECT mail_unique_id FROM mail",
-                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
-        try {
-            ResultSet rs = statement.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement statement = con.prepareStatement("SELECT mail_unique_id FROM mail",
+                        ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
+                ResultSet rs = statement.executeQuery()) {
             rs.last();
             int count = rs.getRow();
             rs.beforeFirst();
@@ -305,8 +300,6 @@ public class MySQL5MailDAO extends MailDAO {
             return ids;
         } catch (SQLException e) {
             log.error("Can't get list of id's from mail table", e);
-        } finally {
-            DB.close(statement);
         }
         return new int[0];
     }
