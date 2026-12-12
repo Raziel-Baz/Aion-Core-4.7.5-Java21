@@ -82,9 +82,13 @@ public class BossDeathListener extends OnDieEventCallback {
             race = ((Creature) killer).getRace();
         }
 
+        if (race != Race.ELYOS && race != Race.ASMODIANS) {
+            race = Race.NPC;
+        }
+
         base.setRace(race);
         BaseService.getInstance().capture(base.getId(), base.getRace());
-        log.info("Legat kill ! BOSS: " + boss + " in BaseId: " + base.getBaseLocation().getId() + "killed by RACE: " + race);
+        log.info("Legat kill ! BOSS: " + boss + " in BaseId: " + base.getBaseLocation().getId() + " killed by RACE: " + race);
     }
 
     @Override

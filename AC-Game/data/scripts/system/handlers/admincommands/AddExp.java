@@ -53,8 +53,10 @@ public class AddExp extends AdminCommand {
 
         if (player.getTarget() == null) {
             onFail(player, null);
+            return;
         } else if (!(player.getTarget() instanceof Player)) {
             onFail(player, null);
+            return;
         } else {
             target = (Player) player.getTarget();
         }

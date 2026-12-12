@@ -118,6 +118,10 @@ public class BaseService {
             return;
         }
 
+        if (race != Race.ELYOS && race != Race.ASMODIANS) {
+            race = Race.NPC;
+        }
+
         getActiveBase(id).setRace(race);
         stop(id);
         broadcastUpdate(getBaseLocation(id));
@@ -135,8 +139,10 @@ public class BaseService {
         for (BaseLocation baseLocation : getBaseLocations().values()) {
             if (baseLocation.getWorldId() == player.getWorldId() && isActive(baseLocation.getId())) {
                 Base<?> base = getActiveBase(baseLocation.getId());
-                PacketSendUtility.sendPacket(player, new SM_NPC_INFO(base.getFlag(), player));
-                player.getController().updateNearbyQuests();
+                if (base != null && base.getFlag() != null) {
+                    PacketSendUtility.sendPacket(player, new SM_NPC_INFO(base.getFlag(), player));
+                    player.getController().updateNearbyQuests();
+                }
             }
         }
     }
@@ -147,8 +153,10 @@ public class BaseService {
             public void visit(Player player) {
                 if (isActive(baseLocation.getId())) {
                     Base<?> base = getActiveBase(baseLocation.getId());
-                    PacketSendUtility.sendPacket(player, new SM_NPC_INFO(base.getFlag(), player));
-                    player.getController().updateNearbyQuests();
+                    if (base != null && base.getFlag() != null) {
+                        PacketSendUtility.sendPacket(player, new SM_NPC_INFO(base.getFlag(), player));
+                        player.getController().updateNearbyQuests();
+                    }
                 }
             }
         });
