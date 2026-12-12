@@ -52,10 +52,8 @@ public class MySQL5PlayerGameStatsDAO extends PlayerGameStatsDAO {
 
     @Override
     public void insertPlayerGameStat(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
             stmt.setInt(2, player.getGameStats().getPDef().getCurrent());
             stmt.setInt(3, player.getGameStats().getBlock().getCurrent());
@@ -79,36 +77,26 @@ public class MySQL5PlayerGameStatsDAO extends PlayerGameStatsDAO {
             stmt.setInt(21, player.getGameStats().getPCR().getCurrent());
             stmt.setInt(22, player.getGameStats().getMCR().getCurrent());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not store PlayerGameStat data for player " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void deletePlayerGameStat(final int playerId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not delete PlayerGameStat data for player " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void updatePlayerGameStat(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setInt(1, player.getGameStats().getPDef().getCurrent());
             stmt.setInt(2, player.getGameStats().getBlock().getCurrent());
             stmt.setInt(3, player.getGameStats().getParry().getCurrent());
@@ -132,11 +120,8 @@ public class MySQL5PlayerGameStatsDAO extends PlayerGameStatsDAO {
             stmt.setInt(21, player.getGameStats().getMCR().getCurrent());
             stmt.setInt(22, player.getObjectId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not update PlayerGameStat data for player " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

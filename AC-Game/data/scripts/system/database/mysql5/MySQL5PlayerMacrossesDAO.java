@@ -112,24 +112,19 @@ public class MySQL5PlayerMacrossesDAO extends PlayerMacrossesDAO {
     @Override
     public MacroList restoreMacrosses(final int playerId) {
         final Map<Integer, String> macrosses = new HashMap<Integer, String>();
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, playerId);
-            ResultSet rset = stmt.executeQuery();
-            log.debug("[DAO: MySQL5PlayerMacrossesDAO] loading macroses for playerId: " + playerId);
-            while (rset.next()) {
-                int order = rset.getInt("order");
-                String text = rset.getString("macro");
-                macrosses.put(order, text);
+            try (ResultSet rset = stmt.executeQuery()) {
+                log.debug("[DAO: MySQL5PlayerMacrossesDAO] loading macroses for playerId: " + playerId);
+                while (rset.next()) {
+                    int order = rset.getInt("order");
+                    String text = rset.getString("macro");
+                    macrosses.put(order, text);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore MacroList data for player " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return new MacroList(macrosses);
     }

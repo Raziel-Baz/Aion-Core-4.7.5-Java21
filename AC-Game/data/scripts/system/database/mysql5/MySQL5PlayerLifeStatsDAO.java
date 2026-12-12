@@ -56,65 +56,54 @@ public class MySQL5PlayerLifeStatsDAO extends PlayerLifeStatsDAO {
 
     @Override
     public void loadPlayerLifeStat(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        boolean found = true;
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-            if (rset.next()) {
-                PlayerLifeStats lifeStats = player.getLifeStats();
-                lifeStats.setCurrentHp(rset.getInt("hp"));
-                lifeStats.setCurrentMp(rset.getInt("mp"));
-                lifeStats.setCurrentFp(rset.getInt("fp"));
-            } else {
-                insertPlayerLifeStat(player);
+            try (ResultSet rset = stmt.executeQuery()) {
+                if (rset.next()) {
+                    PlayerLifeStats lifeStats = player.getLifeStats();
+                    lifeStats.setCurrentHp(rset.getInt("hp"));
+                    lifeStats.setCurrentMp(rset.getInt("mp"));
+                    lifeStats.setCurrentFp(rset.getInt("fp"));
+                } else {
+                    found = false;
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore PlayerLifeStat data for playerObjId: " + player.getObjectId() + " from DB: "
                     + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
+        }
+        if (!found) {
+            insertPlayerLifeStat(player);
         }
     }
 
     @Override
     public void insertPlayerLifeStat(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
             stmt.setInt(2, player.getLifeStats().getCurrentHp());
             stmt.setInt(3, player.getLifeStats().getCurrentMp());
             stmt.setInt(4, player.getLifeStats().getCurrentFp());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not store PlayerLifeStat data for player " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void updatePlayerLifeStat(final Player player) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setInt(1, player.getLifeStats().getCurrentHp());
             stmt.setInt(2, player.getLifeStats().getCurrentMp());
             stmt.setInt(3, player.getLifeStats().getCurrentFp());
             stmt.setInt(4, player.getObjectId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not update PlayerLifeStat data for player " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

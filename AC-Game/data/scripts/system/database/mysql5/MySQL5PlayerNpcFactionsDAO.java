@@ -59,33 +59,27 @@ public class MySQL5PlayerNpcFactionsDAO extends PlayerNpcFactionsDAO {
 
     @Override
     public void loadNpcFactions(Player player) {
-
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-            NpcFactions factions = new NpcFactions(player);
-            player.setNpcFactions(factions);
-            while (rset.next()) {
-                int faction_id = rset.getInt("faction_id");
-                boolean active = rset.getBoolean("active");
-                int time = rset.getInt("time");
-                int questId = rset.getInt("quest_id");
-                ENpcFactionQuestState state = ENpcFactionQuestState.valueOf(rset.getString("state"));
-                NpcFaction faction = new NpcFaction(faction_id, time, active, state, questId);
-                faction.setPersistentState(PersistentState.UPDATED);
-                factions.addNpcFaction(faction);
+            try (ResultSet rset = stmt.executeQuery()) {
+                NpcFactions factions = new NpcFactions(player);
+                player.setNpcFactions(factions);
+                while (rset.next()) {
+                    int faction_id = rset.getInt("faction_id");
+                    boolean active = rset.getBoolean("active");
+                    int time = rset.getInt("time");
+                    int questId = rset.getInt("quest_id");
+                    ENpcFactionQuestState state = ENpcFactionQuestState.valueOf(rset.getString("state"));
+                    NpcFaction faction = new NpcFaction(faction_id, time, active, state, questId);
+                    faction.setPersistentState(PersistentState.UPDATED);
+                    factions.addNpcFaction(faction);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error(
                     "Could not restore Npc faction data for playerObjId: " + player.getObjectId() + " from DB: " + e.getMessage(),
                     e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
@@ -104,10 +98,8 @@ public class MySQL5PlayerNpcFactionsDAO extends PlayerNpcFactionsDAO {
     }
 
     private void insertNpcFaction(int playerObjectId, NpcFaction faction) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, playerObjectId);
             stmt.setInt(2, faction.getId());
             stmt.setBoolean(3, faction.isActive());
@@ -115,20 +107,15 @@ public class MySQL5PlayerNpcFactionsDAO extends PlayerNpcFactionsDAO {
             stmt.setString(5, faction.getState().name());
             stmt.setInt(6, faction.getQuestId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not insert Npc faction data for playerObjId: " + playerObjectId + " from DB: " + e.getMessage(),
                     e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     private void updateNpcFaction(int playerObjectId, NpcFaction faction) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setBoolean(1, faction.isActive());
             stmt.setInt(2, faction.getTime());
             stmt.setString(3, faction.getState().name());
@@ -136,12 +123,9 @@ public class MySQL5PlayerNpcFactionsDAO extends PlayerNpcFactionsDAO {
             stmt.setInt(5, playerObjectId);
             stmt.setInt(6, faction.getId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not update Npc faction data for playerObjId: " + playerObjectId + " from DB: " + e.getMessage(),
                     e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

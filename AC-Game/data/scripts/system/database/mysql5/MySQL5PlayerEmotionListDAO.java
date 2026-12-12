@@ -66,59 +66,44 @@ public class MySQL5PlayerEmotionListDAO extends PlayerEmotionListDAO {
     @Override
     public void loadEmotions(Player player) {
         EmotionList emotions = new EmotionList(player);
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                int emotionId = rset.getInt("emotion");
-                int remaining = rset.getInt("remaining");
-                emotions.add(emotionId, remaining, false);
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    int emotionId = rset.getInt("emotion");
+                    int remaining = rset.getInt("remaining");
+                    emotions.add(emotionId, remaining, false);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore emotionId for playerObjId: " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         player.setEmotions(emotions);
     }
 
     @Override
     public void insertEmotion(Player player, Emotion emotion) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
             stmt.setInt(2, emotion.getId());
             stmt.setInt(3, emotion.getExpireTime());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not store emotionId for player " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void deleteEmotion(int playerId, int emotionId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.setInt(2, emotionId);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not delete title for player " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 }

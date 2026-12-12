@@ -79,20 +79,15 @@ public class MySQL5PlayerTitleListDAO extends PlayerTitleListDAO {
 
     @Override
     public boolean storeTitles(Player player, Title entry) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
             stmt.setInt(2, entry.getId());
             stmt.setInt(3, entry.getExpireTime());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not store emotionId for player " + player.getObjectId() + " from DB: " + e.getMessage(), e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return true;
     }
@@ -107,19 +102,14 @@ public class MySQL5PlayerTitleListDAO extends PlayerTitleListDAO {
      */
     @Override
     public boolean removeTitle(int playerId, int titleId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.setInt(2, titleId);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not delete title for player " + playerId + " from DB: " + e.getMessage(), e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return true;
     }

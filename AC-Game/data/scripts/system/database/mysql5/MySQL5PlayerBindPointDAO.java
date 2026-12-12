@@ -59,40 +59,31 @@ public class MySQL5PlayerBindPointDAO extends PlayerBindPointDAO {
 
     @Override
     public void loadBindPoint(Player player) {
-
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-            if (rset.next()) {
-                int mapId = rset.getInt("map_id");
-                float x = rset.getFloat("x");
-                float y = rset.getFloat("y");
-                float z = rset.getFloat("z");
-                byte heading = rset.getByte("heading");
-                BindPointPosition bind = new BindPointPosition(mapId, x, y, z, heading);
-                bind.setPersistentState(PersistentState.UPDATED);
-                player.setBindPoint(bind);
+            try (ResultSet rset = stmt.executeQuery()) {
+                if (rset.next()) {
+                    int mapId = rset.getInt("map_id");
+                    float x = rset.getFloat("x");
+                    float y = rset.getFloat("y");
+                    float z = rset.getFloat("z");
+                    byte heading = rset.getByte("heading");
+                    BindPointPosition bind = new BindPointPosition(mapId, x, y, z, heading);
+                    bind.setPersistentState(PersistentState.UPDATED);
+                    player.setBindPoint(bind);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore BindPointPosition data for playerObjId: " + player.getObjectId() + " from DB: "
                     + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public boolean insertBindPoint(Player player) {
-
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             BindPointPosition bpp = player.getBindPoint();
             stmt.setInt(1, player.getObjectId());
             stmt.setInt(2, bpp.getMapId());
@@ -101,23 +92,17 @@ public class MySQL5PlayerBindPointDAO extends PlayerBindPointDAO {
             stmt.setFloat(5, bpp.getZ());
             stmt.setByte(6, bpp.getHeading());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not store BindPointPosition data for player " + player.getObjectId() + " from DB: " + e.getMessage(), e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return true;
     }
 
     @Override
     public boolean updateBindPoint(Player player) {
-
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             BindPointPosition bpp = player.getBindPoint();
             stmt.setInt(1, bpp.getMapId());
             stmt.setFloat(2, bpp.getX());
@@ -126,13 +111,10 @@ public class MySQL5PlayerBindPointDAO extends PlayerBindPointDAO {
             stmt.setByte(5, bpp.getHeading());
             stmt.setFloat(6, player.getObjectId());
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not update BindPointPosition data for player " + player.getObjectId() + " from DB: " + e.getMessage(),
                     e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return true;
     }
