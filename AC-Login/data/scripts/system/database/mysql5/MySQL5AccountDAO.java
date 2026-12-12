@@ -30,12 +30,14 @@
 package mysql5;
 
 import com.aionemu.commons.database.DB;
+import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.commons.database.IUStH;
 import com.aionemu.loginserver.dao.AccountDAO;
 import com.aionemu.loginserver.model.Account;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -58,31 +60,29 @@ public class MySQL5AccountDAO extends AccountDAO {
     @Override
     public Account getAccount(String name) {
         Account account = null;
-        PreparedStatement st = DB.prepareStatement("SELECT * FROM account_data WHERE `name` = ?");
 
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement st = con.prepareStatement("SELECT * FROM account_data WHERE `name` = ?")) {
             st.setString(1, name);
 
-            ResultSet rs = st.executeQuery();
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    account = new Account();
 
-            if (rs.next()) {
-                account = new Account();
-
-                account.setId(rs.getInt("id"));
-                account.setName(name);
-                account.setPasswordHash(rs.getString("password"));
-                account.setAccessLevel(rs.getByte("access_level"));
-                account.setMembership(rs.getByte("membership"));
-                account.setActivated(rs.getByte("activated"));
-                account.setLastServer(rs.getByte("last_server"));
-                account.setLastIp(rs.getString("last_ip"));
-                account.setLastMac(rs.getString("last_mac"));
-                account.setIpForce(rs.getString("ip_force"));
+                    account.setId(rs.getInt("id"));
+                    account.setName(name);
+                    account.setPasswordHash(rs.getString("password"));
+                    account.setAccessLevel(rs.getByte("access_level"));
+                    account.setMembership(rs.getByte("membership"));
+                    account.setActivated(rs.getByte("activated"));
+                    account.setLastServer(rs.getByte("last_server"));
+                    account.setLastIp(rs.getString("last_ip"));
+                    account.setLastMac(rs.getString("last_mac"));
+                    account.setIpForce(rs.getString("ip_force"));
+                }
             }
         } catch (Exception e) {
             log.error("Can't select account with name: " + name, e);
-        } finally {
-            DB.close(st);
         }
 
         return account;
@@ -91,31 +91,29 @@ public class MySQL5AccountDAO extends AccountDAO {
     @Override
     public Account getAccount(int id) {
         Account account = null;
-        PreparedStatement st = DB.prepareStatement("SELECT * FROM account_data WHERE `id` = ?");
 
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement st = con.prepareStatement("SELECT * FROM account_data WHERE `id` = ?")) {
             st.setInt(1, id);
 
-            ResultSet rs = st.executeQuery();
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    account = new Account();
 
-            if (rs.next()) {
-                account = new Account();
-
-                account.setId(rs.getInt("id"));
-                account.setName(rs.getString("name"));
-                account.setPasswordHash(rs.getString("password"));
-                account.setAccessLevel(rs.getByte("access_level"));
-                account.setMembership(rs.getByte("membership"));
-                account.setActivated(rs.getByte("activated"));
-                account.setLastServer(rs.getByte("last_server"));
-                account.setLastIp(rs.getString("last_ip"));
-                account.setLastMac(rs.getString("last_mac"));
-                account.setIpForce(rs.getString("ip_force"));
+                    account.setId(rs.getInt("id"));
+                    account.setName(rs.getString("name"));
+                    account.setPasswordHash(rs.getString("password"));
+                    account.setAccessLevel(rs.getByte("access_level"));
+                    account.setMembership(rs.getByte("membership"));
+                    account.setActivated(rs.getByte("activated"));
+                    account.setLastServer(rs.getByte("last_server"));
+                    account.setLastIp(rs.getString("last_ip"));
+                    account.setLastMac(rs.getString("last_mac"));
+                    account.setIpForce(rs.getString("ip_force"));
+                }
             }
         } catch (Exception e) {
             log.error("Can't select account with name: " + id, e);
-        } finally {
-            DB.close(st);
         }
 
         return account;
@@ -127,20 +125,17 @@ public class MySQL5AccountDAO extends AccountDAO {
     @Override
     public int getAccountId(String name) {
         int id = -1;
-        PreparedStatement st = DB.prepareStatement("SELECT `id` FROM account_data WHERE `name` = ?");
 
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement st = con.prepareStatement("SELECT `id` FROM account_data WHERE `name` = ?")) {
             st.setString(1, name);
 
-            ResultSet rs = st.executeQuery();
-
-            rs.next();
-
-            id = rs.getInt("id");
+            try (ResultSet rs = st.executeQuery()) {
+                rs.next();
+                id = rs.getInt("id");
+            }
         } catch (SQLException e) {
             log.error("Can't select id after account insertion", e);
-        } finally {
-            DB.close(st);
         }
 
         return id;
@@ -151,19 +146,14 @@ public class MySQL5AccountDAO extends AccountDAO {
      */
     @Override
     public int getAccountCount() {
-        PreparedStatement st = DB.prepareStatement("SELECT count(*) AS c FROM account_data");
-        if (st == null) {
-            return -1;
-        }
-
-        try (ResultSet rs = DB.executeQuerry(st)) {
-            if (rs != null && rs.next()) {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement st = con.prepareStatement("SELECT count(*) AS c FROM account_data");
+                ResultSet rs = st.executeQuery()) {
+            if (rs.next()) {
                 return rs.getInt("c");
             }
         } catch (SQLException e) {
             log.error("Can't get account count", e);
-        } finally {
-            DB.close(st);
         }
 
         return -1;
@@ -175,10 +165,9 @@ public class MySQL5AccountDAO extends AccountDAO {
     @Override
     public boolean insertAccount(Account account) {
         int result = 0;
-        PreparedStatement st = DB
-                .prepareStatement("INSERT INTO account_data(`name`, `password`, access_level, membership, activated, last_server, last_ip, last_mac, ip_force, toll) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement st = con.prepareStatement("INSERT INTO account_data(`name`, `password`, access_level, membership, activated, last_server, last_ip, last_mac, ip_force, toll) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
             st.setString(1, account.getName());
             st.setString(2, account.getPasswordHash());
             st.setByte(3, account.getAccessLevel());
@@ -192,8 +181,6 @@ public class MySQL5AccountDAO extends AccountDAO {
             result = st.executeUpdate();
         } catch (SQLException e) {
             log.error("Can't inser account", e);
-        } finally {
-            DB.close(st);
         }
 
         if (result > 0) {
@@ -209,10 +196,9 @@ public class MySQL5AccountDAO extends AccountDAO {
     @Override
     public boolean updateAccount(Account account) {
         int result = 0;
-        PreparedStatement st = DB
-                .prepareStatement("UPDATE account_data SET `name` = ?, `password` = ?, access_level = ?, membership = ?, last_server = ?, last_ip = ?, last_mac = ?, ip_force = ? WHERE `id` = ?");
 
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement st = con.prepareStatement("UPDATE account_data SET `name` = ?, `password` = ?, access_level = ?, membership = ?, last_server = ?, last_ip = ?, last_mac = ?, ip_force = ? WHERE `id` = ?")) {
             st.setString(1, account.getName());
             st.setString(2, account.getPasswordHash());
             st.setByte(3, account.getAccessLevel());
@@ -222,11 +208,10 @@ public class MySQL5AccountDAO extends AccountDAO {
             st.setString(7, account.getLastMac());
             st.setString(8, account.getIpForce());
             st.setInt(9, account.getId());
+            // Keep result unassigned (returns false) to preserve CM_LS_CONTROL_RESPONSE protocol behavior in AC-Game
             st.executeUpdate();
         } catch (SQLException e) {
             log.error("Can't update account");
-        } finally {
-            DB.close(st);
         }
 
         return result > 0;
@@ -268,19 +253,18 @@ public class MySQL5AccountDAO extends AccountDAO {
     @Override
     public String getLastIp(final int accountId) {
         String lastIp = "";
-        PreparedStatement st = DB.prepareStatement("SELECT `last_ip` FROM `account_data` WHERE `id` = ?");
 
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement st = con.prepareStatement("SELECT `last_ip` FROM `account_data` WHERE `id` = ?")) {
             st.setInt(1, accountId);
-            ResultSet rs = st.executeQuery();
-            if (rs.next()) {
-                lastIp = rs.getString("last_ip");
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    lastIp = rs.getString("last_ip");
+                }
             }
         } catch (Exception e) {
             log.error("Can't select last IP of account ID: " + accountId, e);
             return "";
-        } finally {
-            DB.close(st);
         }
 
         return lastIp;
