@@ -59,7 +59,7 @@ public class OneVsOneService implements OneVsOneStruct{
     }
 
     @Override
-    public ScheduledFuture autoAnnounce(int delayInMin){
+    public ScheduledFuture<?> autoAnnounce(int delayInMin){
         Initialized = true;
         log.info("Starting 1 vs 1 Event Service...");
         duelArenaRegChecker(60);
@@ -72,7 +72,7 @@ public class OneVsOneService implements OneVsOneStruct{
     }
 
     @Override
-    public ScheduledFuture duelArenaRegChecker(int deLayInSec){
+    public ScheduledFuture<?> duelArenaRegChecker(int deLayInSec){
         return ThreadPoolManager.getInstance().scheduleAtFixedRate(new Runnable() {
             @Override
             public void run() { // the fixed schedule that calls checkAnyPlayerReged() every 30sec

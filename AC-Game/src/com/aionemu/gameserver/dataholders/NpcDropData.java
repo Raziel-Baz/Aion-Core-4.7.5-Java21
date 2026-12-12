@@ -160,10 +160,10 @@ public class NpcDropData {
       		if (!xmlGroup.isEmpty()) {
         		Iterator<Map.Entry<Integer, ArrayList<DropGroup>>> iter = xmlGroup.entrySet().iterator();
         		while (iter.hasNext()) {
-          			Map.Entry<Integer, ArrayList<DropGroup>> entry = (Map.Entry)iter.next();
-          			NpcDrop npcDrop = new NpcDrop((List)entry.getValue(), ((Integer)entry.getKey()).intValue());
+          			Map.Entry<Integer, ArrayList<DropGroup>> entry = iter.next();
+          			NpcDrop npcDrop = new NpcDrop(entry.getValue(), entry.getKey().intValue());
           			npcDrops.add(npcDrop);
-          			NpcTemplate npcTemplate = DataManager.NPC_DATA.getNpcTemplate(((Integer)entry.getKey()).intValue());
+          			NpcTemplate npcTemplate = DataManager.NPC_DATA.getNpcTemplate(entry.getKey().intValue());
           			if (npcTemplate != null) {
             			npcTemplate.setNpcDrop(npcDrop);
           			}

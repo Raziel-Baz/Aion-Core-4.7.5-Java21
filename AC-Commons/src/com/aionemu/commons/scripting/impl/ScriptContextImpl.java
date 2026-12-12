@@ -364,16 +364,4 @@ public class ScriptContextImpl implements ScriptContext {
         result = 31 * result + root.hashCode();
         return result;
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void finalize() throws Throwable {
-        if (compilationResult != null) {
-            log.error("Finalization of initialized ScriptContext. Forcing context shutdown.");
-            shutdown();
-        }
-        super.finalize();
-    }
 }

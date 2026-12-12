@@ -46,11 +46,11 @@ public class XmlNpcDropData {
   private HashMap<Integer, ArrayList<DropGroup>> drops;
   
   void afterUnmarshal(Unmarshaller u, Object parent) {
-    this.drops = new HashMap();
+    this.drops = new HashMap<>();
     for (XmlNpcDrops nd : this.nds) {
-      List<DropGroup> newDg = new ArrayList();
+      List<DropGroup> newDg = new ArrayList<>();
       for (XmlDropGroup dg : nd.getDropGroup()) {
-        List<Drop> dr = new ArrayList();
+        List<Drop> dr = new ArrayList<>();
         for (XmlDrop xd : dg.getDrop()) {
           Drop datDg = new Drop(xd.getItemId(), xd.getMinAmount(), xd.getMaxAmount(), xd.getChance(), xd.isNoReduction(), xd.isEachMember());
           dr.add(datDg);
@@ -61,9 +61,9 @@ public class XmlNpcDropData {
       if (this.drops.containsKey(Integer.valueOf(nd.getNpcId()))) {
         log.warn("Drop NPC duplicate List ID: " + nd.getNpcId());
       } else {
-        this.drops.put(Integer.valueOf(nd.getNpcId()), new ArrayList());
+        this.drops.put(Integer.valueOf(nd.getNpcId()), new ArrayList<>());
       }
-      ((ArrayList)this.drops.get(Integer.valueOf(nd.getNpcId()))).addAll(newDg);
+      this.drops.get(Integer.valueOf(nd.getNpcId())).addAll(newDg);
     }
   }
   

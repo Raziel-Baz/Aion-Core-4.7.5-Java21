@@ -37,6 +37,8 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.net.URLStreamHandlerFactory;
@@ -131,8 +133,8 @@ public abstract class ScriptClassLoader extends URLClassLoader {
         newName = newName.replace('/', '.');
         if (getCompiledClasses().contains(newName)) {
             try {
-                return new URL(null, VirtualClassURLStreamHandler.HANDLER_PROTOCOL + newName, urlStreamHandler);
-            } catch (MalformedURLException e) {
+                return URL.of(new URI("aescript", "", "/" + newName, null), urlStreamHandler);
+            } catch (MalformedURLException | URISyntaxException e) {
                 log.error("Can't create url for compiled class", e);
             }
         }

@@ -49,6 +49,7 @@ public class AndObjectFilter<T> implements ObjectFilter<T> {
      *
      * @param filters
      */
+    @SafeVarargs
     public AndObjectFilter(ObjectFilter<? super T>... filters) {
         this.filters = filters;
     }

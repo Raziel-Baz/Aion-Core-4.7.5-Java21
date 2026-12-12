@@ -36,12 +36,11 @@ import org.xml.sax.SAXException;
 
 import javax.xml.XMLConstants;
 import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
-import com.sun.xml.bind.v2.runtime.IllegalAnnotationsException;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 import java.io.File;
-import java.io.FileReader;
 
 /**
  * This class is responsible for loading xml files. It uses JAXB to do the
@@ -88,12 +87,14 @@ public class XmlDataLoader {
             Unmarshaller un = jc.createUnmarshaller();
             un.setEventHandler(new XmlValidationHandler());
             un.setSchema(getSchema());
-            return (StaticData) un.unmarshal(new FileReader(CACHE_XML_FILE));
+            return (StaticData) un.unmarshal(cachedXml);
         } catch (Exception e) {
             log.error("Error while loading static data: {}", e.getMessage(), e);
-            if (e instanceof IllegalAnnotationsException) {
-                IllegalAnnotationsException iae = (IllegalAnnotationsException) e;
-                iae.getErrors().forEach(err -> log.error("JAXB Error: {} at {}", err.getMessage(), err.getSourcePos()));
+            if (e instanceof JAXBException) {
+                Throwable linked = ((JAXBException) e).getLinkedException();
+                if (linked != null) {
+                    log.error("JAXB linked error: {}", linked.getMessage(), linked);
+                }
             }
             if (e.getCause() != null) {
                 log.error("Root cause: {}", e.getCause().getMessage(), e.getCause());

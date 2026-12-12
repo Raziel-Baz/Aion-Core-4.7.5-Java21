@@ -62,7 +62,12 @@ public class VirtualClassURLConnection extends URLConnection {
      */
     protected VirtualClassURLConnection(URL url, ScriptClassLoader cl) {
         super(url);
-        is = new ByteArrayInputStream(cl.getByteCode(url.getHost()));
+        String className = url.getHost();
+        if (className == null || className.isEmpty()) {
+            String path = url.getPath();
+            className = (path != null && path.startsWith("/")) ? path.substring(1) : path;
+        }
+        is = new ByteArrayInputStream(cl.getByteCode(className));
     }
 
     /**

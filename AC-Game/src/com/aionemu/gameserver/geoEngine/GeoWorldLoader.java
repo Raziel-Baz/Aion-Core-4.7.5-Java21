@@ -46,9 +46,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.RandomAccessFile;
 import java.nio.*;
-import java.nio.channels.FileChannel;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,15 +66,10 @@ public class GeoWorldLoader {
         DEBUG = debug;
     }
 
-    @SuppressWarnings("resource")
     public static Map<String, Spatial> loadMeshs(String fileName) throws IOException {
         Map<String, Spatial> geoms = new HashMap<String, Spatial>();
         File geoFile = new File(fileName);
-        FileChannel roChannel = null;
-        MappedByteBuffer geo = null;
-        roChannel = new RandomAccessFile(geoFile, "r").getChannel();
-        int size = (int) roChannel.size();
-        geo = roChannel.map(FileChannel.MapMode.READ_ONLY, 0, size).load();
+        ByteBuffer geo = ByteBuffer.wrap(Files.readAllBytes(geoFile.toPath()));
         geo.order(ByteOrder.LITTLE_ENDIAN);
         while (geo.hasRemaining()) {
             short namelenght = geo.getShort();
@@ -90,14 +84,14 @@ public class GeoWorldLoader {
                 Mesh m = new Mesh();
 
                 int vectorCount = ((int) geo.getShort()) * 3;
-                ByteBuffer floatBuffer = MappedByteBuffer.allocateDirect(vectorCount * 4);
+                ByteBuffer floatBuffer = ByteBuffer.allocateDirect(vectorCount * 4);
                 FloatBuffer vertices = floatBuffer.asFloatBuffer();
                 for (int x = 0; x < vectorCount; x++) {
                     vertices.put(geo.getFloat());
                 }
 
                 int triangles = geo.getInt();
-                ByteBuffer shortBuffer = MappedByteBuffer.allocateDirect(triangles * 2);
+                ByteBuffer shortBuffer = ByteBuffer.allocateDirect(triangles * 2);
                 ShortBuffer indexes = shortBuffer.asShortBuffer();
                 for (int x = 0; x < triangles; x++) {
                     indexes.put(geo.getShort());
@@ -141,18 +135,13 @@ public class GeoWorldLoader {
                 geoms.put(name, node);
             }
         }
-        destroyDirectByteBuffer(geo);
         return geoms;
 
     }
 
-    @SuppressWarnings("resource")
     public static boolean loadWorld(int worldId, Map<String, Spatial> models, GeoMap map) throws IOException {
         File geoFile = new File(GEO_DIR + worldId + ".geo");
-        FileChannel roChannel = null;
-        MappedByteBuffer geo = null;
-        roChannel = new RandomAccessFile(geoFile, "r").getChannel();
-        geo = roChannel.map(FileChannel.MapMode.READ_ONLY, 0, (int) roChannel.size()).load();
+        ByteBuffer geo = ByteBuffer.wrap(Files.readAllBytes(geoFile.toPath()));
         geo.order(ByteOrder.LITTLE_ENDIAN);
         if (geo.get() == 0) {
             map.setTerrainData(new short[]{geo.getShort()});
@@ -208,7 +197,6 @@ public class GeoWorldLoader {
                 log.error("Error loading geo node for worldId " + worldId, t);
             }
         }
-        destroyDirectByteBuffer(geo);
         map.updateModelBound();
         return true;
     }
@@ -269,31 +257,5 @@ public class GeoWorldLoader {
         long yIntBits = Float.floatToIntBits(y);
         long zIntBits = Float.floatToIntBits(z);
         return (int) ((xIntBits * 73856093 ^ yIntBits * 19349663 ^ zIntBits * 83492791) % 50000);
-    }
-
-    private static void destroyDirectByteBuffer(Buffer toBeDestroyed) {
-        if (toBeDestroyed == null || !toBeDestroyed.isDirect() || !(toBeDestroyed instanceof java.nio.ByteBuffer)) {
-            return;
-        }
-        try {
-            java.lang.reflect.Field unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
-            unsafeField.setAccessible(true);
-            sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);
-            java.lang.reflect.Method invokeCleaner = sun.misc.Unsafe.class.getMethod("invokeCleaner", java.nio.ByteBuffer.class);
-            invokeCleaner.invoke(unsafe, toBeDestroyed);
-        } catch (NoSuchMethodException e) {
-            try {
-                java.lang.reflect.Method cleanerMethod = toBeDestroyed.getClass().getMethod("cleaner");
-                cleanerMethod.setAccessible(true);
-                Object cleaner = cleanerMethod.invoke(toBeDestroyed);
-                if (cleaner != null) {
-                    java.lang.reflect.Method cleanMethod = cleaner.getClass().getMethod("clean");
-                    cleanMethod.setAccessible(true);
-                    cleanMethod.invoke(cleaner);
-                }
-            } catch (Exception ignored) {
-            }
-        } catch (Exception ignored) {
-        }
     }
 }
