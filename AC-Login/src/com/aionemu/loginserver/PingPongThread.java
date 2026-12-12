@@ -36,6 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author KID
@@ -46,8 +47,8 @@ public class PingPongThread implements Runnable {
     private GsConnection connection;
     public volatile boolean uptime = true;
     private SM_PING ping;
-    private byte requests = 0;
-    private int serverPID = -1;
+    private final AtomicInteger requests = new AtomicInteger(0);
+    private volatile int serverPID = -1;
     private boolean killProcess = false;
 
     public PingPongThread(GsConnection connection) {
@@ -74,7 +75,7 @@ public class PingPongThread implements Runnable {
 
             try {
                 connection.sendPacket(ping);
-                requests++;
+                requests.incrementAndGet();
             } catch (Exception ex) {
                 log.error("PingThread#" + connection.getGameServerInfo().getId(), ex);
             }
@@ -82,12 +83,12 @@ public class PingPongThread implements Runnable {
     }
 
     public void onResponse(int pid) {
-        requests--;
+        requests.decrementAndGet();
         this.serverPID = pid;
     }
 
     public boolean validateResponse() {
-        if (requests >= 2) {
+        if (requests.get() >= 2) {
             uptime = false;
             log.info("Gameserver #" + connection.getGameServerInfo().getId() + " [PID=" + this.serverPID + "] died, closing.");
             connection.close(false);
