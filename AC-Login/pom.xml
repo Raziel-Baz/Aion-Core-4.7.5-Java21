@@ -34,7 +34,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>loginserver.LoginServer</mainClass>
+                            <mainClass>com.aionemu.loginserver.LoginServer</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

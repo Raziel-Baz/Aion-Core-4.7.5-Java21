@@ -30,13 +30,6 @@
                 <exclude>Template*</exclude>
             </excludes>
         </fileSet>
-        <fileSet>
-            <directory>${project.basedir}/libs</directory>
-            <outputDirectory>gameserver/libs</outputDirectory>
-            <includes>
-                <include>xercesImpl-*.jar</include>
-            </includes>
-        </fileSet>
     </fileSets>
     <dependencySets>
         <dependencySet>
