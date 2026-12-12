@@ -108,20 +108,17 @@ public class Bk extends AdminCommand {
                 return;
             }
         } else if (params[0].equals("del")) {
-            Connection con = null;
             try {
                 bookmark_name = params[1].toLowerCase();
-                con = DatabaseFactory.getConnection();
-
-                PreparedStatement statement = con.prepareStatement("DELETE FROM bookmark WHERE name = ?");
-                statement.setString(1, bookmark_name);
-                statement.executeUpdate();
-                statement.close();
+                try (Connection con = DatabaseFactory.getConnection();
+                     PreparedStatement statement = con.prepareStatement("DELETE FROM bookmark WHERE name = ?")) {
+                    statement.setString(1, bookmark_name);
+                    statement.executeUpdate();
+                }
             } catch (Exception e) {
                 PacketSendUtility.sendMessage(player, "syntax //bk <add|del|tele> <bookmark name>");
                 return;
             } finally {
-                DatabaseFactory.close(con);
                 PacketSendUtility.sendMessage(player, "Bookmark " + bookmark_name
                         + " sucessfully removed from your bookmark list!");
                 updateInfo(player.getObjectId());
@@ -206,24 +203,19 @@ public class Bk extends AdminCommand {
      * @return true if bookmark exists
      */
     public boolean isBookmarkExists(final String bk_name, final int objId) {
-        Connection con = null;
         int bkcount = 0;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement statement = con
-                    .prepareStatement("SELECT count(id) as bkcount FROM bookmark WHERE ? = name AND char_id = ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement statement = con
+                     .prepareStatement("SELECT count(id) as bkcount FROM bookmark WHERE ? = name AND char_id = ?")) {
             statement.setString(1, bk_name);
             statement.setInt(2, objId);
-            ResultSet rset = statement.executeQuery();
-            while (rset.next()) {
-                bkcount = rset.getInt("bkcount");
+            try (ResultSet rset = statement.executeQuery()) {
+                while (rset.next()) {
+                    bkcount = rset.getInt("bkcount");
+                }
             }
-            rset.close();
-            statement.close();
         } catch (Exception e) {
             log.error("Error in reading db", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return bkcount > 0;
     }

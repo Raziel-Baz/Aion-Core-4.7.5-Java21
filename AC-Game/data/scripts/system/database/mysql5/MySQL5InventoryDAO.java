@@ -29,7 +29,6 @@
  */
 package mysql5;
 
-import com.aionemu.commons.database.DB;
 import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.commons.utils.GenericValidator;
 import com.aionemu.gameserver.dao.InventoryDAO;
@@ -44,8 +43,6 @@ import com.aionemu.gameserver.model.items.storage.StorageType;
 import com.aionemu.gameserver.services.item.ItemService;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Collections2;
-
-import java.util.ArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,29 +102,24 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         }
 
         final int owner = playerId;
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, owner);
             stmt.setInt(2, storage);
             stmt.setInt(3, equipped);
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                Item item = constructItem(storage, rset);
-                item.setPersistentState(PersistentState.UPDATED);
-                if (item.getItemTemplate() == null) {
-                    log.error(playerId + "loaded error item, itemUniqueId is: " + item.getObjectId());
-                } else {
-                    inventory.onLoadHandler(item);
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    Item item = constructItem(storage, rset);
+                    item.setPersistentState(PersistentState.UPDATED);
+                    if (item.getItemTemplate() == null) {
+                        log.error(playerId + "loaded error item, itemUniqueId is: " + item.getObjectId());
+                    } else {
+                        inventory.onLoadHandler(item);
+                    }
                 }
             }
-            rset.close();
         } catch (Exception e) {
             log.error("Could not restore storage data for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
         return inventory;
     }
@@ -142,22 +134,17 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         }
 
         final int owner = playerId;
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(SELECT_QUERY2);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY2)) {
             stmt.setInt(1, owner);
             stmt.setInt(2, storageType.getId());
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                list.add(constructItem(storage, rset));
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    list.add(constructItem(storage, rset));
+                }
             }
-            rset.close();
         } catch (Exception e) {
             log.error("Could not restore loadStorageDirect data for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
         return list;
     }
@@ -170,25 +157,20 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         final int storage = 0;
         final int equipped = 1;
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.setInt(2, storage);
             stmt.setInt(3, equipped);
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                Item item = constructItem(storage, rset);
-                item.setPersistentState(PersistentState.UPDATED);
-                equipment.onLoadHandler(item);
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    Item item = constructItem(storage, rset);
+                    item.setPersistentState(PersistentState.UPDATED);
+                    equipment.onLoadHandler(item);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore Equipment data for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return equipment;
     }
@@ -199,24 +181,19 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         final int storage = 0;
         final int equipped = 1;
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.setInt(2, storage);
             stmt.setInt(3, equipped);
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                Item item = constructItem(storage, rset);
-                items.add(item);
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    Item item = constructItem(storage, rset);
+                    items.add(item);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore Equipment data for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return items;
     }
@@ -253,43 +230,33 @@ public class MySQL5InventoryDAO extends InventoryDAO {
     }
 
     private int loadPlayerAccountId(final int playerId) {
-        Connection con = null;
         int accountId = 0;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_ACCOUNT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_ACCOUNT_QUERY)) {
             stmt.setInt(1, playerId);
-            ResultSet rset = stmt.executeQuery();
-            if (rset.next()) {
-                accountId = rset.getInt("account_id");
+            try (ResultSet rset = stmt.executeQuery()) {
+                if (rset.next()) {
+                    accountId = rset.getInt("account_id");
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore accountId data for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return accountId;
     }
 
     public int loadLegionId(final int playerId) {
-        Connection con = null;
         int legionId = 0;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_LEGION_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_LEGION_QUERY)) {
             stmt.setInt(1, playerId);
-            ResultSet rset = stmt.executeQuery();
-            if (rset.next()) {
-                legionId = rset.getInt("legion_id");
+            try (ResultSet rset = stmt.executeQuery()) {
+                if (rset.next()) {
+                    legionId = rset.getInt("legion_id");
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Failed to load legion id for player id: " + playerId, e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return legionId;
@@ -347,17 +314,23 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         boolean insertResult = false;
         boolean updateResult = false;
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setAutoCommit(false);
-            deleteResult = deleteItems(con, itemsToDelete);
-            insertResult = insertItems(con, itemsToInsert, playerId, accountId, legionId);
-            updateResult = updateItems(con, itemsToUpdate, playerId, accountId, legionId);
+            try {
+                deleteResult = deleteItems(con, itemsToDelete);
+                insertResult = insertItems(con, itemsToInsert, playerId, accountId, legionId);
+                updateResult = updateItems(con, itemsToUpdate, playerId, accountId, legionId);
+            } finally {
+                try {
+                    if (!con.isClosed() && !con.getAutoCommit()) {
+                        con.setAutoCommit(true);
+                    }
+                } catch (SQLException e) {
+                    log.error("Failed to reset autoCommit while saving player inventory: " + playerId, e);
+                }
+            }
         } catch (SQLException e) {
             log.error("Can't open connection to save player inventory: " + playerId, e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         for (Item item : items) {
@@ -390,10 +363,7 @@ public class MySQL5InventoryDAO extends InventoryDAO {
             return true;
         }
 
-        PreparedStatement stmt = null;
-        try {
-            stmt = con.prepareStatement(INSERT_QUERY);
-
+        try (PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             for (Item item : items) {
                 stmt.setInt(1, item.getObjectId());
                 stmt.setInt(2, item.getItemTemplate().getTemplateId());
@@ -429,8 +399,6 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         } catch (Exception e) {
             log.error("Failed to execute insert batch", e);
             return false;
-        } finally {
-            DatabaseFactory.close(stmt);
         }
         return true;
     }
@@ -442,10 +410,7 @@ public class MySQL5InventoryDAO extends InventoryDAO {
             return true;
         }
 
-        PreparedStatement stmt = null;
-        try {
-            stmt = con.prepareStatement(UPDATE_QUERY);
-
+        try (PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             for (Item item : items) {
                 stmt.setLong(1, item.getItemCount());
                 stmt.setInt(2, item.getItemColor());
@@ -480,8 +445,6 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         } catch (Exception e) {
             log.error("Failed to execute update batch", e);
             return false;
-        } finally {
-            DatabaseFactory.close(stmt);
         }
         return true;
     }
@@ -492,9 +455,7 @@ public class MySQL5InventoryDAO extends InventoryDAO {
             return true;
         }
 
-        PreparedStatement stmt = null;
-        try {
-            stmt = con.prepareStatement(DELETE_QUERY);
+        try (PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             for (Item item : items) {
                 stmt.setInt(1, item.getObjectId());
                 stmt.addBatch();
@@ -505,8 +466,6 @@ public class MySQL5InventoryDAO extends InventoryDAO {
         } catch (Exception e) {
             log.error("Failed to execute delete batch", e);
             return false;
-        } finally {
-            DatabaseFactory.close(stmt);
         }
         return true;
     }
@@ -516,45 +475,34 @@ public class MySQL5InventoryDAO extends InventoryDAO {
      */
     @Override
     public boolean deletePlayerItems(final int playerId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_CLEAN_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(DELETE_CLEAN_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Error Player all items. PlayerObjId: " + playerId, e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return true;
     }
 
     @Override
     public void deleteAccountWH(final int accountId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_ACCOUNT_WH);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(DELETE_ACCOUNT_WH)) {
             stmt.setInt(1, accountId);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Error deleting all items from account WH. AccountId: " + accountId, e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public int[] getUsedIDs() {
-        PreparedStatement statement = DB.prepareStatement("SELECT item_unique_id FROM inventory",
-                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
-
-        try {
-            ResultSet rs = statement.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement statement = con.prepareStatement("SELECT item_unique_id FROM inventory",
+                     ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
+             ResultSet rs = statement.executeQuery()) {
             rs.last();
             int count = rs.getRow();
             rs.beforeFirst();
@@ -566,8 +514,6 @@ public class MySQL5InventoryDAO extends InventoryDAO {
             return ids;
         } catch (SQLException e) {
             log.error("Can't get list of id's from inventory table", e);
-        } finally {
-            DB.close(statement);
         }
 
         return new int[0];

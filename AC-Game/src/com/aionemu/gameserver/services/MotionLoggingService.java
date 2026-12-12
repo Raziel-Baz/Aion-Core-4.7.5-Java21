@@ -482,13 +482,10 @@ public class MotionLoggingService {
 
     //save to sql
     public void saveToSql() {
-        Connection con = null;
-
         final String INSERT_QUERY = "INSERT INTO skill_motions (motion_name, weapon_type, off_weapon_type, skill_id, attack_speed, race, gender, time) VALUES (?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE motion_name = ?";
 
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             for (Entry<String, MotionLog> entry : motionsMap.entrySet()) {
                 String motionName = entry.getKey();
                 // set motion_name
@@ -520,25 +517,17 @@ public class MotionLoggingService {
                     }
                 }
             }
-            stmt.close();
         } catch (SQLException e) {
             log.error("MotionLoggingService", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     //load from sql
     public void loadFromSql() {
-        Connection con = null;
-
         final String SELECT_QUERY = "SELECT * FROM skill_motions";
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
-
-            ResultSet resultSet = stmt.executeQuery();
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+             ResultSet resultSet = stmt.executeQuery()) {
             while (resultSet.next()) {
                 String motionName = resultSet.getString("motion_name");
                 WeaponType mainHandWeapon = WeaponType.valueOf(resultSet.getString("weapon_type"));
@@ -561,12 +550,8 @@ public class MotionLoggingService {
                     this.addTime(motionName, weapon, skillId, attackSpeed, race, gender, time);
                 }
             }
-            resultSet.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("MotionLoggingService", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
