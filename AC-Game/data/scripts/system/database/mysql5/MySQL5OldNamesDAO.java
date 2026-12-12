@@ -30,12 +30,14 @@
 package mysql5;
 
 import com.aionemu.commons.database.DB;
+import com.aionemu.commons.database.DatabaseFactory;
 import com.aionemu.commons.database.IUStH;
 import com.aionemu.gameserver.dao.MySQL5DAOUtils;
 import com.aionemu.gameserver.dao.OldNamesDAO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -50,18 +52,16 @@ public class MySQL5OldNamesDAO extends OldNamesDAO {
 
     @Override
     public boolean isOldName(final String name) {
-        PreparedStatement s = DB
-                .prepareStatement("SELECT count(player_id) as cnt FROM old_names WHERE ? = old_names.old_name");
-        try {
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement s = con.prepareStatement("SELECT count(player_id) as cnt FROM old_names WHERE ? = old_names.old_name")) {
             s.setString(1, name);
-            ResultSet rs = s.executeQuery();
-            rs.next();
-            return rs.getInt("cnt") > 0;
+            try (ResultSet rs = s.executeQuery()) {
+                rs.next();
+                return rs.getInt("cnt") > 0;
+            }
         } catch (SQLException e) {
             log.error("Can't check if name " + name + ", is used, returning possitive result", e);
             return true;
-        } finally {
-            DB.close(s);
         }
     }
 

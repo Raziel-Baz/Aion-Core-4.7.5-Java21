@@ -54,10 +54,8 @@ public class MySQL5HouseScriptsDAO extends HouseScriptsDAO {
 
     @Override
     public void addScript(int houseId, int position, String scriptXML) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, houseId);
             stmt.setInt(2, position);
             if (scriptXML == null) {
@@ -66,34 +64,26 @@ public class MySQL5HouseScriptsDAO extends HouseScriptsDAO {
                 stmt.setString(3, scriptXML);
             }
             stmt.executeUpdate();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not save script data for houseId: " + houseId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public PlayerScripts getPlayerScripts(int houseId) {
-        Connection con = null;
         PlayerScripts scripts = new PlayerScripts(houseId);
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, houseId);
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                int position = rset.getInt("index");
-                String scriptXML = rset.getString("script");
-                scripts.addScript(position, scriptXML);
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    int position = rset.getInt("index");
+                    String scriptXML = rset.getString("script");
+                    scripts.addScript(position, scriptXML);
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore script data for houseId: " + houseId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return scripts;
@@ -101,10 +91,8 @@ public class MySQL5HouseScriptsDAO extends HouseScriptsDAO {
 
     @Override
     public void updateScript(int houseId, int position, String scriptXML) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             if (scriptXML == null) {
                 stmt.setNull(1, Types.LONGNVARCHAR);
             } else {
@@ -113,28 +101,20 @@ public class MySQL5HouseScriptsDAO extends HouseScriptsDAO {
             stmt.setInt(2, houseId);
             stmt.setInt(3, position);
             stmt.executeUpdate();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not save script data for houseId: " + houseId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public void deleteScript(int houseId, int position) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             stmt.setInt(1, houseId);
             stmt.setInt(2, position);
             stmt.executeUpdate();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not delete script for houseId: " + houseId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 

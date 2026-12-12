@@ -78,12 +78,10 @@ public class MySQL5HouseBidsDAO extends HouseBidsDAO {
 
     @Override
     public Set<PlayerHouseBid> loadBids() {
-        Connection con = null;
         Set<PlayerHouseBid> results = new HashSet<PlayerHouseBid>();
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(LOAD_QUERY);
-            ResultSet rset = stmt.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(LOAD_QUERY);
+                ResultSet rset = stmt.executeQuery()) {
             while (rset.next()) {
                 int playerId = rset.getInt("player_id");
                 int houseId = rset.getInt("house_id");
@@ -92,69 +90,51 @@ public class MySQL5HouseBidsDAO extends HouseBidsDAO {
                 PlayerHouseBid bid = new PlayerHouseBid(playerId, houseId, bidOffer, time);
                 results.add(bid);
             }
-            stmt.close();
         } catch (Exception e) {
             log.error("Cannot read house bids", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return results;
     }
 
     @Override
     public boolean addBid(int playerId, int houseId, long bidOffer, Timestamp time) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, playerId);
             stmt.setInt(2, houseId);
             stmt.setLong(3, bidOffer);
             stmt.setTimestamp(4, time);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Cannot insert house bid", e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return true;
     }
 
     @Override
     public void changeBid(int playerId, int houseId, long newBidOffer, Timestamp time) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setLong(1, newBidOffer);
             stmt.setTimestamp(2, time);
             stmt.setInt(3, playerId);
             stmt.setInt(4, houseId);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Cannot update house bid", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
     }
 
     @Override
     public void deleteHouseBids(int houseId) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             stmt.setInt(1, houseId);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Cannot delete house bids", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
     }

@@ -46,7 +46,6 @@ import org.slf4j.LoggerFactory;
 
 import java.sql.*;
 import java.util.HashMap;
-import java.util.Map;
 
 /**
  * @author ViAl
@@ -61,36 +60,31 @@ public class MySQL5ChallengeTasksDAO extends ChallengeTasksDAO {
     @Override
     public Map<Integer, ChallengeTask> load(int ownerId, ChallengeType type) {
         Map<Integer, ChallengeTask> tasks = new ConcurrentHashMap<Integer, ChallengeTask>();
-        Connection conn = null;
-        try {
-            conn = DatabaseFactory.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(SELECT_QUERY);
+        try (Connection conn = DatabaseFactory.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, ownerId);
             stmt.setString(2, type.toString());
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                int taskId = rset.getInt("task_id");
-                int questId = rset.getInt("quest_id");
-                int completeCount = rset.getInt("complete_count");
-                Timestamp date = rset.getTimestamp("complete_time");
-                ChallengeQuestTemplate template = DataManager.CHALLENGE_DATA.getQuestByQuestId(questId);
-                ChallengeQuest quest = new ChallengeQuest(template, completeCount);
-                quest.setPersistentState(PersistentState.UPDATED);
-                if (!tasks.containsKey(taskId)) {
-                    Map<Integer, ChallengeQuest> quests = new HashMap<Integer, ChallengeQuest>(2);
-                    quests.put(quest.getQuestId(), quest);
-                    ChallengeTask task = new ChallengeTask(taskId, ownerId, quests, date);
-                    tasks.put(taskId, task);
-                } else {
-                    tasks.get(taskId).getQuests().put(questId, quest);
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    int taskId = rset.getInt("task_id");
+                    int questId = rset.getInt("quest_id");
+                    int completeCount = rset.getInt("complete_count");
+                    Timestamp date = rset.getTimestamp("complete_time");
+                    ChallengeQuestTemplate template = DataManager.CHALLENGE_DATA.getQuestByQuestId(questId);
+                    ChallengeQuest quest = new ChallengeQuest(template, completeCount);
+                    quest.setPersistentState(PersistentState.UPDATED);
+                    if (!tasks.containsKey(taskId)) {
+                        Map<Integer, ChallengeQuest> quests = new HashMap<Integer, ChallengeQuest>(2);
+                        quests.put(quest.getQuestId(), quest);
+                        ChallengeTask task = new ChallengeTask(taskId, ownerId, quests, date);
+                        tasks.put(taskId, task);
+                    } else {
+                        tasks.get(taskId).getQuests().put(questId, quest);
+                    }
                 }
             }
-            rset.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("Error while loading challenge task. " + e);
-        } finally {
-            DatabaseFactory.close(conn);
         }
         return tasks;
     }
@@ -110,10 +104,8 @@ public class MySQL5ChallengeTasksDAO extends ChallengeTasksDAO {
     }
 
     private void insertQuestEntry(ChallengeTask task, ChallengeQuest quest) {
-        Connection conn = null;
-        try {
-            conn = DatabaseFactory.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(INSERT_QUERY);
+        try (Connection conn = DatabaseFactory.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, task.getTaskId());
             stmt.setInt(2, quest.getQuestId());
             stmt.setInt(3, task.getOwnerId());
@@ -121,32 +113,24 @@ public class MySQL5ChallengeTasksDAO extends ChallengeTasksDAO {
             stmt.setInt(5, quest.getCompleteCount());
             stmt.setTimestamp(6, task.getCompleteTime());
             stmt.executeUpdate();
-            stmt.close();
             quest.setPersistentState(PersistentState.UPDATED);
         } catch (SQLException e) {
             log.error("Error while inserting challenge task. " + e);
-        } finally {
-            DatabaseFactory.close(conn);
         }
     }
 
     private void updateQuestEntry(ChallengeTask task, ChallengeQuest quest) {
-        Connection conn = null;
-        try {
-            conn = DatabaseFactory.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(UPDATE_QUERY);
+        try (Connection conn = DatabaseFactory.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(UPDATE_QUERY)) {
             stmt.setInt(1, quest.getCompleteCount());
             stmt.setTimestamp(2, task.getCompleteTime());
             stmt.setInt(3, task.getTaskId());
             stmt.setInt(4, quest.getQuestId());
             stmt.setInt(5, task.getOwnerId());
             stmt.executeUpdate();
-            stmt.close();
             quest.setPersistentState(PersistentState.UPDATED);
         } catch (SQLException e) {
             log.error("Error while updating challenge task. " + e);
-        } finally {
-            DatabaseFactory.close(conn);
         }
     }
 

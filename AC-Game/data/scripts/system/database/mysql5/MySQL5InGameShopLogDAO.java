@@ -51,10 +51,8 @@ public class MySQL5InGameShopLogDAO extends InGameShopLogDAO {
     @Override
     public void log(String transactionType, Timestamp transactionDate, String payerName, String payerAccountName, String receiverName,
                     int itemId, long itemCount, long itemPrice) {
-        Connection conn = null;
-        try {
-            conn = DatabaseFactory.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(INSERT_QUERY);
+        try (Connection conn = DatabaseFactory.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(INSERT_QUERY)) {
             stmt.setString(1, transactionType);
             stmt.setTimestamp(2, transactionDate);
             stmt.setString(3, payerName);
@@ -64,11 +62,8 @@ public class MySQL5InGameShopLogDAO extends InGameShopLogDAO {
             stmt.setLong(7, itemCount);
             stmt.setLong(8, itemPrice);
             stmt.executeUpdate();
-            stmt.close();
         } catch (SQLException e) {
             log.error("Error while inserting ingameshop log. " + e);
-        } finally {
-            DatabaseFactory.close(conn);
         }
     }
 

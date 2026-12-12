@@ -63,26 +63,23 @@ public class MySQL5FriendListDAO extends FriendListDAO {
     @Override
     public FriendList load(final Player player) {
         final List<Friend> friends = new ArrayList<Friend>();
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(LOAD_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+                PreparedStatement stmt = con.prepareStatement(LOAD_QUERY)) {
             stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-            PlayerDAO dao = DAOManager.getDAO(PlayerDAO.class);
-            while (rset.next()) {
-                int objId = rset.getInt("friend");
+            try (ResultSet rset = stmt.executeQuery()) {
+                PlayerDAO dao = DAOManager.getDAO(PlayerDAO.class);
+                while (rset.next()) {
+                    int objId = rset.getInt("friend");
 
-                PlayerCommonData pcd = dao.loadPlayerCommonData(objId);
-                if (pcd != null) {
-                    Friend friend = new Friend(pcd);
-                    friends.add(friend);
+                    PlayerCommonData pcd = dao.loadPlayerCommonData(objId);
+                    if (pcd != null) {
+                        Friend friend = new Friend(pcd);
+                        friends.add(friend);
+                    }
                 }
             }
         } catch (Exception e) {
             log.error("Could not restore QuestStateList data for player: " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return new FriendList(player, friends);
