@@ -60,60 +60,55 @@ public class MySQL5PlayerSettingsDAO extends PlayerSettingsDAO {
     public void loadSettings(final Player player) {
         final int playerId = player.getObjectId();
         final PlayerSettings playerSettings = new PlayerSettings();
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement statement = con.prepareStatement("SELECT * FROM player_settings WHERE player_id = ?");
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement statement = con.prepareStatement("SELECT * FROM player_settings WHERE player_id = ?")) {
             statement.setInt(1, playerId);
-            ResultSet resultSet = statement.executeQuery();
-            while (resultSet.next()) {
-                int type = resultSet.getInt("settings_type");
-                switch (type) {
-                    case 0:
-                        playerSettings.setUiSettings(resultSet.getBytes("settings"));
-                        break;
-                    case 1:
-                        playerSettings.setShortcuts(resultSet.getBytes("settings"));
-                        break;
-                    case 2:
-                        playerSettings.setHouseBuddies(resultSet.getBytes("settings"));
-                        break;
-                    case -1:
-                        // La columna settings es de tipo BLOB, pero se almacena como int en el código original
-                        // Para mantener compatibilidad, convertimos los bytes a int si es posible
-                        byte[] settingsBytes = resultSet.getBytes("settings");
-                        if (settingsBytes != null && settingsBytes.length == 4) {
-                            int displayValue = ((settingsBytes[0] & 0xFF) << 24) |
-                                               ((settingsBytes[1] & 0xFF) << 16) |
-                                               ((settingsBytes[2] & 0xFF) << 8) |
-                                               (settingsBytes[3] & 0xFF);
-                            playerSettings.setDisplay(displayValue);
-                        } else {
-                            playerSettings.setDisplay(0);
-                        }
-                        break;
-                    case -2:
-                        // La columna settings es de tipo BLOB, pero se almacena como int en el código original
-                        // Para mantener compatibilidad, convertimos los bytes a int si es posible
-                        byte[] denyBytes = resultSet.getBytes("settings");
-                        if (denyBytes != null && denyBytes.length == 4) {
-                            int denyValue = ((denyBytes[0] & 0xFF) << 24) |
-                                           ((denyBytes[1] & 0xFF) << 16) |
-                                           ((denyBytes[2] & 0xFF) << 8) |
-                                           (denyBytes[3] & 0xFF);
-                            playerSettings.setDeny(denyValue);
-                        } else {
-                            playerSettings.setDeny(0);
-                        }
-                        break;
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    int type = resultSet.getInt("settings_type");
+                    switch (type) {
+                        case 0:
+                            playerSettings.setUiSettings(resultSet.getBytes("settings"));
+                            break;
+                        case 1:
+                            playerSettings.setShortcuts(resultSet.getBytes("settings"));
+                            break;
+                        case 2:
+                            playerSettings.setHouseBuddies(resultSet.getBytes("settings"));
+                            break;
+                        case -1:
+                            // La columna settings es de tipo BLOB, pero se almacena como int en el código original
+                            // Para mantener compatibilidad, convertimos los bytes a int si es posible
+                            byte[] settingsBytes = resultSet.getBytes("settings");
+                            if (settingsBytes != null && settingsBytes.length == 4) {
+                                int displayValue = ((settingsBytes[0] & 0xFF) << 24) |
+                                                   ((settingsBytes[1] & 0xFF) << 16) |
+                                                   ((settingsBytes[2] & 0xFF) << 8) |
+                                                   (settingsBytes[3] & 0xFF);
+                                playerSettings.setDisplay(displayValue);
+                            } else {
+                                playerSettings.setDisplay(0);
+                            }
+                            break;
+                        case -2:
+                            // La columna settings es de tipo BLOB, pero se almacena como int en el código original
+                            // Para mantener compatibilidad, convertimos los bytes a int si es posible
+                            byte[] denyBytes = resultSet.getBytes("settings");
+                            if (denyBytes != null && denyBytes.length == 4) {
+                                int denyValue = ((denyBytes[0] & 0xFF) << 24) |
+                                               ((denyBytes[1] & 0xFF) << 16) |
+                                               ((denyBytes[2] & 0xFF) << 8) |
+                                               (denyBytes[3] & 0xFF);
+                                playerSettings.setDeny(denyValue);
+                            } else {
+                                playerSettings.setDeny(0);
+                            }
+                            break;
+                    }
                 }
             }
-            resultSet.close();
-            statement.close();
         } catch (Exception e) {
             log.error("Could not restore PlayerSettings data for player " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         playerSettings.setPersistentState(PersistentState.UPDATED);
         player.setPlayerSettings(playerSettings);

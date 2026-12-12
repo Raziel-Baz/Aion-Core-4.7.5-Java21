@@ -57,11 +57,9 @@ public class MySQL5inGameShopDAO extends InGameShopDAO {
     @Override
     public Map<Byte, List<IGItem>> loadInGameShopItems() {
         Map<Byte, List<IGItem>> items = new LinkedHashMap<Byte, List<IGItem>>();
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
-            ResultSet rset = stmt.executeQuery();
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+             ResultSet rset = stmt.executeQuery()) {
             while (rset.next()) {
                 byte category = rset.getByte("category");
                 byte subCategory = rset.getByte("sub_category");
@@ -85,33 +83,24 @@ public class MySQL5inGameShopDAO extends InGameShopDAO {
                 items.get(category).add(new IGItem(objectId, itemId, itemCount, itemPrice,
                         category, subCategory, list, salesRanking, itemType, gift, titleDescription, description));
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore inGameShop data for all from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return items;
     }
 
     @Override
     public boolean deleteIngameShopItem(int itemId, byte category, byte subCategory, int list) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(DELETE_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(DELETE_QUERY)) {
             stmt.setInt(1, itemId);
             stmt.setInt(2, category);
             stmt.setInt(3, subCategory);
             stmt.setInt(4, list);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Error delete ingameshopItem: " + itemId, e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
         return true;
     }
@@ -119,13 +108,10 @@ public class MySQL5inGameShopDAO extends InGameShopDAO {
     @Override
     public void saveIngameShopItem(int objectId, int itemId, long itemCount, long itemPrice, byte category, byte subCategory, int list, int salesRanking,
                                    byte itemType, byte gift, String titleDescription, String description) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con
-                    .prepareStatement("INSERT INTO ingameshop(object_id, item_id, item_count, item_price, category, sub_category, list, sales_ranking, item_type, gift, title_description, description)"
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con
+                     .prepareStatement("INSERT INTO ingameshop(object_id, item_id, item_count, item_price, category, sub_category, list, sales_ranking, item_type, gift, title_description, description)"
+                             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
             stmt.setInt(1, objectId);
             stmt.setInt(2, itemId);
             stmt.setLong(3, itemCount);
@@ -139,29 +125,21 @@ public class MySQL5inGameShopDAO extends InGameShopDAO {
             stmt.setString(11, titleDescription);
             stmt.setString(12, description);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Error saving Item: " + objectId, e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public boolean increaseSales(int object, int current) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_SALES_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(UPDATE_SALES_QUERY)) {
             stmt.setInt(1, current);
             stmt.setInt(2, object);
             stmt.execute();
-            stmt.close();
         } catch (Exception e) {
             log.error("Error increaseSales Item: " + object, e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return true;

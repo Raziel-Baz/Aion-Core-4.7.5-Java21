@@ -54,33 +54,23 @@ public class MySQL5PlayerPasskeyDAO extends PlayerPasskeyDAO {
 
     @Override
     public void insertPlayerPasskey(int accountId, String passkey) {
-        Connection con = null;
-
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(INSERT_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(INSERT_QUERY)) {
             stmt.setInt(1, accountId);
             stmt.setString(2, passkey);
 
             stmt.execute();
-            stmt.close();
         } catch (SQLException e) {
             log.error("Error saving PlayerPasskey. accountId: " + accountId, e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
     @Override
     public boolean updatePlayerPasskey(int accountId, String oldPasskey, String newPasskey) {
         boolean result = false;
-        Connection con = null;
 
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(UPDATE_QUERY)) {
             stmt.setString(1, newPasskey);
             stmt.setInt(2, accountId);
             stmt.setString(3, oldPasskey);
@@ -88,11 +78,8 @@ public class MySQL5PlayerPasskeyDAO extends PlayerPasskeyDAO {
             if (stmt.executeUpdate() > 0) {
                 result = true;
             }
-            stmt.close();
         } catch (SQLException e) {
             log.error("Error updating PlayerPasskey. accountId: " + accountId, e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return result;
@@ -101,23 +88,17 @@ public class MySQL5PlayerPasskeyDAO extends PlayerPasskeyDAO {
     @Override
     public boolean updateForcePlayerPasskey(int accountId, String newPasskey) {
         boolean result = false;
-        Connection con = null;
 
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(UPDATE_FORCE_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(UPDATE_FORCE_QUERY)) {
             stmt.setString(1, newPasskey);
             stmt.setInt(2, accountId);
 
             if (stmt.executeUpdate() > 0) {
                 result = true;
             }
-            stmt.close();
         } catch (SQLException e) {
             log.error("Error updaing PlayerPasskey. accountId: " + accountId, e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return result;
@@ -126,29 +107,22 @@ public class MySQL5PlayerPasskeyDAO extends PlayerPasskeyDAO {
     @Override
     public boolean checkPlayerPasskey(int accountId, String passkey) {
         boolean passkeyChecked = false;
-        Connection con = null;
 
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(CHECK_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(CHECK_QUERY)) {
             stmt.setInt(1, accountId);
             stmt.setString(2, passkey);
 
-            ResultSet rset = stmt.executeQuery();
-            if (rset.next()) {
-                if (rset.getInt("cnt") == 1) {
-                    passkeyChecked = true;
+            try (ResultSet rset = stmt.executeQuery()) {
+                if (rset.next()) {
+                    if (rset.getInt("cnt") == 1) {
+                        passkeyChecked = true;
+                    }
                 }
             }
-
-            rset.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("Error loading PlayerPasskey. accountId: " + accountId, e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return passkeyChecked;
@@ -157,28 +131,21 @@ public class MySQL5PlayerPasskeyDAO extends PlayerPasskeyDAO {
     @Override
     public boolean existCheckPlayerPasskey(int accountId) {
         boolean existPasskeyChecked = false;
-        Connection con = null;
 
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(EXIST_CHECK_QUERY);
-
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(EXIST_CHECK_QUERY)) {
             stmt.setInt(1, accountId);
 
-            ResultSet rset = stmt.executeQuery();
-            if (rset.next()) {
-                if (rset.getInt("cnt") == 1) {
-                    existPasskeyChecked = true;
+            try (ResultSet rset = stmt.executeQuery()) {
+                if (rset.next()) {
+                    if (rset.getInt("cnt") == 1) {
+                        existPasskeyChecked = true;
+                    }
                 }
             }
-
-            rset.close();
-            stmt.close();
         } catch (SQLException e) {
             log.error("Error loading PlayerPasskey. accountId: " + accountId, e);
             return false;
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         return existPasskeyChecked;

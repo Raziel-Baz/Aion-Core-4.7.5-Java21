@@ -129,48 +129,36 @@ public class MySQL5PlayerLoginRewardDAO extends PlayerLoginRewardDAO {
 	 */
 	@Override
 	public int getLoginCountByObjAndActivatedEventId(final int obj, final int activated_id) {
-		Connection con = null;
 		int loginCount = 0;
-		try {
-			con = DatabaseFactory.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT `login_count` FROM `player_login_reward` WHERE `player_id` = ? AND `activated_id` = ?");
+		try (Connection con = DatabaseFactory.getConnection();
+			PreparedStatement s = con.prepareStatement("SELECT `login_count` FROM `player_login_reward` WHERE `player_id` = ? AND `activated_id` = ?")) {
 			s.setInt(1, obj);
 			s.setInt(2, activated_id);
-			ResultSet rs = s.executeQuery();
-			rs.next();
-			loginCount = rs.getInt("login_count");
-			rs.close();
-			s.close();
+			try (ResultSet rs = s.executeQuery()) {
+				rs.next();
+				loginCount = rs.getInt("login_count");
+			}
 		}
 		catch (@SuppressWarnings("unused") Exception e) {
 			return 0;
-		}
-		finally {
-			DatabaseFactory.close(con);
 		}
 		return loginCount;
 	}
 
 	@Override
 	public Timestamp getNextLoginCountbyObjAndActivatedEventId(final int obj, final int activated_id) {
-		Connection con = null;
 		Timestamp nextLoginCount;
-		try {
-			con = DatabaseFactory.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT `next_login_count` FROM `player_login_reward` WHERE `player_id` = ? AND `activated_id` = ?");
+		try (Connection con = DatabaseFactory.getConnection();
+			PreparedStatement s = con.prepareStatement("SELECT `next_login_count` FROM `player_login_reward` WHERE `player_id` = ? AND `activated_id` = ?")) {
 			s.setInt(1, obj);
 			s.setInt(2, activated_id);
-			ResultSet rs = s.executeQuery();
-			rs.next();
-			nextLoginCount = rs.getTimestamp("next_login_count");
-			rs.close();
-			s.close();
+			try (ResultSet rs = s.executeQuery()) {
+				rs.next();
+				nextLoginCount = rs.getTimestamp("next_login_count");
+			}
 		}
 		catch (@SuppressWarnings("unused") Exception e) {
 			return null;
-		}
-		finally {
-			DatabaseFactory.close(con);
 		}
 		return nextLoginCount;
 	}
