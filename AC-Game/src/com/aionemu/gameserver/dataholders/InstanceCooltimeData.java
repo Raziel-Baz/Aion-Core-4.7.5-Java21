@@ -35,7 +35,7 @@ import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.templates.InstanceCooltime;
 import com.aionemu.gameserver.services.instance.InstanceService;
 import java.util.LinkedHashMap;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.XmlAccessType;
@@ -101,13 +101,13 @@ public class InstanceCooltimeData {
         if (clt != null) {
             instanceCoolTime = clt.getEntCoolTime();
             if (clt.getCoolTimeType().isDaily()) {
-                DateTime now = DateTime.now();
-                DateTime repeatDate = new DateTime(now.getYear(), now.getMonthOfYear(), now.getDayOfMonth(), (int) (instanceCoolTime / 100), 0, 0);
+                ZonedDateTime now = ZonedDateTime.now();
+                ZonedDateTime repeatDate = ZonedDateTime.of(now.getYear(), now.getMonthValue(), now.getDayOfMonth(), (int) (instanceCoolTime / 100), 0, 0, 0, now.getZone());
                 if (now.isAfter(repeatDate)) {
                     repeatDate = repeatDate.plusHours(24);
-                    instanceCoolTime = repeatDate.getMillis();
+                    instanceCoolTime = repeatDate.toInstant().toEpochMilli();
                 } else {
-                    instanceCoolTime = repeatDate.getMillis();
+                    instanceCoolTime = repeatDate.toInstant().toEpochMilli();
                 }
             } else if (clt.getCoolTimeType().isWeekly()) {
                 String[] days = clt.getTypeValue().split(",");
@@ -153,9 +153,9 @@ public class InstanceCooltimeData {
      return instanceCoolTime;*/
     //}
     private long getUpdateHours(String[] days, int hour) {
-        DateTime now = DateTime.now();
-        DateTime repeatDate = new DateTime(now.getYear(), now.getMonthOfYear(), now.getDayOfMonth(), hour, 0, 0);
-        int curentDay = now.getDayOfWeek();
+        ZonedDateTime now = ZonedDateTime.now();
+        ZonedDateTime repeatDate = ZonedDateTime.of(now.getYear(), now.getMonthValue(), now.getDayOfMonth(), hour, 0, 0, 0, now.getZone());
+        int curentDay = now.getDayOfWeek().getValue();
         for (String name : days) {
             int day = getDay(name);
             if (day < curentDay) {
@@ -163,14 +163,14 @@ public class InstanceCooltimeData {
             }
             if (day == curentDay) {
                 if (now.isBefore(repeatDate)) {
-                    return repeatDate.getMillis();
+                    return repeatDate.toInstant().toEpochMilli();
                 }
             } else {
                 repeatDate = repeatDate.plusDays(day - curentDay);
-                return repeatDate.getMillis();
+                return repeatDate.toInstant().toEpochMilli();
             }
         }
-        return repeatDate.plusDays((7 - curentDay) + getDay(days[0])).getMillis();
+        return repeatDate.plusDays((7 - curentDay) + getDay(days[0])).toInstant().toEpochMilli();
     }
 
     private int getDay(String day) {

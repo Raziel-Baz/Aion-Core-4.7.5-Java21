@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Future;
 
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -402,8 +402,8 @@ public final class QuestService {
     }
 
     private static Timestamp countNextRepeatTime(Player player, QuestTemplate template) {
-        DateTime now = DateTime.now();
-        DateTime repeatDate = new DateTime(now.getYear(), now.getMonthOfYear(), now.getDayOfMonth(), 9, 0, 0);
+        ZonedDateTime now = ZonedDateTime.now();
+        ZonedDateTime repeatDate = ZonedDateTime.of(now.getYear(), now.getMonthValue(), now.getDayOfMonth(), 9, 0, 0, 0, now.getZone());
         if (template.isDaily()) {
             if (now.isAfter(repeatDate)) {
                 repeatDate = repeatDate.plusHours(24);
@@ -413,7 +413,7 @@ public final class QuestService {
             int daysToAdd = 7;
             int startDay = 7;
             for (QuestRepeatCycle weekDay : template.getRepeatCycle()) {
-                int diff = weekDay.getDay() - repeatDate.getDayOfWeek();
+                int diff = weekDay.getDay() - repeatDate.getDayOfWeek().getValue();
                 if (diff > 0 && diff < daysToAdd) {
                     daysToAdd = diff;
                 }
@@ -424,12 +424,12 @@ public final class QuestService {
             if (startDay == daysToAdd) {
                 daysToAdd = 7;
             } else if (daysToAdd == 7 && startDay < 7) {
-                daysToAdd = 7 - repeatDate.getDayOfWeek() + startDay;
+                daysToAdd = 7 - repeatDate.getDayOfWeek().getValue() + startDay;
             }
             repeatDate = repeatDate.plusDays(daysToAdd);
             PacketSendUtility.sendPacket(player, new SM_SYSTEM_MESSAGE(1400857, new DescriptionId(1800667), "9"));
         }
-        return new Timestamp(repeatDate.getMillis());
+        return new Timestamp(repeatDate.toInstant().toEpochMilli());
     }
 
     /**

@@ -37,7 +37,9 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.concurrent.Future;
 
-import org.joda.time.DateTime;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -157,11 +159,11 @@ public class EventService {
 
                 if (qs != null) {
                     if (qs.getCompleteTime() != null || status == QuestStatus.COMPLETE) {
-                        DateTime completed = null;
+                        ZonedDateTime completed;
                         if (qs.getCompleteTime() == null) {
-                            completed = new DateTime(0);
+                            completed = ZonedDateTime.ofInstant(Instant.EPOCH, ZoneId.systemDefault());
                         } else {
-                            completed = new DateTime(qs.getCompleteTime().getTime());
+                            completed = ZonedDateTime.ofInstant(Instant.ofEpochMilli(qs.getCompleteTime().getTime()), ZoneId.systemDefault());
                         }
 
                         if (templateMap.containsKey(questId)) {

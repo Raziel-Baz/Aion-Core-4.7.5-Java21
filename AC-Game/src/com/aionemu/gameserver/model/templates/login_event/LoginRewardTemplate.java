@@ -37,7 +37,7 @@ import javax.xml.bind.annotation.XmlSchemaType;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.datatype.XMLGregorianCalendar;
 
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 import com.aionemu.gameserver.utils.gametime.DateTimeUtil;
 
@@ -83,11 +83,11 @@ public class LoginRewardTemplate
 		return active;
 	}
 	
-	public DateTime getStartDate() {
+	public ZonedDateTime getStartDate() {
 		return DateTimeUtil.getDateTime(startDate.toGregorianCalendar());
 	}
 	
-	public DateTime getEndDate() {
+	public ZonedDateTime getEndDate() {
 		return DateTimeUtil.getDateTime(endDate.toGregorianCalendar());
 	}
 	
@@ -108,7 +108,8 @@ public class LoginRewardTemplate
 	}
 	
 	public boolean isActive() {
-		return getStartDate().isBeforeNow() && getEndDate().isAfterNow();
+		ZonedDateTime now = ZonedDateTime.now();
+		return getStartDate().isBefore(now) && getEndDate().isAfter(now);
 	}
 	
 	public boolean isExpired() {

@@ -39,7 +39,7 @@ import com.aionemu.gameserver.services.SiegeService;
 import com.aionemu.gameserver.services.mail.SystemMailService;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldMapInstance;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 import java.util.List;
 
@@ -98,8 +98,8 @@ public class RvrBossAI2 extends AggressiveNpcAI2 {
 
     private void performPartecipationReward() {
         if ((int) getPosition().getMapId() == 600010000) {
-            DateTime now = DateTime.now();
-            int hour = now.getHourOfDay();
+            ZonedDateTime now = ZonedDateTime.now();
+            int hour = now.getHour();
             if (hour >= 19 && hour <= 23) {
                 List<Player> eventPlayerList = SiegeService.getInstance().getRvrPlayersOnEvent();
                 for (Player rewardedPlayer : eventPlayerList) {

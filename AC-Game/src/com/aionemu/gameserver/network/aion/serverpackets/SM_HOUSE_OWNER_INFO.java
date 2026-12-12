@@ -31,7 +31,7 @@ package com.aionemu.gameserver.network.aion.serverpackets;
 
 import java.sql.Timestamp;
 
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.gameobjects.player.PlayerHouseOwnerFlags;
@@ -93,7 +93,7 @@ public class SM_HOUSE_OWNER_INFO extends AionServerPacket {
                 writeC(0);
             } else {
                 int weeks = (int) (Math.round(diff / MaintenanceTask.getInstance().getPeriod()));
-                if (DateTime.now().getDayOfWeek() != 7) // Hack for auction Day, client counts sunday to new week
+                if (ZonedDateTime.now().getDayOfWeek().getValue() != 7) // Hack for auction Day, client counts sunday to new week
                 {
                     weeks++;
                 }

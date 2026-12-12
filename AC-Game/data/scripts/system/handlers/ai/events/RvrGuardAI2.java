@@ -35,7 +35,7 @@ import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.services.SiegeService;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 /**
  * @author Bobobear
@@ -48,8 +48,8 @@ public class RvrGuardAI2 extends AggressiveNpcAI2 {
         super.handleAttack(creature);
         //add player to event list for additional reward
         if (creature instanceof Player && (int) getPosition().getMapId() == 600010000) {
-            DateTime now = DateTime.now();
-            int hour = now.getHourOfDay();
+            ZonedDateTime now = ZonedDateTime.now();
+            int hour = now.getHour();
             if (hour >= 19 && hour <= 23) {
                 Npc bossAsmo = getPosition().getWorldMapInstance().getNpc(220948);
                 Npc bossElyos = getPosition().getWorldMapInstance().getNpc(220949);

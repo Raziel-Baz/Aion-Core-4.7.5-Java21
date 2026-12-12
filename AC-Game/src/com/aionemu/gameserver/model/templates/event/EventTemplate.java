@@ -44,7 +44,7 @@ import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.utils.gametime.DateTimeUtil;
 import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.knownlist.Visitor;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -97,11 +97,11 @@ public class EventTemplate {
         return eventDrops;
     }
 
-    public DateTime getStartDate() {
+    public ZonedDateTime getStartDate() {
         return DateTimeUtil.getDateTime(startDate.toGregorianCalendar());
     }
 
-    public DateTime getEndDate() {
+    public ZonedDateTime getEndDate() {
         return DateTimeUtil.getDateTime(endDate.toGregorianCalendar());
     }
 
@@ -120,7 +120,8 @@ public class EventTemplate {
     }
 
     public boolean isActive() {
-        return getStartDate().isBeforeNow() && getEndDate().isAfterNow();
+        ZonedDateTime now = ZonedDateTime.now();
+        return getStartDate().isBefore(now) && getEndDate().isAfter(now);
     }
 
     public boolean isExpired() {

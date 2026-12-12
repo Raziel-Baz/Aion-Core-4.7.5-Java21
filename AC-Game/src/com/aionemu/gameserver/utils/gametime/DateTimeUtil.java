@@ -29,10 +29,13 @@
  */
 package com.aionemu.gameserver.utils.gametime;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.GregorianCalendar;
 
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,13 +48,17 @@ public final class DateTimeUtil {
 
     static Logger log = LoggerFactory.getLogger(DateTimeUtil.class);
     private static boolean canApplyZoneChange = false;
+    private static ZoneId configuredZone = null;
 
     public static void init() {
         try {
             if (!GSConfig.TIME_ZONE_ID.isEmpty()) {
                 // just check the validity on start (if invalid zone specified in the switch, default id used)
-                DateTimeZone.forID(System.getProperty("Duser.timezone"));
-                DateTimeZone.forID(GSConfig.TIME_ZONE_ID);
+                String userTimezone = System.getProperty("user.timezone");
+                if (userTimezone != null && !userTimezone.isEmpty()) {
+                    ZoneId.of(userTimezone);
+                }
+                configuredZone = ZoneId.of(GSConfig.TIME_ZONE_ID);
                 canApplyZoneChange = true;
             }
         } catch (Throwable e) {
@@ -62,34 +69,39 @@ public final class DateTimeUtil {
     }
 
     // Get now date and time
-    public static DateTime getDateTime() {
-        DateTime dt = new DateTime();
+    public static ZonedDateTime getDateTime() {
+        ZonedDateTime dt = ZonedDateTime.now();
         if (canApplyZoneChange) {
-            return dt.withZoneRetainFields(DateTimeZone.forID(GSConfig.TIME_ZONE_ID));
+            return dt.withZoneSameLocal(configuredZone);
         }
         return dt;
     }
 
-    public static DateTime getDateTime(String isoDateTime) {
-        DateTime dt = new DateTime(isoDateTime);
+    public static ZonedDateTime getDateTime(String isoDateTime) {
+        ZonedDateTime dt;
+        try {
+            dt = ZonedDateTime.parse(isoDateTime);
+        } catch (DateTimeParseException e) {
+            dt = LocalDateTime.parse(isoDateTime).atZone(ZoneId.systemDefault());
+        }
         if (canApplyZoneChange) {
-            return dt.withZoneRetainFields(DateTimeZone.forID(GSConfig.TIME_ZONE_ID));
+            return dt.withZoneSameLocal(configuredZone);
         }
         return dt;
     }
 
-    public static DateTime getDateTime(GregorianCalendar calendar) {
-        DateTime dt = new DateTime(calendar);
+    public static ZonedDateTime getDateTime(GregorianCalendar calendar) {
+        ZonedDateTime dt = calendar.toZonedDateTime();
         if (canApplyZoneChange) {
-            return dt.withZoneRetainFields(DateTimeZone.forID(GSConfig.TIME_ZONE_ID));
+            return dt.withZoneSameLocal(configuredZone);
         }
         return dt;
     }
 
-    public static DateTime getDateTime(long millisSinceSeventies) {
-        DateTime dt = new DateTime(millisSinceSeventies);
+    public static ZonedDateTime getDateTime(long millisSinceSeventies) {
+        ZonedDateTime dt = ZonedDateTime.ofInstant(Instant.ofEpochMilli(millisSinceSeventies), ZoneId.systemDefault());
         if (canApplyZoneChange) {
-            return dt.withZoneRetainFields(DateTimeZone.forID(GSConfig.TIME_ZONE_ID));
+            return dt.withZoneSameLocal(configuredZone);
         }
         return dt;
     }

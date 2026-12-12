@@ -40,7 +40,10 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.joda.time.DateTime;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.Date;
 import org.quartz.CronExpression;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -473,20 +476,20 @@ public class HousingBidService extends AbstractCronTask {
     }
 
     public boolean isBiddingAllowed() {
-        DateTime now = DateTime.now();
-        DateTime auctionEnd = new DateTime(((long) getRunTime() + timeProlonged * 60) * 1000);
-        if (now.getDayOfWeek() == auctionEnd.getDayOfWeek() && auctionEnd.minusDays(1).isAfterNow()) {
+        ZonedDateTime now = ZonedDateTime.now();
+        ZonedDateTime auctionEnd = ZonedDateTime.ofInstant(Instant.ofEpochMilli(((long) getRunTime() + timeProlonged * 60) * 1000), ZoneId.systemDefault());
+        if (now.getDayOfWeek() == auctionEnd.getDayOfWeek() && auctionEnd.minusDays(1).isAfter(now)) {
             return false;
         }
         return true;
     }
 
     public boolean isRegisteringAllowed() {
-        DateTime now = DateTime.now();
-        DateTime registerEnd = new DateTime(registerDateExpr.getTimeAfter(now.toDate()));
-        DateTime auctionEnd = new DateTime(((long) getRunTime() + timeProlonged * 60) * 1000);
-        if ((now.getDayOfWeek() == registerEnd.getDayOfWeek() && now.getHourOfDay() >= registerEnd.getHourOfDay())
-                || (now.getDayOfWeek() == auctionEnd.getDayOfWeek() && now.getHourOfDay() <= auctionEnd.getHourOfDay())) {
+        ZonedDateTime now = ZonedDateTime.now();
+        ZonedDateTime registerEnd = ZonedDateTime.ofInstant(registerDateExpr.getTimeAfter(Date.from(now.toInstant())).toInstant(), ZoneId.systemDefault());
+        ZonedDateTime auctionEnd = ZonedDateTime.ofInstant(Instant.ofEpochMilli(((long) getRunTime() + timeProlonged * 60) * 1000), ZoneId.systemDefault());
+        if ((now.getDayOfWeek() == registerEnd.getDayOfWeek() && now.getHour() >= registerEnd.getHour())
+                || (now.getDayOfWeek() == auctionEnd.getDayOfWeek() && now.getHour() <= auctionEnd.getHour())) {
             return false;
         }
         return true;
@@ -514,7 +517,7 @@ public class HousingBidService extends AbstractCronTask {
                 winnerHouse.setSellStarted(new Timestamp(getAuctionStartTime()));
                 obtainedHouse.setStatus(HouseStatus.INACTIVE);
                 result = AuctionResult.GRACE_START;
-                time = new DateTime(getRunTime() * 1000L).plusWeeks(2).getMillis();
+                time = ZonedDateTime.ofInstant(Instant.ofEpochMilli(getRunTime() * 1000L), ZoneId.systemDefault()).plusWeeks(2).toInstant().toEpochMilli();
             }
         }
 

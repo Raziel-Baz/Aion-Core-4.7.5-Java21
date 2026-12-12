@@ -46,7 +46,8 @@ import com.aionemu.gameserver.taskmanager.AbstractCronTask;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.World;
 import java.util.ArrayList;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -152,9 +153,9 @@ public class MaintenanceTask extends AbstractCronTask {
         }
 
         // Get times based on configuration values
-        DateTime now = new DateTime();
-        DateTime previousRun = now.minus(getPeriod()); // usually week ago
-        DateTime beforePreviousRun = previousRun.minus(getPeriod()); // usually two weeks ago
+        ZonedDateTime now = ZonedDateTime.now();
+        ZonedDateTime previousRun = now.minus(getPeriod(), ChronoUnit.MILLIS); // usually week ago
+        ZonedDateTime beforePreviousRun = previousRun.minus(getPeriod(), ChronoUnit.MILLIS); // usually two weeks ago
 
         for (House house : maintainedHouses) {
             if (house.isFeePaid()) {
@@ -179,20 +180,20 @@ public class MaintenanceTask extends AbstractCronTask {
                 continue;
             }
 
-            if (payTime <= beforePreviousRun.getMillis()) {
-                DateTime plusDay = beforePreviousRun.minusDays(1);
-                if (payTime <= plusDay.getMillis()) {
+            if (payTime <= beforePreviousRun.toInstant().toEpochMilli()) {
+                ZonedDateTime plusDay = beforePreviousRun.minusDays(1);
+                if (payTime <= plusDay.toInstant().toEpochMilli()) {
                     // player didn't pay after the second warning and one day passed
-                    impoundTime = now.getMillis();
+                    impoundTime = now.toInstant().toEpochMilli();
                     warnCount = 3;
                     putHouseToAuction(house, pcd);
                 } else {
-                    impoundTime = now.plusDays(1).getMillis();
+                    impoundTime = now.plusDays(1).toInstant().toEpochMilli();
                     warnCount = 2;
                 }
-            } else if (payTime <= previousRun.getMillis()) {
+            } else if (payTime <= previousRun.toInstant().toEpochMilli()) {
                 // player did't pay 1 period
-                impoundTime = now.plus(getPeriod()).plusDays(1).getMillis();
+                impoundTime = now.plus(getPeriod(), ChronoUnit.MILLIS).plusDays(1).toInstant().toEpochMilli();
                 warnCount = 1;
             } else {
                 continue; // should not happen

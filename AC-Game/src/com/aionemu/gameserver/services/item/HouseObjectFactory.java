@@ -30,7 +30,7 @@
 package com.aionemu.gameserver.services.item;
 
 import org.apache.commons.lang.IncompleteArgumentException;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.gameobjects.ChairObject;
@@ -106,7 +106,7 @@ public final class HouseObjectFactory {
         int objectTemplateId = action.getTemplateId();
         HouseObject<?> obj = createNew(house, IDFactory.getInstance().nextId(), objectTemplateId);
         if (obj.getObjectTemplate().getUseDays() > 0) {
-            int expireEnd = (int) (DateTime.now().plusDays(obj.getObjectTemplate().getUseDays()).getMillis() / 1000);
+            int expireEnd = (int) (ZonedDateTime.now().plusDays(obj.getObjectTemplate().getUseDays()).toInstant().toEpochMilli() / 1000);
             obj.setExpireTime(expireEnd);
         }
         return obj;

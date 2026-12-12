@@ -38,7 +38,7 @@ import com.aionemu.gameserver.questEngine.QuestEngine;
 import com.aionemu.gameserver.questEngine.model.QuestEnv;
 import com.aionemu.gameserver.skillengine.SkillEngine;
 import com.aionemu.gameserver.utils.PacketSendUtility;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 /**
  * @author xTz, modified bobobear
@@ -114,8 +114,8 @@ public class CodeRedNurserAI2 extends GeneralNpcAI2 {
 
     @Override
     protected void handleSpawned() {
-        DateTime now = DateTime.now();
-        int currentDay = now.getDayOfWeek();
+        ZonedDateTime now = ZonedDateTime.now();
+        int currentDay = now.getDayOfWeek().getValue();
         switch (getNpcId()) {
             case 831435: //Jorpine (MON-THU)
             case 831436: //Yennu (MON-THU)

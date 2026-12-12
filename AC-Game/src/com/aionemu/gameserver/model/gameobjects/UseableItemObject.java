@@ -46,7 +46,7 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_USE_OBJECT;
 import com.aionemu.gameserver.services.item.ItemService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -262,12 +262,12 @@ public class UseableItemObject extends HouseObject<HousingUseableItem> {
                         selfDestroy(player, SM_SYSTEM_MESSAGE.STR_MSG_HOUSING_OBJECT_DELETE_USE_COUNT_FINAL(getObjectTemplate().getNameId()));
                     } else {
                         Integer cd = myself.getObjectTemplate().getCd();
-                        DateTime repeatDate;
+                        ZonedDateTime repeatDate;
                         if (cd == null || cd == 0) {
                             // use once per day
-                            DateTime tomorrow = DateTime.now().plusDays(1);
-                            repeatDate = new DateTime(tomorrow.getYear(), tomorrow.getMonthOfYear(), tomorrow.getDayOfMonth(), 0, 0, 0);
-                            cd = (int) (repeatDate.getMillis() - DateTime.now().getMillis()) / 1000;
+                            ZonedDateTime tomorrow = ZonedDateTime.now().plusDays(1);
+                            repeatDate = ZonedDateTime.of(tomorrow.getYear(), tomorrow.getMonthValue(), tomorrow.getDayOfMonth(), 0, 0, 0, 0, tomorrow.getZone());
+                            cd = (int) (repeatDate.toInstant().toEpochMilli() - ZonedDateTime.now().toInstant().toEpochMilli()) / 1000;
                         }
                         player.getHouseObjectCooldownList().addHouseObjectCooldown(myself.getObjectId(), cd);
                     }

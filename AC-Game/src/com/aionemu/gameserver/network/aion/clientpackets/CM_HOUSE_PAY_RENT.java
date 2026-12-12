@@ -31,7 +31,9 @@ package com.aionemu.gameserver.network.aion.clientpackets;
 
 import java.sql.Timestamp;
 
-import org.joda.time.DateTime;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 import com.aionemu.gameserver.configs.main.HousingConfig;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
@@ -86,8 +88,8 @@ public class CM_HOUSE_PAY_RENT extends AionClientPacket {
             payTime += MaintenanceTask.getInstance().getPeriod();
         }
 
-        DateTime nextRun = new DateTime((long) MaintenanceTask.getInstance().getRunTime() * 1000);
-        if (nextRun.plusWeeks(4).isBefore(payTime)) { //client cap
+        ZonedDateTime nextRun = ZonedDateTime.ofInstant(Instant.ofEpochMilli((long) MaintenanceTask.getInstance().getRunTime() * 1000), ZoneId.systemDefault());
+        if (nextRun.plusWeeks(4).toInstant().toEpochMilli() < payTime) { //client cap
             return;
         }
 

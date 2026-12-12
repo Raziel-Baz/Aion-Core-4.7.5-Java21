@@ -38,7 +38,7 @@ import java.util.List;
 
 import java.util.LinkedHashMap;
 
-import org.joda.time.DateTime;
+import java.time.ZonedDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -159,21 +159,21 @@ public class LoginEventService {
 	}
 	
 	private static Timestamp autoAddTimeColumn() {
-		DateTime now = DateTime.now();
-		DateTime repeatDate = new DateTime(now.getYear(), now.getMonthOfYear(), now.getDayOfMonth(), 9, 0, 0);
+		ZonedDateTime now = ZonedDateTime.now();
+		ZonedDateTime repeatDate = ZonedDateTime.of(now.getYear(), now.getMonthValue(), now.getDayOfMonth(), 9, 0, 0, 0, now.getZone());
 		if (now.isAfter(repeatDate)) {
 			repeatDate = repeatDate.plusHours(24);
 		}
-		return new Timestamp(repeatDate.getMillis());
+		return new Timestamp(repeatDate.toInstant().toEpochMilli());
 	}
 	
 	private static Timestamp countNextRepeatTime() {
-		DateTime now = DateTime.now();
-		DateTime repeatDate = new DateTime(now.getYear(), now.getMonthOfYear(), now.getDayOfMonth(), 9, 0, 0);
+		ZonedDateTime now = ZonedDateTime.now();
+		ZonedDateTime repeatDate = ZonedDateTime.of(now.getYear(), now.getMonthValue(), now.getDayOfMonth(), 9, 0, 0, 0, now.getZone());
 		if (now.isAfter(repeatDate)) {
 			repeatDate = repeatDate.plusHours(24);
 		}
-		return new Timestamp(repeatDate.getMillis());
+		return new Timestamp(repeatDate.toInstant().toEpochMilli());
 	}
 	
 	private void checkEvents() {
