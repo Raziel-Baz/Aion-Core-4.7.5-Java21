@@ -87,55 +87,50 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
 
     @Override
     public void load(final Collection<Item> items) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             for (Item item : items) {
                 if (item.getItemTemplate().isArmor() || item.getItemTemplate().isWeapon()) {
                     stmt.setInt(1, item.getObjectId());
-                    ResultSet rset = stmt.executeQuery();
-                    while (rset.next()) {
-                        int itemId = rset.getInt("item_id");
-                        int slot = rset.getInt("slot");
-                        int stoneType = rset.getInt("category");
-                        switch (stoneType) {
-                            case 0:
-                                if (item.getSockets(false) <= item.getItemStonesSize()) {
-                                    log.warn("Manastone slots overloaded. ObjectId: " + item.getObjectId());
-                                    if (EnchantsConfig.CLEAN_STONE) {
-                                        deleteItemStone(con, item.getObjectId(), slot, stoneType);
+                    try (ResultSet rset = stmt.executeQuery()) {
+                        while (rset.next()) {
+                            int itemId = rset.getInt("item_id");
+                            int slot = rset.getInt("slot");
+                            int stoneType = rset.getInt("category");
+                            switch (stoneType) {
+                                case 0:
+                                    if (item.getSockets(false) <= item.getItemStonesSize()) {
+                                        log.warn("Manastone slots overloaded. ObjectId: " + item.getObjectId());
+                                        if (EnchantsConfig.CLEAN_STONE) {
+                                            deleteItemStone(con, item.getObjectId(), slot, stoneType);
+                                        }
+                                        continue;
                                     }
-                                    continue;
-                                }
-                                item.getItemStones().add(new ManaStone(item.getObjectId(), itemId, slot, PersistentState.UPDATED));
-                                break;
-                            case 1:
-                                item.setGodStone(new GodStone(item.getObjectId(), itemId, PersistentState.UPDATED));
-                                break;
-                            case 2:
-                                if (item.getSockets(true) <= item.getFusionStonesSize()) {
-                                    log.warn("Manastone slots overloaded. ObjectId: " + item.getObjectId());
-                                    if (EnchantsConfig.CLEAN_STONE) {
-                                        deleteItemStone(con, item.getObjectId(), slot, stoneType);
+                                    item.getItemStones().add(new ManaStone(item.getObjectId(), itemId, slot, PersistentState.UPDATED));
+                                    break;
+                                case 1:
+                                    item.setGodStone(new GodStone(item.getObjectId(), itemId, PersistentState.UPDATED));
+                                    break;
+                                case 2:
+                                    if (item.getSockets(true) <= item.getFusionStonesSize()) {
+                                        log.warn("Manastone slots overloaded. ObjectId: " + item.getObjectId());
+                                        if (EnchantsConfig.CLEAN_STONE) {
+                                            deleteItemStone(con, item.getObjectId(), slot, stoneType);
+                                        }
+                                        continue;
                                     }
-                                    continue;
-                                }
-                                item.getFusionStones().add(new ManaStone(item.getObjectId(), itemId, slot, PersistentState.UPDATED));
-                                break;
-                            case 3:
-                                item.setIdianStone(new IdianStone(itemId, PersistentState.UPDATE_REQUIRED, item, rset.getInt("polishNumber"), rset.getInt("polishCharge")));
-                                break;
+                                    item.getFusionStones().add(new ManaStone(item.getObjectId(), itemId, slot, PersistentState.UPDATED));
+                                    break;
+                                case 3:
+                                    item.setIdianStone(new IdianStone(itemId, PersistentState.UPDATE_REQUIRED, item, rset.getInt("polishNumber"), rset.getInt("polishCharge")));
+                                    break;
+                            }
                         }
                     }
-                    rset.close();
                 }
             }
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore ItemStoneList data from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
     }
 
@@ -198,19 +193,23 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
         Set<? extends ItemStone> stonesToDelete = Sets.filter(stones, itemStoneDeletedPredicate);
         Set<? extends ItemStone> stonesToUpdate = Sets.filter(stones, itemStoneUpdatePredicate);
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setAutoCommit(false);
-
-            deleteItemStones(con, stonesToDelete, ist);
-            addItemStones(con, stonesToAdd, ist);
-            updateItemStones(con, stonesToUpdate, ist);
-
+            try {
+                deleteItemStones(con, stonesToDelete, ist);
+                addItemStones(con, stonesToAdd, ist);
+                updateItemStones(con, stonesToUpdate, ist);
+            } finally {
+                try {
+                    if (!con.isClosed() && !con.getAutoCommit()) {
+                        con.setAutoCommit(true);
+                    }
+                } catch (SQLException e) {
+                    log.error("Failed to reset autoCommit while saving stones", e);
+                }
+            }
         } catch (SQLException e) {
             log.error("Can't save stones", e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         for (ItemStone is : stones) {
@@ -224,10 +223,7 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
             return;
         }
 
-        PreparedStatement st = null;
-        try {
-            st = con.prepareStatement(INSERT_QUERY);
-
+        try (PreparedStatement st = con.prepareStatement(INSERT_QUERY)) {
             for (ItemStone is : itemStones) {
                 st.setInt(1, is.getItemObjId());
                 st.setInt(2, is.getItemId());
@@ -249,8 +245,6 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Error occured while saving item stones", e);
-        } finally {
-            DatabaseFactory.close(st);
         }
     }
 
@@ -259,10 +253,7 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
             return;
         }
 
-        PreparedStatement st = null;
-        try {
-            st = con.prepareStatement(UPDATE_QUERY);
-
+        try (PreparedStatement st = con.prepareStatement(UPDATE_QUERY)) {
             for (ItemStone is : itemStones) {
                 st.setInt(1, is.getItemId());
                 st.setInt(2, is.getSlot());
@@ -283,8 +274,6 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Error occured while saving item stones", e);
-        } finally {
-            DatabaseFactory.close(st);
         }
     }
 
@@ -293,10 +282,7 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
             return;
         }
 
-        PreparedStatement st = null;
-        try {
-            st = con.prepareStatement(DELETE_QUERY);
-
+        try (PreparedStatement st = con.prepareStatement(DELETE_QUERY)) {
             // TODO: Shouldn't we update stone slot?
             for (ItemStone is : itemStones) {
                 st.setInt(1, is.getItemObjId());
@@ -309,24 +295,18 @@ public class MySQL5ItemStoneListDAO extends ItemStoneListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Error occured while saving item stones", e);
-        } finally {
-            DatabaseFactory.close(st);
         }
     }
 
     private void deleteItemStone(Connection con, int uid, int slot, int category) {
 
-        PreparedStatement st = null;
-        try {
-            st = con.prepareStatement(DELETE_QUERY);
+        try (PreparedStatement st = con.prepareStatement(DELETE_QUERY)) {
             st.setInt(1, uid);
             st.setInt(2, slot);
             st.setInt(3, category);
             st.execute();
         } catch (SQLException e) {
             log.error("Error occured while saving item stones", e);
-        } finally {
-            DatabaseFactory.close(st);
         }
     }
 

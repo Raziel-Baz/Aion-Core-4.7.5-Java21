@@ -101,29 +101,32 @@ public class MySQL5PlayerEffectsDAO extends PlayerEffectsDAO {
             return;
         }
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setAutoCommit(false);
-            ps = con.prepareStatement(INSERT_QUERY);
+            try (PreparedStatement ps = con.prepareStatement(INSERT_QUERY)) {
+                while (iterator.hasNext()) {
+                    Effect effect = iterator.next();
+                    ps.setInt(1, player.getObjectId());
+                    ps.setInt(2, effect.getSkillId());
+                    ps.setInt(3, effect.getSkillLevel());
+                    ps.setInt(4, effect.getRemainingTime());
+                    ps.setLong(5, effect.getEndTime());
+                    ps.addBatch();
+                }
 
-            while (iterator.hasNext()) {
-                Effect effect = iterator.next();
-                ps.setInt(1, player.getObjectId());
-                ps.setInt(2, effect.getSkillId());
-                ps.setInt(3, effect.getSkillLevel());
-                ps.setInt(4, effect.getRemainingTime());
-                ps.setLong(5, effect.getEndTime());
-                ps.addBatch();
+                ps.executeBatch();
+                con.commit();
+            } finally {
+                try {
+                    if (!con.isClosed() && !con.getAutoCommit()) {
+                        con.setAutoCommit(true);
+                    }
+                } catch (SQLException e) {
+                    log.error("Failed to reset autoCommit while saving effects of player " + player.getObjectId(), e);
+                }
             }
-
-            ps.executeBatch();
-            con.commit();
         } catch (SQLException e) {
             log.error("Exception while saving effects of player " + player.getObjectId(), e);
-        } finally {
-            DatabaseFactory.close(ps, con);
         }
     }
 

@@ -85,24 +85,19 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
     @Override
     public PlayerSkillList loadSkillList(int playerId) {
         List<PlayerSkillEntry> skills = new ArrayList<PlayerSkillEntry>();
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            PreparedStatement stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, playerId);
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                int id = rset.getInt("skill_id");
-                int lv = rset.getInt("skill_level");
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    int id = rset.getInt("skill_id");
+                    int lv = rset.getInt("skill_level");
 
-                skills.add(new PlayerSkillEntry(id, false, lv, PersistentState.UPDATED));
+                    skills.add(new PlayerSkillEntry(id, false, lv, PersistentState.UPDATED));
+                }
             }
-            rset.close();
-            stmt.close();
         } catch (Exception e) {
             log.error("Could not restore SkillList data for player: " + playerId + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
         return new PlayerSkillList(skills);
     }
@@ -121,19 +116,23 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
     }
 
     private void store(Player player, List<PlayerSkillEntry> skills) {
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setAutoCommit(false);
-
-            deleteSkills(con, player, skills);
-            addSkills(con, player, skills);
-            updateSkills(con, player, skills);
-
+            try {
+                deleteSkills(con, player, skills);
+                addSkills(con, player, skills);
+                updateSkills(con, player, skills);
+            } finally {
+                try {
+                    if (!con.isClosed() && !con.getAutoCommit()) {
+                        con.setAutoCommit(true);
+                    }
+                } catch (SQLException e) {
+                    log.error("Failed to reset autoCommit while saving SkillList for player " + player.getObjectId(), e);
+                }
+            }
         } catch (SQLException e) {
             log.error("Failed to open connection to database while saving SkillList for player " + player.getObjectId(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         for (PlayerSkillEntry skill : skills) {
@@ -148,10 +147,7 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             return;
         }
 
-        PreparedStatement ps = null;
-        try {
-            ps = con.prepareStatement(INSERT_QUERY);
-
+        try (PreparedStatement ps = con.prepareStatement(INSERT_QUERY)) {
             for (PlayerSkillEntry skill : skillsToInsert) {
                 ps.setInt(1, player.getObjectId());
                 ps.setInt(2, skill.getSkillId());
@@ -163,8 +159,6 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Can't add skills for player: " + player.getObjectId(), e);
-        } finally {
-            DatabaseFactory.close(ps);
         }
     }
 
@@ -175,10 +169,7 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             return;
         }
 
-        PreparedStatement ps = null;
-        try {
-            ps = con.prepareStatement(UPDATE_QUERY);
-
+        try (PreparedStatement ps = con.prepareStatement(UPDATE_QUERY)) {
             for (PlayerSkillEntry skill : skillsToUpdate) {
                 ps.setInt(1, skill.getSkillLevel());
                 ps.setInt(2, player.getObjectId());
@@ -190,8 +181,6 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Can't update skills for player: " + player.getObjectId(), e);
-        } finally {
-            DatabaseFactory.close(ps);
         }
     }
 
@@ -202,10 +191,7 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             return;
         }
 
-        PreparedStatement ps = null;
-        try {
-            ps = con.prepareStatement(DELETE_QUERY);
-
+        try (PreparedStatement ps = con.prepareStatement(DELETE_QUERY)) {
             for (PlayerSkillEntry skill : skillsToDelete) {
                 ps.setInt(1, player.getObjectId());
                 ps.setInt(2, skill.getSkillId());
@@ -216,8 +202,6 @@ public class MySQL5PlayerSkillListDAO extends PlayerSkillListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Can't delete skills for player: " + player.getObjectId(), e);
-        } finally {
-            DatabaseFactory.close(ps);
         }
     }
 

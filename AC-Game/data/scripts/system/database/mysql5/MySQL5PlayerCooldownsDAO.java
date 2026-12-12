@@ -99,27 +99,29 @@ public class MySQL5PlayerCooldownsDAO extends PlayerCooldownsDAO {
                 return;
             }
 
-            Connection con = null;
-            PreparedStatement st = null;
-            try {
-                con = DatabaseFactory.getConnection();
+            try (Connection con = DatabaseFactory.getConnection()) {
                 con.setAutoCommit(false);
-                st = con.prepareStatement(INSERT_QUERY);
+                try (PreparedStatement st = con.prepareStatement(INSERT_QUERY)) {
+                    for (Map.Entry<Integer, Long> entry : filteredCooldown.entrySet()) {
+                        st.setInt(1, player.getObjectId());
+                        st.setInt(2, entry.getKey());
+                        st.setLong(3, entry.getValue());
+                        st.addBatch();
+                    }
 
-                for (Map.Entry<Integer, Long> entry : filteredCooldown.entrySet()) {
-                    st.setInt(1, player.getObjectId());
-                    st.setInt(2, entry.getKey());
-                    st.setLong(3, entry.getValue());
-                    st.addBatch();
+                    st.executeBatch();
+                    con.commit();
+                } finally {
+                    try {
+                        if (!con.isClosed() && !con.getAutoCommit()) {
+                            con.setAutoCommit(true);
+                        }
+                    } catch (SQLException e) {
+                        log.error("Failed to reset autoCommit while saving cooldowns for player " + player.getObjectId(), e);
+                    }
                 }
-
-                st.executeBatch();
-                con.commit();
-
             } catch (SQLException e) {
                 log.error("Can't save cooldowns for player " + player.getObjectId(), e);
-            } finally {
-                DatabaseFactory.close(st, con);
             }
         }
     }

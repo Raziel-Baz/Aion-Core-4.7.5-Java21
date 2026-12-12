@@ -81,34 +81,29 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
     public QuestStateList load(final Player player) {
         QuestStateList questStateList = new QuestStateList();
 
-        Connection con = null;
-        PreparedStatement stmt = null;
-        try {
-            con = DatabaseFactory.getConnection();
-            stmt = con.prepareStatement(SELECT_QUERY);
+        try (Connection con = DatabaseFactory.getConnection();
+             PreparedStatement stmt = con.prepareStatement(SELECT_QUERY)) {
             stmt.setInt(1, player.getObjectId());
-            ResultSet rset = stmt.executeQuery();
-            while (rset.next()) {
-                int questId = rset.getInt("quest_id");
-                int questVars = rset.getInt("quest_vars");
-                int completeCount = rset.getInt("complete_count");
-                Timestamp nextRepeatTime = rset.getTimestamp("next_repeat_time");
-                Integer reward = rset.getInt("reward");
-                if (rset.wasNull()) {
-                    reward = 0;
+            try (ResultSet rset = stmt.executeQuery()) {
+                while (rset.next()) {
+                    int questId = rset.getInt("quest_id");
+                    int questVars = rset.getInt("quest_vars");
+                    int completeCount = rset.getInt("complete_count");
+                    Timestamp nextRepeatTime = rset.getTimestamp("next_repeat_time");
+                    Integer reward = rset.getInt("reward");
+                    if (rset.wasNull()) {
+                        reward = 0;
+                    }
+                    Timestamp completeTime = rset.getTimestamp("complete_time");
+                    QuestStatus status = QuestStatus.valueOf(rset.getString("status"));
+                    QuestState questState = new QuestState(questId, status, questVars, completeCount, nextRepeatTime, reward, completeTime);
+                    questState.setPersistentState(PersistentState.UPDATED);
+                    questStateList.addQuest(questId, questState);
                 }
-                Timestamp completeTime = rset.getTimestamp("complete_time");
-                QuestStatus status = QuestStatus.valueOf(rset.getString("status"));
-                QuestState questState = new QuestState(questId, status, questVars, completeCount, nextRepeatTime, reward, completeTime);
-                questState.setPersistentState(PersistentState.UPDATED);
-                questStateList.addQuest(questId, questState);
             }
-            rset.close();
         } catch (Exception e) {
             log.error(
                     "Could not restore QuestStateList data for player: " + player.getObjectId() + " from DB: " + e.getMessage(), e);
-        } finally {
-            DatabaseFactory.close(stmt, con);
         }
         return questStateList;
     }
@@ -121,19 +116,24 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             return;
         }
 
-        Connection con = null;
-        try {
-            con = DatabaseFactory.getConnection();
+        try (Connection con = DatabaseFactory.getConnection()) {
             con.setAutoCommit(false);
+            try {
+                deleteQuest(con, player.getObjectId(), qsList);
 
-            deleteQuest(con, player.getObjectId(), qsList);
-
-            addQuests(con, player.getObjectId(), qsList);
-            updateQuests(con, player.getObjectId(), qsList);
+                addQuests(con, player.getObjectId(), qsList);
+                updateQuests(con, player.getObjectId(), qsList);
+            } finally {
+                try {
+                    if (!con.isClosed() && !con.getAutoCommit()) {
+                        con.setAutoCommit(true);
+                    }
+                } catch (SQLException e) {
+                    log.error("Failed to reset autoCommit while saving quests for player " + player.getObjectId(), e);
+                }
+            }
         } catch (SQLException e) {
             log.error("Can't save quests for player " + player.getObjectId(), e);
-        } finally {
-            DatabaseFactory.close(con);
         }
 
         for (QuestState qs : qsList) {
@@ -149,10 +149,7 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             return;
         }
 
-        PreparedStatement ps = null;
-        try {
-            ps = con.prepareStatement(INSERT_QUERY);
-
+        try (PreparedStatement ps = con.prepareStatement(INSERT_QUERY)) {
             for (QuestState qs : states) {
                 ps.setInt(1, playerId);
                 ps.setInt(2, qs.getQuestId());
@@ -181,8 +178,6 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Failed to insert new quests for player " + playerId, e);
-        } finally {
-            DatabaseFactory.close(ps);
         }
     }
 
@@ -194,10 +189,7 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             return;
         }
 
-        PreparedStatement ps = null;
-        try {
-            ps = con.prepareStatement(UPDATE_QUERY);
-
+        try (PreparedStatement ps = con.prepareStatement(UPDATE_QUERY)) {
             for (QuestState qs : states) {
                 ps.setString(1, qs.getStatus().toString());
                 ps.setInt(2, qs.getQuestVars().getQuestVars());
@@ -226,8 +218,6 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Failed to update existing quests for player " + playerId, e);
-        } finally {
-            DatabaseFactory.close(ps);
         }
     }
 
@@ -239,10 +229,7 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             return;
         }
 
-        PreparedStatement ps = null;
-        try {
-            ps = con.prepareStatement(DELETE_QUERY);
-
+        try (PreparedStatement ps = con.prepareStatement(DELETE_QUERY)) {
             for (QuestState qs : states) {
                 ps.setInt(1, playerId);
                 ps.setInt(2, qs.getQuestId());
@@ -253,8 +240,6 @@ public class MySQL5PlayerQuestListDAO extends PlayerQuestListDAO {
             con.commit();
         } catch (SQLException e) {
             log.error("Failed to delete existing quests for player " + playerId, e);
-        } finally {
-            DatabaseFactory.close(ps);
         }
     }
 
