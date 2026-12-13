@@ -31,7 +31,6 @@ package com.aionemu.gameserver.cache;
 
 import com.aionemu.gameserver.configs.main.HTMLConfig;
 import java.util.HashMap;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -90,10 +89,7 @@ public final class HTMLCache {
         if (cacheFile.exists()) {
             log.info("Cache[HTML]: Using cache file... OK.");
 
-            ObjectInputStream ois = null;
-            try {
-                ois = new ObjectInputStream(new BufferedInputStream(new FileInputStream(getCacheFile())));
-
+            try (ObjectInputStream ois = new ObjectInputStream(new BufferedInputStream(new FileInputStream(getCacheFile())))) {
                 cache = (HashMap<String, String>) ois.readObject();
 
                 for (String html : cache.values()) {
@@ -105,8 +101,6 @@ public final class HTMLCache {
 
                 reload(true);
                 return;
-            } finally {
-                IOUtils.closeQuietly(ois);
             }
         } else {
             parseDir(HTML_ROOT);
@@ -141,15 +135,10 @@ public final class HTMLCache {
         if (!cacheFile.exists()) {
             log.info("Cache[HTML]: Creating cache file... OK.");
 
-            ObjectOutputStream oos = null;
-            try {
-                oos = new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream(getCacheFile())));
-
+            try (ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream(getCacheFile())))) {
                 oos.writeObject(cache);
             } catch (IOException e) {
                 log.warn("", e);
-            } finally {
-                IOUtils.closeQuietly(oos);
             }
         }
     }
@@ -245,11 +234,8 @@ public final class HTMLCache {
 
     public String loadFile(File file) {
         if (isLoadable(file)) {
-            BufferedInputStream bis = null;
-            try {
-                bis = new BufferedInputStream(new FileInputStream(file));
-                byte[] raw = new byte[bis.available()];
-                bis.read(raw);
+            try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(file))) {
+                byte[] raw = bis.readAllBytes();
 
                 String content = new String(raw, HTMLConfig.HTML_ENCODING);
                 String relpath = getRelativePath(HTML_ROOT, file);
@@ -268,8 +254,6 @@ public final class HTMLCache {
                 return content;
             } catch (Exception e) {
                 log.warn("Problem with htm file:", e);
-            } finally {
-                IOUtils.closeQuietly(bis);
             }
         }
 

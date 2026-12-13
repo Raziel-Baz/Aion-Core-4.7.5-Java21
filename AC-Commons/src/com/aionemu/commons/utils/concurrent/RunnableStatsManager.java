@@ -29,7 +29,6 @@
  */
 package com.aionemu.commons.utils.concurrent;
 
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -334,17 +333,12 @@ public final class RunnableStatsManager {
 
         lines.add("</entries>");
 
-        PrintStream ps = null;
-        try {
-            ps = new PrintStream("MethodStats-" + System.currentTimeMillis() + ".log");
-
+        try (PrintStream ps = new PrintStream("MethodStats-" + System.currentTimeMillis() + ".log")) {
             for (String line : lines) {
                 ps.println(line);
             }
         } catch (Exception e) {
             log.warn("", e);
-        } finally {
-            IOUtils.closeQuietly(ps);
         }
     }
 

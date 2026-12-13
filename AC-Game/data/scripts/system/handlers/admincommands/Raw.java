@@ -34,11 +34,12 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_CUSTOM_PACKET;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_CUSTOM_PACKET.PacketElementType;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
-import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -71,7 +72,7 @@ public class Raw extends AdminCommand {
         }
 
         try {
-            List<String> lines = FileUtils.readLines(file);
+            List<String> lines = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
 
             SM_CUSTOM_PACKET packet = null;
             PacketSendUtility.sendMessage(admin, "lines " + lines.size());

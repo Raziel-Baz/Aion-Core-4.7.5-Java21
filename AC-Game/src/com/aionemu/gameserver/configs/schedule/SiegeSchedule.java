@@ -30,10 +30,11 @@
 package com.aionemu.gameserver.configs.schedule;
 
 import com.aionemu.commons.utils.xml.JAXBUtil;
-import org.apache.commons.io.FileUtils;
 
 import javax.xml.bind.annotation.*;
-import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -119,7 +120,7 @@ public class SiegeSchedule {
     public static SiegeSchedule load() {
         SiegeSchedule ss;
         try {
-            String xml = FileUtils.readFileToString(new File("./config/schedule/siege_schedule.xml"));
+            String xml = Files.readString(Path.of("./config/schedule/siege_schedule.xml"), StandardCharsets.UTF_8);
             ss = JAXBUtil.deserialize(xml, SiegeSchedule.class);
         } catch (Exception e) {
             throw new RuntimeException("Failed to initialize sieges", e);

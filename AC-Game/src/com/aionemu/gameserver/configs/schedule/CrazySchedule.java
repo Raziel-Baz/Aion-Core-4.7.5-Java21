@@ -29,7 +29,9 @@
  */
 package com.aionemu.gameserver.configs.schedule;
 
-import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import javax.xml.bind.annotation.XmlAccessType;
@@ -37,8 +39,6 @@ import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
-
-import org.apache.commons.io.FileUtils;
 
 import com.aionemu.commons.utils.xml.JAXBUtil;
 
@@ -64,7 +64,7 @@ public class CrazySchedule {
     public static CrazySchedule load() {
         CrazySchedule ss;
         try {
-            String xml = FileUtils.readFileToString(new File("./config/schedule/crazy_daeva_schedule.xml"));
+            String xml = Files.readString(Path.of("./config/schedule/crazy_daeva_schedule.xml"), StandardCharsets.UTF_8);
             ss = (CrazySchedule) JAXBUtil.deserialize(xml, CrazySchedule.class);
         } catch (Exception e) {
             throw new RuntimeException("Failed to initialize Crazy Daeva Schedule...", e);

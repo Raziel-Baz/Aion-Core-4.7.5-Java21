@@ -30,15 +30,17 @@
 package com.aionemu.gameserver.dataholders;
 
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.LineIterator;
 import org.apache.commons.io.filefilter.FileFilterUtils;
 import org.apache.commons.io.filefilter.HiddenFileFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Collection;
 
 /**
@@ -93,17 +95,17 @@ abstract class DataLoader {
      * each of these files.
      * </ul>
      */
-    @SuppressWarnings("deprecation")
     protected void loadData() {
         if (dataFile.isDirectory()) {
-            Collection<?> files = FileUtils.listFiles(
+            Collection<File> files = FileUtils.listFiles(
                     dataFile,
-                    FileFilterUtils.andFileFilter(FileFilterUtils.andFileFilter(
+                    FileFilterUtils.and(
                             FileFilterUtils.notFileFilter(FileFilterUtils.nameFileFilter("new")),
-                            FileFilterUtils.suffixFileFilter(".txt")), HiddenFileFilter.VISIBLE), HiddenFileFilter.VISIBLE);
+                            FileFilterUtils.suffixFileFilter(".txt"),
+                            HiddenFileFilter.VISIBLE),
+                    HiddenFileFilter.VISIBLE);
 
-            for (Object file1 : files) {
-                File f = (File) file1;
+            for (File f : files) {
                 loadFile(f);
             }
         } else {
@@ -121,11 +123,9 @@ abstract class DataLoader {
      *             should be overriden in subclcass.
      */
     private void loadFile(File file) {
-        LineIterator it = null;
-        try {
-            it = FileUtils.lineIterator(file);
-            while (it.hasNext()) {
-                String line = it.nextLine();
+        try (BufferedReader br = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = br.readLine()) != null) {
                 if (line.isEmpty() || line.startsWith("#")) {
                     continue;
                 }
@@ -133,8 +133,6 @@ abstract class DataLoader {
             }
         } catch (IOException e) {
             log.error("Error while loading " + getClass().getSimpleName() + ", file: " + file.getPath(), e);
-        } finally {
-            LineIterator.closeQuietly(it);
         }
     }
 

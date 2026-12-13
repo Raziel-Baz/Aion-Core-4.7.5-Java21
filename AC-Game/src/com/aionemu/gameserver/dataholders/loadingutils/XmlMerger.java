@@ -30,7 +30,6 @@
 package com.aionemu.gameserver.dataholders.loadingutils;
 
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.filefilter.HiddenFileFilter;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.slf4j.Logger;
@@ -528,12 +527,8 @@ public class XmlMerger {
             return null;
         }
 
-        FileReader reader = null;
-
-        try {
+        try (FileReader reader = new FileReader(file)) {
             Properties props = new Properties();
-
-            reader = new FileReader(file);
 
             props.load(reader);
 
@@ -542,21 +537,15 @@ public class XmlMerger {
         {
             logger.debug("File modfications restoring error. ", e);
             return null;
-        } finally {
-            IOUtils.closeQuietly(reader);
         }
     }
 
     private void storeFileModifications(Properties props, File file) throws IOException {
-        FileWriter writer = null;
-        try {
-            writer = new FileWriter(file, false);
+        try (FileWriter writer = new FileWriter(file, false)) {
             props.store(writer, " This file is machine-generated. DO NOT EDIT!");
         } catch (IOException e) {
             logger.error("Failed to store file modification data.");
             throw e;
-        } finally {
-            IOUtils.closeQuietly(writer);
         }
     }
 

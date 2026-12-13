@@ -29,11 +29,12 @@
  */
 package com.aionemu.commons.scripting.impl.javacompiler;
 
-import org.apache.commons.io.FileUtils;
-
 import javax.tools.SimpleJavaFileObject;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * This class is simple wrapper for SimpleJavaFileObject that load class source
@@ -62,6 +63,6 @@ public class JavaSourceFromFile extends SimpleJavaFileObject {
      */
     @Override
     public CharSequence getCharContent(boolean ignoreEncodingErrors) throws IOException {
-        return FileUtils.readFileToString(new File(this.toUri()));
+        return Files.readString(Path.of(this.toUri()), StandardCharsets.UTF_8);
     }
 }

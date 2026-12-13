@@ -31,10 +31,11 @@ package com.aionemu.gameserver.configs.schedule;
 
 import com.aionemu.commons.utils.xml.JAXBUtil;
 import com.aionemu.gameserver.model.templates.rift.OpenRift;
-import org.apache.commons.io.FileUtils;
 
 import javax.xml.bind.annotation.*;
-import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -76,7 +77,7 @@ public class RiftSchedule {
     public static RiftSchedule load() {
         RiftSchedule rs;
         try {
-            String xml = FileUtils.readFileToString(new File("./config/schedule/rift_schedule.xml"));
+            String xml = Files.readString(Path.of("./config/schedule/rift_schedule.xml"), StandardCharsets.UTF_8);
             rs = JAXBUtil.deserialize(xml, RiftSchedule.class);
         } catch (Exception e) {
             throw new RuntimeException("Failed to initialize rifts", e);
