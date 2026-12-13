@@ -31,7 +31,7 @@ package com.aionemu.chatserver.network.aion.clientpackets;
 
 import java.io.UnsupportedEncodingException;
 
-import org.jboss.netty.buffer.ChannelBuffer;
+import io.netty.buffer.ByteBuf;
 
 import com.aionemu.chatserver.network.aion.AbstractClientPacket;
 import com.aionemu.chatserver.network.netty.handler.ClientChannelHandler;
@@ -55,7 +55,7 @@ public class CM_PLAYER_AUTH extends AbstractClientPacket {
      * @param gameChannelHandler
      * @param opCode
      */
-    public CM_PLAYER_AUTH(ChannelBuffer channelBuffer, ClientChannelHandler clientChannelHandler, ChatService chatService) {
+    public CM_PLAYER_AUTH(ByteBuf channelBuffer, ClientChannelHandler clientChannelHandler, ChatService chatService) {
         super(channelBuffer, clientChannelHandler, 0x05);
         this.chatService = chatService;
     }

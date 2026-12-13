@@ -30,18 +30,19 @@
 package com.aionemu.chatserver.network.netty;
 
 import java.net.InetSocketAddress;
-import java.nio.ByteOrder;
-import java.util.concurrent.Executors;
 
-import org.jboss.netty.bootstrap.ServerBootstrap;
-import org.jboss.netty.buffer.HeapChannelBufferFactory;
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelFactory;
-import org.jboss.netty.channel.ChannelPipelineFactory;
-import org.jboss.netty.channel.group.ChannelGroup;
-import org.jboss.netty.channel.group.ChannelGroupFuture;
-import org.jboss.netty.channel.group.DefaultChannelGroup;
-import org.jboss.netty.channel.socket.nio.NioServerSocketChannelFactory;
+import io.netty.bootstrap.ServerBootstrap;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.group.ChannelGroup;
+import io.netty.channel.group.ChannelGroupFuture;
+import io.netty.channel.group.DefaultChannelGroup;
+import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.SocketChannel;
+import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.util.concurrent.GlobalEventExecutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,9 +60,10 @@ public class NettyServer {
 
     @SuppressWarnings("unused")
     private static final Logger logger = LoggerFactory.getLogger(NettyServer.class);
-    private final ChannelGroup channelGroup = new DefaultChannelGroup(NettyServer.class.getName());
+    private final ChannelGroup channelGroup = new DefaultChannelGroup(NettyServer.class.getName(), GlobalEventExecutor.INSTANCE);
     private final LoginToClientPipeLineFactory loginToClientPipeLineFactory;
-    private ChannelFactory loginToClientChannelFactory;
+    private EventLoopGroup bossGroup;
+    private EventLoopGroup workerGroup;
     private NioServer nioServer;
     private static NettyServer instance = new NettyServer();
 
@@ -70,7 +72,7 @@ public class NettyServer {
     }
 
     public NettyServer() {
-        this.loginToClientPipeLineFactory = new LoginToClientPipeLineFactory(new ClientPacketHandler());
+        this.loginToClientPipeLineFactory = new LoginToClientPipeLineFactory(new ClientPacketHandler(), channelGroup);
         initialize();
     }
 
@@ -78,9 +80,10 @@ public class NettyServer {
      * Initialize listening on login port
      */
     public void initialize() {
-        loginToClientChannelFactory = initChannelFactory();
+        bossGroup = new NioEventLoopGroup(1);
+        workerGroup = new NioEventLoopGroup();
 
-        Channel loginToClientChannel = initChannel(loginToClientChannelFactory, Config.CHAT_ADDRESS, loginToClientPipeLineFactory);
+        Channel loginToClientChannel = initChannel(Config.CHAT_ADDRESS, loginToClientPipeLineFactory);
 
         channelGroup.add(loginToClientChannel);
 
@@ -90,32 +93,21 @@ public class NettyServer {
     }
 
     /**
-     * @return NioServerSocketChannelFactory
-     */
-    private NioServerSocketChannelFactory initChannelFactory() {
-        return new NioServerSocketChannelFactory(Executors.newCachedThreadPool(), Executors.newCachedThreadPool(), Runtime
-                .getRuntime().availableProcessors() * 2 + 1);
-    }
-
-    /**
-     * @param channelFactory
-     * @param listenAddress
-     * @param port
-     * @param channelPipelineFactory
+     * @param address
+     * @param channelInitializer
      * @return Channel
      */
-    private Channel initChannel(ChannelFactory channelFactory, InetSocketAddress address,
-            ChannelPipelineFactory channelPipelineFactory) {
-        ServerBootstrap bootstrap = new ServerBootstrap(channelFactory);
-        bootstrap.setPipelineFactory(channelPipelineFactory);
-        bootstrap.setOption("child.bufferFactory", HeapChannelBufferFactory.getInstance(ByteOrder.LITTLE_ENDIAN));
-        bootstrap.setOption("child.tcpNoDelay", true);
-        bootstrap.setOption("child.keepAlive", true);
-        bootstrap.setOption("child.reuseAddress", true);
-        bootstrap.setOption("child.connectTimeoutMillis", 100);
-        bootstrap.setOption("readWriteFair", true);
+    private Channel initChannel(InetSocketAddress address, ChannelInitializer<SocketChannel> channelInitializer) {
+        ServerBootstrap bootstrap = new ServerBootstrap();
+        bootstrap.group(bossGroup, workerGroup)
+                .channel(NioServerSocketChannel.class)
+                .childHandler(channelInitializer)
+                .option(ChannelOption.SO_REUSEADDR, true)
+                .childOption(ChannelOption.TCP_NODELAY, true)
+                .childOption(ChannelOption.SO_KEEPALIVE, true)
+                .childOption(ChannelOption.CONNECT_TIMEOUT_MILLIS, 100);
 
-        return bootstrap.bind(address);
+        return bootstrap.bind(address).syncUninterruptibly().channel();
     }
 
     /**
@@ -124,7 +116,15 @@ public class NettyServer {
     public void shutdownAll() {
         ChannelGroupFuture future = channelGroup.close();
         future.awaitUninterruptibly();
-        loginToClientChannelFactory.releaseExternalResources();
-        nioServer.shutdown();
+        loginToClientPipeLineFactory.shutdown();
+        if (bossGroup != null) {
+            bossGroup.shutdownGracefully().awaitUninterruptibly();
+        }
+        if (workerGroup != null) {
+            workerGroup.shutdownGracefully().awaitUninterruptibly();
+        }
+        if (nioServer != null) {
+            nioServer.shutdown();
+        }
     }
 }

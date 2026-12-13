@@ -31,7 +31,7 @@ package com.aionemu.chatserver.network.aion.clientpackets;
 
 import java.util.Arrays;
 
-import org.jboss.netty.buffer.ChannelBuffer;
+import io.netty.buffer.ByteBuf;
 import org.slf4j.LoggerFactory;
 
 import org.slf4j.Logger;
@@ -61,7 +61,7 @@ public class CM_CHANNEL_MESSAGE extends AbstractClientPacket {
      * @param gameChannelHandler
      * @param opCode
      */
-    public CM_CHANNEL_MESSAGE(ChannelBuffer channelBuffer, ClientChannelHandler gameChannelHandler, BroadcastService broadcastService) {
+    public CM_CHANNEL_MESSAGE(ByteBuf channelBuffer, ClientChannelHandler gameChannelHandler, BroadcastService broadcastService) {
         super(channelBuffer, gameChannelHandler, 0x18);
         this.broadcastService = broadcastService;
     }

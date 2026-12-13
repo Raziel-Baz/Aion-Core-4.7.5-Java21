@@ -30,13 +30,9 @@
 package com.aionemu.chatserver.network.netty.handler;
 
 import java.net.InetSocketAddress;
-import java.nio.ByteOrder;
 
-import org.jboss.netty.buffer.ChannelBuffer;
-import org.jboss.netty.buffer.ChannelBuffers;
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.ChannelStateEvent;
-import org.jboss.netty.channel.MessageEvent;
+import io.netty.buffer.ByteBuf;
+import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,20 +56,18 @@ public class ClientChannelHandler extends AbstractChannelHandler {
     }
 
     @Override
-    public void channelConnected(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception {
-        super.channelConnected(ctx, e);
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        super.channelActive(ctx);
 
         state = State.CONNECTED;
-        inetAddress = ((InetSocketAddress) e.getChannel().getRemoteAddress()).getAddress();
-        channel = ctx.getChannel();
+        inetAddress = ((InetSocketAddress) ctx.channel().remoteAddress()).getAddress();
+        channel = ctx.channel();
         log.info("Channel connected Ip:" + inetAddress.getHostAddress());
     }
 
     @Override
-    public void messageReceived(ChannelHandlerContext ctx, MessageEvent e) throws Exception {
-        super.messageReceived(ctx, e);
-
-        AbstractClientPacket clientPacket = clientPacketHandler.handle((ChannelBuffer) e.getMessage(), this);
+    protected void channelRead0(ChannelHandlerContext ctx, ByteBuf msg) throws Exception {
+        AbstractClientPacket clientPacket = clientPacketHandler.handle(msg, this);
         if (clientPacket != null && clientPacket.read()) {
             clientPacket.run();
         }
@@ -88,9 +82,17 @@ public class ClientChannelHandler extends AbstractChannelHandler {
      * @param packet
      */
     public void sendPacket(AbstractServerPacket packet) {
-        ChannelBuffer cb = ChannelBuffers.buffer(ByteOrder.LITTLE_ENDIAN, 2 * 8192);
-        packet.write(this, cb);
-        channel.write(cb);
+        if (channel == null || !channel.isActive()) {
+            return;
+        }
+        ByteBuf cb = channel.alloc().buffer(256);
+        try {
+            packet.write(this, cb);
+        } catch (Throwable t) {
+            cb.release();
+            throw t;
+        }
+        channel.writeAndFlush(cb);
         if (log.isDebugEnabled()) {
             log.debug("Sent packet: " + packet);
         }

@@ -29,7 +29,7 @@
  */
 package com.aionemu.chatserver.common.netty;
 
-import org.jboss.netty.buffer.ChannelBuffer;
+import io.netty.buffer.ByteBuf;
 
 /**
  * @author ATracer
@@ -47,24 +47,24 @@ public abstract class BaseServerPacket extends AbstractPacket {
      * @param buf
      * @param value
      */
-    protected final void writeD(ChannelBuffer buf, int value) {
-        buf.writeInt(value);
+    protected final void writeD(ByteBuf buf, int value) {
+        buf.writeIntLE(value);
     }
 
     /**
      * @param buf
      * @param value
      */
-    protected final void writeH(ChannelBuffer buf, int value) {
-        buf.writeShort((short) value);
+    protected final void writeH(ByteBuf buf, int value) {
+        buf.writeShortLE(value);
     }
 
     /**
      * @param buf
      * @param value
      */
-    protected final void writeC(ChannelBuffer buf, int value) {
-        buf.writeByte((byte) value);
+    protected final void writeC(ByteBuf buf, int value) {
+        buf.writeByte(value);
     }
 
     /**
@@ -73,8 +73,8 @@ public abstract class BaseServerPacket extends AbstractPacket {
      * @param buf
      * @param value
      */
-    protected final void writeDF(ChannelBuffer buf, double value) {
-        buf.writeDouble(value);
+    protected final void writeDF(ByteBuf buf, double value) {
+        buf.writeDoubleLE(value);
     }
 
     /**
@@ -83,15 +83,15 @@ public abstract class BaseServerPacket extends AbstractPacket {
      * @param buf
      * @param value
      */
-    protected final void writeF(ChannelBuffer buf, float value) {
-        buf.writeFloat(value);
+    protected final void writeF(ByteBuf buf, float value) {
+        buf.writeFloatLE(value);
     }
 
     /**
      * @param buf
      * @param data
      */
-    protected final void writeB(ChannelBuffer buf, byte[] data) {
+    protected final void writeB(ByteBuf buf, byte[] data) {
         buf.writeBytes(data);
     }
 
@@ -101,15 +101,15 @@ public abstract class BaseServerPacket extends AbstractPacket {
      * @param buf
      * @param text
      */
-    protected final void writeS(ChannelBuffer buf, String text) {
+    protected final void writeS(ByteBuf buf, String text) {
         if (text == null) {
-            buf.writeChar('\000');
+            buf.writeShortLE(0);
         } else {
             final int len = text.length();
             for (int i = 0; i < len; i++) {
-                buf.writeChar(text.charAt(i));
+                buf.writeShortLE(text.charAt(i));
             }
-            buf.writeChar('\000');
+            buf.writeShortLE(0);
         }
     }
 
@@ -117,7 +117,7 @@ public abstract class BaseServerPacket extends AbstractPacket {
      * @param buf
      * @param data
      */
-    protected final void writeQ(ChannelBuffer buf, long data) {
-        buf.writeLong(data);
+    protected final void writeQ(ByteBuf buf, long data) {
+        buf.writeLongLE(data);
     }
 }

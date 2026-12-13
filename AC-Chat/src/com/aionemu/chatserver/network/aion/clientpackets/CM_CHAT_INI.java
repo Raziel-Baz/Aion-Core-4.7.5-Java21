@@ -29,7 +29,7 @@
  */
 package com.aionemu.chatserver.network.aion.clientpackets;
 
-import org.jboss.netty.buffer.ChannelBuffer;
+import io.netty.buffer.ByteBuf;
 
 import com.aionemu.chatserver.model.ChatClient;
 import com.aionemu.chatserver.network.aion.AbstractClientPacket;
@@ -42,7 +42,7 @@ import com.aionemu.chatserver.service.ChatService;
  */
 public class CM_CHAT_INI extends AbstractClientPacket {
 
-    public CM_CHAT_INI(ChannelBuffer channelBuffer, ClientChannelHandler clientChannelHandler, ChatService chatService) {
+    public CM_CHAT_INI(ByteBuf channelBuffer, ClientChannelHandler clientChannelHandler, ChatService chatService) {
         super(channelBuffer, clientChannelHandler, 0x30);
     }
 

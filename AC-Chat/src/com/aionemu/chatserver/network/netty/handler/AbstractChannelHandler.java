@@ -32,12 +32,11 @@ package com.aionemu.chatserver.network.netty.handler;
 import java.io.IOException;
 import java.net.InetAddress;
 
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelFutureListener;
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.channel.ChannelStateEvent;
-import org.jboss.netty.channel.ExceptionEvent;
-import org.jboss.netty.channel.SimpleChannelUpstreamHandler;
+import io.netty.buffer.ByteBuf;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFutureListener;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.LoggerFactory;
 
 import org.slf4j.Logger;
@@ -47,7 +46,7 @@ import com.aionemu.chatserver.common.netty.BaseServerPacket;
 /**
  * @author ATracer
  */
-public abstract class AbstractChannelHandler extends SimpleChannelUpstreamHandler {
+public abstract class AbstractChannelHandler extends SimpleChannelInboundHandler<ByteBuf> {
 
     private static final Logger log = LoggerFactory.getLogger(AbstractChannelHandler.class);
     /**
@@ -63,15 +62,19 @@ public abstract class AbstractChannelHandler extends SimpleChannelUpstreamHandle
      * Invoked when a Channel was disconnected from its remote peer
      */
     @Override
-    public void channelDisconnected(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception {
-        log.info("Channel disconnected IP: " + inetAddress.getHostAddress());
+    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
+        if (inetAddress != null) {
+            log.info("Channel disconnected IP: " + inetAddress.getHostAddress());
+        }
+        super.channelInactive(ctx);
     }
 
     @Override
-    public void exceptionCaught(ChannelHandlerContext ctx, ExceptionEvent e) throws Exception {
-        if (!(e.getCause() instanceof IOException)) {
-            log.error("NETTY: Exception caught: ", e.getCause());
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
+        if (!(cause instanceof IOException)) {
+            log.error("NETTY: Exception caught: ", cause);
         }
+        ctx.close();
     }
 
     /**
@@ -80,20 +83,24 @@ public abstract class AbstractChannelHandler extends SimpleChannelUpstreamHandle
      * @param packet
      */
     public void close(BaseServerPacket packet) {
-        channel.write(packet).addListener(ChannelFutureListener.CLOSE);
+        if (channel != null) {
+            channel.writeAndFlush(packet).addListener(ChannelFutureListener.CLOSE);
+        }
     }
 
     /**
      * Closes the channel
      */
     public void close() {
-        channel.close();
+        if (channel != null) {
+            channel.close();
+        }
     }
 
     /**
      * @return the IP address string
      */
     public String getIP() {
-        return inetAddress.getHostAddress();
+        return inetAddress != null ? inetAddress.getHostAddress() : "";
     }
 }

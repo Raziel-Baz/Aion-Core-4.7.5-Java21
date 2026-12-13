@@ -29,22 +29,21 @@
  */
 package com.aionemu.chatserver.network.netty.coder;
 
-import org.jboss.netty.buffer.ChannelBuffer;
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.handler.codec.oneone.OneToOneEncoder;
+import io.netty.buffer.ByteBuf;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelOutboundHandlerAdapter;
+import io.netty.channel.ChannelPromise;
 
 /**
  * @author ATracer
  */
-public class LoginPacketEncoder extends OneToOneEncoder {
+public class LoginPacketEncoder extends ChannelOutboundHandlerAdapter {
 
     @Override
-    protected Object encode(ChannelHandlerContext ctx, Channel arg1, Object arg2) throws Exception {
-        ChannelBuffer message = (ChannelBuffer) arg2;
-
-        int size = message.readableBytes();
-        message.setShort(0, (short) (size));
-        return message;
+    public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+        if (msg instanceof ByteBuf message) {
+            message.setShortLE(0, message.readableBytes());
+        }
+        ctx.write(msg, promise);
     }
 }

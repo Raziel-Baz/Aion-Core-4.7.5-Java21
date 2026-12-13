@@ -29,7 +29,7 @@
  */
 package com.aionemu.chatserver.common.netty;
 
-import org.jboss.netty.buffer.ChannelBuffer;
+import io.netty.buffer.ByteBuf;
 import org.slf4j.LoggerFactory;
 
 import org.slf4j.Logger;
@@ -37,13 +37,13 @@ import org.slf4j.Logger;
 public abstract class BaseClientPacket extends AbstractPacket {
 
     private static final Logger log = LoggerFactory.getLogger(BaseClientPacket.class);
-    private ChannelBuffer buf;
+    private ByteBuf buf;
 
     /**
      * @param channelBuffer
      * @param opCode
      */
-    public BaseClientPacket(ChannelBuffer channelBuffer, int opCode) {
+    public BaseClientPacket(ByteBuf channelBuffer, int opCode) {
         super(opCode);
         this.buf = channelBuffer;
     }
@@ -93,7 +93,7 @@ public abstract class BaseClientPacket extends AbstractPacket {
      */
     protected final int readD() {
         try {
-            return buf.readInt();
+            return buf.readIntLE();
         } catch (Exception e) {
             log.error("Missing D for: " + this);
         }
@@ -121,7 +121,7 @@ public abstract class BaseClientPacket extends AbstractPacket {
      */
     protected final int readH() {
         try {
-            return buf.readShort() & 0xFFFF;
+            return buf.readShortLE() & 0xFFFF;
         } catch (Exception e) {
             log.error("Missing H for: " + this);
         }
@@ -135,7 +135,7 @@ public abstract class BaseClientPacket extends AbstractPacket {
      */
     protected final double readDF() {
         try {
-            return buf.readDouble();
+            return buf.readDoubleLE();
         } catch (Exception e) {
             log.error("Missing DF for: " + this);
         }
@@ -149,7 +149,7 @@ public abstract class BaseClientPacket extends AbstractPacket {
      */
     protected final float readF() {
         try {
-            return buf.readFloat();
+            return buf.readFloatLE();
         } catch (Exception e) {
             log.error("Missing F for: " + this);
         }
@@ -163,7 +163,7 @@ public abstract class BaseClientPacket extends AbstractPacket {
      */
     protected final long readQ() {
         try {
-            return buf.readLong();
+            return buf.readLongLE();
         } catch (Exception e) {
             log.error("Missing Q for: " + this);
         }
@@ -179,7 +179,7 @@ public abstract class BaseClientPacket extends AbstractPacket {
         StringBuilder sb = new StringBuilder();
         char ch;
         try {
-            while ((ch = buf.readChar()) != 0) {
+            while ((ch = (char) buf.readShortLE()) != 0) {
                 sb.append(ch);
             }
         } catch (Exception e) {

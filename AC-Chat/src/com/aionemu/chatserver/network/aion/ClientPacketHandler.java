@@ -29,7 +29,7 @@
  */
 package com.aionemu.chatserver.network.aion;
 
-import org.jboss.netty.buffer.ChannelBuffer;
+import io.netty.buffer.ByteBuf;
 
 import com.aionemu.chatserver.common.netty.AbstractPacketHandler;
 import com.aionemu.chatserver.network.aion.clientpackets.CM_CHANNEL_MESSAGE;
@@ -56,7 +56,7 @@ public class ClientPacketHandler extends AbstractPacketHandler {
      * @param channelHandler
      * @return AbstractClientPacket
      */
-    public AbstractClientPacket handle(ChannelBuffer buf, ClientChannelHandler channelHandler) {
+    public AbstractClientPacket handle(ByteBuf buf, ClientChannelHandler channelHandler) {
         byte opCode = buf.readByte();
         State state = channelHandler.getState();
         AbstractClientPacket clientPacket = null;

@@ -29,10 +29,9 @@
  */
 package com.aionemu.chatserver.network.netty.coder;
 
-import org.jboss.netty.buffer.ChannelBuffer;
-import org.jboss.netty.channel.Channel;
-import org.jboss.netty.channel.ChannelHandlerContext;
-import org.jboss.netty.handler.codec.frame.LengthFieldBasedFrameDecoder;
+import java.nio.ByteOrder;
+
+import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 
 /**
  * @author ATracer
@@ -46,11 +45,7 @@ public class PacketFrameDecoder extends LengthFieldBasedFrameDecoder {
     private static final int INITIAL_BYTES_TO_STRIP = 2;
 
     public PacketFrameDecoder() {
-        super(MAX_PACKET_LENGTH, LENGTH_FIELD_OFFSET, LENGTH_FIELD_LENGTH, LENGTH_FIELD_ADJUSTMENT, INITIAL_BYTES_TO_STRIP);
-    }
-
-    @Override
-    protected Object decode(ChannelHandlerContext arg0, Channel arg1, ChannelBuffer arg2) throws Exception {
-        return super.decode(arg0, arg1, arg2);
+        super(ByteOrder.LITTLE_ENDIAN, MAX_PACKET_LENGTH, LENGTH_FIELD_OFFSET, LENGTH_FIELD_LENGTH,
+                LENGTH_FIELD_ADJUSTMENT, INITIAL_BYTES_TO_STRIP, true);
     }
 }
