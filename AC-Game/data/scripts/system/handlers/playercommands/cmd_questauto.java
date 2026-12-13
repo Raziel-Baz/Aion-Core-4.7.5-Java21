@@ -35,7 +35,6 @@ import com.aionemu.gameserver.questEngine.model.QuestState;
 import com.aionemu.gameserver.questEngine.model.QuestStatus;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.chathandlers.PlayerCommand;
-import org.apache.commons.lang.ArrayUtils;
 
 /**
  * @author ATracer
@@ -71,7 +70,7 @@ public class cmd_questauto extends PlayerCommand {
             return;
         }
 
-        if (!ArrayUtils.contains(questIds, questId)) {
+        if (!containsQuestId(questId)) {
             PacketSendUtility.sendMessage(player, "this quest is not supported");
             return;
         }
@@ -84,5 +83,14 @@ public class cmd_questauto extends PlayerCommand {
     @Override
     public void onFail(Player player, String message) {
         // TODO Auto-generated method stub
+    }
+
+    private boolean containsQuestId(int questId) {
+        for (int id : questIds) {
+            if (id == questId) {
+                return true;
+            }
+        }
+        return false;
     }
 }

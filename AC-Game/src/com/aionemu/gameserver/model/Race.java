@@ -29,8 +29,6 @@
  */
 package com.aionemu.gameserver.model;
 
-import org.apache.commons.lang.NotImplementedException;
-
 import javax.xml.bind.annotation.XmlEnum;
 
 /**
@@ -131,7 +129,7 @@ public enum Race {
 
     public DescriptionId getRaceDescriptionId() {
         if (descriptionId == null) {
-            throw new NotImplementedException("Race name DescriptionId is unknown for race" + this);
+            throw new UnsupportedOperationException("Race name DescriptionId is unknown for race " + this);
         }
         return descriptionId;
     }

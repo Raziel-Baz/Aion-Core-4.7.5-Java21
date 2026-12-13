@@ -36,10 +36,10 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -388,16 +388,18 @@ public class BrokerService {
             }
 
             if (!isEmptyCache) {
-            	
-            	BrokerItem[] newCache;
-            	
-            	if (isBuyWholeItem){
-            		newCache = (BrokerItem[]) ArrayUtils.removeElement(getFilteredItems(player), buyingItem);
-            	} else {
-            		int buyingItemIndex = ArrayUtils.indexOf(getFilteredItems(player), buyingItem);
-            		newCache = (BrokerItem[]) ArrayUtils.removeElement(getFilteredItems(player), buyingItem);
-            		newCache = (BrokerItem[]) ArrayUtils.add(newCache, buyingItemIndex, buyingItem);            		
-            	}
+                BrokerItem[] currentCache = getFilteredItems(player);
+                BrokerItem[] newCache;
+
+                if (isBuyWholeItem) {
+                    newCache = removeBrokerItem(currentCache, buyingItem);
+                } else {
+                    newCache = currentCache == null ? null : Arrays.copyOf(currentCache, currentCache.length);
+                    int buyingItemIndex = indexOfBrokerItem(newCache, buyingItem);
+                    if (buyingItemIndex >= 0) {
+                        newCache[buyingItemIndex] = buyingItem;
+                    }
+                }
                 getPlayerCache(player).setBrokerListCache(newCache);
             }
             
@@ -997,6 +999,31 @@ public class BrokerService {
      */
     private BrokerItem[] getFilteredItems(Player player) {
         return getPlayerCache(player).getBrokerListCache();
+    }
+
+    private static int indexOfBrokerItem(BrokerItem[] items, BrokerItem target) {
+        if (items == null) {
+            return -1;
+        }
+        for (int i = 0; i < items.length; i++) {
+            if (Objects.equals(items[i], target)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static BrokerItem[] removeBrokerItem(BrokerItem[] items, BrokerItem target) {
+        int index = indexOfBrokerItem(items, target);
+        if (index == -1) {
+            return items;
+        }
+        BrokerItem[] result = new BrokerItem[items.length - 1];
+        System.arraycopy(items, 0, result, 0, index);
+        if (index < items.length - 1) {
+            System.arraycopy(items, index + 1, result, index, items.length - index - 1);
+        }
+        return result;
     }
 
     /**

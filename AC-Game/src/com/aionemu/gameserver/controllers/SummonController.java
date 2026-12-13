@@ -49,7 +49,6 @@ import com.aionemu.gameserver.skillengine.model.Skill;
 import com.aionemu.gameserver.taskmanager.tasks.PlayerMoveTaskManager;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.ThreadPoolManager;
-import org.apache.commons.lang.NullArgumentException;
 
 /**
  * @author ATracer
@@ -152,7 +151,7 @@ public class SummonController extends CreatureController<Summon> {
     @Override
     public void onDie(final Creature lastAttacker) {
         if (lastAttacker == null) {
-            throw new NullArgumentException("lastAttacker");
+            throw new IllegalArgumentException("lastAttacker must not be null.");
         }
         super.onDie(lastAttacker);
         SummonsService.release(getOwner(), UnsummonType.UNSPECIFIED, isAttacked);

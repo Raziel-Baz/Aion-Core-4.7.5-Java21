@@ -33,7 +33,6 @@ import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.services.RiftService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
-import org.apache.commons.lang.math.NumberUtils;
 
 public class Rift extends AdminCommand {
 
@@ -58,12 +57,18 @@ public class Rift extends AdminCommand {
     }
 
     protected void handleRift(Player player, String... params) {
-        if (params.length < 2 || !NumberUtils.isDigits(params[1])) {
+        if (params.length < 2 || !isDigits(params[1])) {
             showHelp(player);
             return;
         }
 
-        int id = NumberUtils.toInt(params[1]);
+        int id;
+        try {
+            id = Integer.parseInt(params[1]);
+        } catch (NumberFormatException e) {
+            showHelp(player);
+            return;
+        }
         boolean result;
         if (!isValidId(player, id)) {
             showHelp(player);
@@ -91,5 +96,17 @@ public class Rift extends AdminCommand {
 
     protected void showHelp(Player player) {
         PacketSendUtility.sendMessage(player, "AdminCommand //rift open|close <Id|worldId> (open with boolean for guards)");
+    }
+
+    private static boolean isDigits(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < str.length(); i++) {
+            if (!Character.isDigit(str.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -41,11 +41,11 @@ import com.aionemu.gameserver.model.templates.quest.QuestItems;
 import com.aionemu.gameserver.model.templates.rewards.BonusType;
 import com.aionemu.gameserver.model.templates.rewards.CraftItem;
 import com.aionemu.gameserver.model.templates.rewards.MedalItem;
-import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -79,7 +79,7 @@ public class BonusService {
             case FOOD:
                 return itemGroups.getFoodGroups();
             case GATHER:
-                return (BonusItemGroup[]) ArrayUtils.addAll(itemGroups.getOreGroups(), itemGroups.getGatherGroups());
+                return concatGroups(itemGroups.getOreGroups(), itemGroups.getGatherGroups());
             case MANASTONE:
                 return itemGroups.getManastoneGroups();
             case MEDICINE:
@@ -92,6 +92,18 @@ public class BonusService {
                 log.warn("Bonus of type " + type + " is not implemented");
                 return null;
         }
+    }
+
+    private static BonusItemGroup[] concatGroups(BonusItemGroup[] first, BonusItemGroup[] second) {
+        if (first == null) {
+            return second == null ? null : second.clone();
+        }
+        if (second == null) {
+            return first.clone();
+        }
+        BonusItemGroup[] result = Arrays.copyOf(first, first.length + second.length);
+        System.arraycopy(second, 0, result, first.length, second.length);
+        return result;
     }
 
     public BonusItemGroup getRandomGroup(BonusItemGroup[] groups) {

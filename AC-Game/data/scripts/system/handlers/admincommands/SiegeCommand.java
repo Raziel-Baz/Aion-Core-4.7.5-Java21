@@ -43,7 +43,6 @@ import com.aionemu.gameserver.services.siegeservice.Siege;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
 import java.util.StringJoiner;
-import org.apache.commons.lang.math.NumberUtils;
 
 @SuppressWarnings("rawtypes")
 public class SiegeCommand extends AdminCommand {
@@ -82,12 +81,18 @@ public class SiegeCommand extends AdminCommand {
     }
 
     protected void handleStartStopSiege(Player player, String... params) {
-        if (params.length != 2 || !NumberUtils.isDigits(params[1])) {
+        if (params.length != 2 || !isDigits(params[1])) {
             showHelp(player);
             return;
         }
 
-        int siegeLocId = NumberUtils.toInt(params[1]);
+        int siegeLocId;
+        try {
+            siegeLocId = Integer.parseInt(params[1]);
+        } catch (NumberFormatException e) {
+            showHelp(player);
+            return;
+        }
         if (!isValidSiegeLocationId(player, siegeLocId)) {
             showHelp(player);
             return;
@@ -163,12 +168,18 @@ public class SiegeCommand extends AdminCommand {
     }
 
     protected void capture(Player player, String[] params) {
-        if (params.length < 3 || !NumberUtils.isNumber(params[1])) {
+        if (params.length < 3) {
             showHelp(player);
             return;
         }
 
-        int siegeLocationId = NumberUtils.toInt(params[1]);
+        int siegeLocationId;
+        try {
+            siegeLocationId = Integer.parseInt(params[1]);
+        } catch (NumberFormatException e) {
+            showHelp(player);
+            return;
+        }
         if (!SiegeService.getInstance().getSiegeLocations().keySet().contains(siegeLocationId)) {
             PacketSendUtility.sendMessage(player, "Invalid Siege Location Id: " + siegeLocationId);
             return;
@@ -247,13 +258,20 @@ public class SiegeCommand extends AdminCommand {
     }
 
     protected void assault(Player player, String[] params) {
-        if (params.length < 2 || (!NumberUtils.isNumber(params[1]) && !NumberUtils.isNumber(params[2]))) {
+        if (params.length < 3) {
             showHelp(player);
             return;
         }
 
-        int siegeLocationId = NumberUtils.toInt(params[1]);
-        int delay = NumberUtils.toInt(params[2]);
+        int siegeLocationId;
+        int delay;
+        try {
+            siegeLocationId = Integer.parseInt(params[1]);
+            delay = Integer.parseInt(params[2]);
+        } catch (NumberFormatException e) {
+            showHelp(player);
+            return;
+        }
         if (!SiegeService.getInstance().getSiegeLocations().keySet().contains(siegeLocationId)) {
             PacketSendUtility.sendMessage(player, "Invalid Siege Location Id: " + siegeLocationId);
             return;
@@ -285,5 +303,17 @@ public class SiegeCommand extends AdminCommand {
             joiner.add(String.valueOf(id));
         }
         return joiner.toString();
+    }
+
+    private static boolean isDigits(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < str.length(); i++) {
+            if (!Character.isDigit(str.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 }

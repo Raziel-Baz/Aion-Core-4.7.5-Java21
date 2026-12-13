@@ -30,7 +30,6 @@
 package com.aionemu.gameserver.model.broker.filter;
 
 import com.aionemu.gameserver.model.templates.item.ItemTemplate;
-import org.apache.commons.lang.ArrayUtils;
 
 /**
  * @author ATracer
@@ -48,6 +47,15 @@ public class BrokerContainsExtraFilter extends BrokerFilter {
 
     @Override
     public boolean accept(ItemTemplate template) {
-        return ArrayUtils.contains(masks, template.getTemplateId() / 10000);
+        if (masks == null) {
+            return false;
+        }
+        int mask = template.getTemplateId() / 10000;
+        for (int m : masks) {
+            if (m == mask) {
+                return true;
+            }
+        }
+        return false;
     }
 }

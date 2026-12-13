@@ -38,8 +38,6 @@ import com.aionemu.gameserver.services.base.Base;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
 
-import org.apache.commons.lang.math.NumberUtils;
-
 @SuppressWarnings("rawtypes")
 public class BaseCommand extends AdminCommand {
 
@@ -90,12 +88,19 @@ public class BaseCommand extends AdminCommand {
 	}
 
 	protected void capture(Player player, String[] params) {
-		if (params.length < 3 || !NumberUtils.isNumber(params[1])) {
+		if (params.length < 3) {
 			showHelp(player);
 			return;
 		}
 
-		int baseId = NumberUtils.toInt(params[1]);
+		int baseId;
+		try {
+			baseId = Integer.parseInt(params[1]);
+		}
+		catch (NumberFormatException e) {
+			showHelp(player);
+			return;
+		}
 		if (!isValidBaseLocationId(player, baseId)) {
 			return;
 		}
@@ -124,12 +129,19 @@ public class BaseCommand extends AdminCommand {
 	}
 
 	protected void assault(Player player, String[] params) {
-		if (params.length < 3 || !NumberUtils.isNumber(params[1])) {
+		if (params.length < 3) {
 			showHelp(player);
 			return;
 		}
 
-		int baseId = NumberUtils.toInt(params[1]);
+		int baseId;
+		try {
+			baseId = Integer.parseInt(params[1]);
+		}
+		catch (NumberFormatException e) {
+			showHelp(player);
+			return;
+		}
 		if (!isValidBaseLocationId(player, baseId)) {
 			return;
 		}

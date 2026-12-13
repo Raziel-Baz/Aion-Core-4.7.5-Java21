@@ -36,7 +36,6 @@ import com.aionemu.gameserver.network.aion.serverpackets.SM_ATTACK_STATUS.TYPE;
 import com.aionemu.gameserver.services.LifeStatsRestoreService;
 import com.aionemu.gameserver.skillengine.effect.AbnormalState;
 import com.aionemu.gameserver.utils.PacketSendUtility;
-import org.apache.commons.lang.NullArgumentException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,7 +113,7 @@ public abstract class CreatureLifeStats<T extends Creature> {
      */
     public int reduceHp(int value, @Nonnull Creature attacker) {
         if (attacker == null) {
-            throw new NullArgumentException("attacker");
+            throw new IllegalArgumentException("attacker must not be null.");
         }
 
         boolean isDied = false;

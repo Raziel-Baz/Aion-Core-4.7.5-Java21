@@ -45,7 +45,6 @@ import com.aionemu.gameserver.world.zone.ZoneName;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -167,7 +166,9 @@ public class MapRegion {
      * @param neighbour
      */
     void addNeighbourRegion(MapRegion neighbour) {
-        neighbours = (MapRegion[]) ArrayUtils.add(neighbours, neighbour);
+        MapRegion[] copy = Arrays.copyOf(neighbours, neighbours.length + 1);
+        copy[neighbours.length] = neighbour;
+        neighbours = copy;
     }
 
     /**

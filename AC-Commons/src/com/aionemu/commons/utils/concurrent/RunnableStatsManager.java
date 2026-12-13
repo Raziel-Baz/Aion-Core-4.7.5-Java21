@@ -30,7 +30,6 @@
 package com.aionemu.commons.utils.concurrent;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -93,8 +92,13 @@ public final class RunnableStatsManager {
 
             final MethodStat methodStat = new MethodStat(className, methodName);
 
-            methodNames = (String[]) ArrayUtils.add(methodNames, methodName);
-            methodStats = (MethodStat[]) ArrayUtils.add(methodStats, methodStat);
+            MethodStat[] newMethodStats = Arrays.copyOf(methodStats, methodStats.length + 1);
+            newMethodStats[methodStats.length] = methodStat;
+            methodStats = newMethodStats;
+
+            String[] newMethodNames = Arrays.copyOf(methodNames, methodNames.length + 1);
+            newMethodNames[methodNames.length] = methodName;
+            methodNames = newMethodNames;
 
             return methodStat;
         }

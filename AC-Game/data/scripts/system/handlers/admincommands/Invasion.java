@@ -33,7 +33,6 @@ import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.services.VortexService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
-import org.apache.commons.lang.math.NumberUtils;
 
 public class Invasion extends AdminCommand {
 
@@ -58,12 +57,18 @@ public class Invasion extends AdminCommand {
     }
 
     protected void handleStartStopInvasion(Player player, String... params) {
-        if (params.length != 2 || !NumberUtils.isDigits(params[1])) {
+        if (params.length != 2 || !isDigits(params[1])) {
             showHelp(player);
             return;
         }
 
-        int vortexId = NumberUtils.toInt(params[1]);
+        int vortexId;
+        try {
+            vortexId = Integer.parseInt(params[1]);
+        } catch (NumberFormatException e) {
+            showHelp(player);
+            return;
+        }
         String locationName = vortexId == 0 ? "Theobomos" : "Brusthonin";
         if (!isValidVortexLocationId(player, vortexId)) {
             showHelp(player);
@@ -99,5 +104,17 @@ public class Invasion extends AdminCommand {
 
     protected void showHelp(Player player) {
         PacketSendUtility.sendMessage(player, "AdminCommand //invasion start|stop <Id>");
+    }
+
+    private static boolean isDigits(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < str.length(); i++) {
+            if (!Character.isDigit(str.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -35,7 +35,6 @@ import com.aionemu.gameserver.model.gameobjects.Npc;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
 import com.aionemu.gameserver.model.gameobjects.state.CreatureState;
 import com.aionemu.gameserver.utils.MathUtil;
-import org.apache.commons.lang.ArrayUtils;
 
 /**
  * @author Rolandas
@@ -51,7 +50,7 @@ public class PolorSerinAI2 extends WalkGeneralRunnerAI2 {
         for (VisibleObject object : getOwner().getKnownList().getKnownObjects().values()) {
             if (object instanceof Npc) {
                 Npc npc = (Npc) object;
-                if (!ArrayUtils.contains(stopAdults, npc.getNpcId())) {
+                if (!containsNpcId(npc.getNpcId())) {
                     continue;
                 }
                 if (MathUtil.isIn3dRange(npc, getOwner(), getOwner().getAggroRange())) {
@@ -67,5 +66,14 @@ public class PolorSerinAI2 extends WalkGeneralRunnerAI2 {
             super.handleMoveArrived();
             getOwner().setState(CreatureState.WEAPON_EQUIPPED);
         }
+    }
+
+    private static boolean containsNpcId(int npcId) {
+        for (int id : stopAdults) {
+            if (id == npcId) {
+                return true;
+            }
+        }
+        return false;
     }
 }

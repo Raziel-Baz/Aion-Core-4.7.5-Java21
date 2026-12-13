@@ -32,8 +32,7 @@ package com.aionemu.gameserver.restrictions;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Comparator;
-
-import org.apache.commons.lang.ArrayUtils;
+import java.util.Objects;
 
 import com.aionemu.gameserver.model.gameobjects.Item;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
@@ -153,8 +152,10 @@ public final class RestrictionsManager {
 
             Restrictions[] restrictions = RESTRICTIONS[mode.ordinal()];
 
-            if (!ArrayUtils.contains(restrictions, restriction)) {
-                restrictions = (Restrictions[]) ArrayUtils.add(restrictions, restriction);
+            if (indexOf(restrictions, restriction) == -1) {
+                Restrictions[] copy = Arrays.copyOf(restrictions, restrictions.length + 1);
+                copy[restrictions.length] = restriction;
+                restrictions = copy;
             }
 
             Arrays.sort(restrictions, mode);
@@ -167,12 +168,26 @@ public final class RestrictionsManager {
         for (RestrictionMode mode : RestrictionMode.VALUES) {
             Restrictions[] restrictions = RESTRICTIONS[mode.ordinal()];
 
-            for (int index; (index = ArrayUtils.indexOf(restrictions, restriction)) != -1; ) {
-                restrictions = (Restrictions[]) ArrayUtils.remove(restrictions, index);
+            for (int index; (index = indexOf(restrictions, restriction)) != -1; ) {
+                Restrictions[] copy = new Restrictions[restrictions.length - 1];
+                System.arraycopy(restrictions, 0, copy, 0, index);
+                if (index < restrictions.length - 1) {
+                    System.arraycopy(restrictions, index + 1, copy, index, restrictions.length - index - 1);
+                }
+                restrictions = copy;
             }
 
             RESTRICTIONS[mode.ordinal()] = restrictions;
         }
+    }
+
+    private static int indexOf(Restrictions[] array, Restrictions target) {
+        for (int i = 0; i < array.length; i++) {
+            if (Objects.equals(array[i], target)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     static {

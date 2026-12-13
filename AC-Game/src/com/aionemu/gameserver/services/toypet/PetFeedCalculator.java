@@ -34,7 +34,6 @@ import com.aionemu.gameserver.dataholders.DataManager;
 import com.aionemu.gameserver.model.templates.pet.PetFeedResult;
 import com.aionemu.gameserver.model.templates.pet.PetFlavour;
 import com.aionemu.gameserver.model.templates.pet.PetRewards;
-import org.apache.commons.lang.ArrayUtils;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -209,8 +208,15 @@ public final class PetFeedCalculator {
             return null;
         }
 
-        int pointsIndex = ArrayUtils.indexOf(fullCounts, (short) fullCount);
-        if (pointsIndex == ArrayUtils.INDEX_NOT_FOUND) {
+        int pointsIndex = -1;
+        short targetCount = (short) fullCount;
+        for (int i = 0; i < fullCounts.length; i++) {
+            if (fullCounts[i] == targetCount) {
+                pointsIndex = i;
+                break;
+            }
+        }
+        if (pointsIndex == -1) {
             return null;
         }
 

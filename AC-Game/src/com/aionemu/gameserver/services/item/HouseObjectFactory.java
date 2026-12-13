@@ -29,7 +29,6 @@
  */
 package com.aionemu.gameserver.services.item;
 
-import org.apache.commons.lang.IncompleteArgumentException;
 import java.time.ZonedDateTime;
 
 import com.aionemu.gameserver.dataholders.DataManager;
@@ -96,11 +95,11 @@ public final class HouseObjectFactory {
      */
     public static HouseObject<?> createNew(House house, ItemTemplate itemTemplate) {
         if (itemTemplate.getActions() == null) {
-            throw new IncompleteArgumentException("template actions null");
+            throw new IllegalArgumentException("template actions null");
         }
         SummonHouseObjectAction action = itemTemplate.getActions().getHouseObjectAction();
         if (action == null) {
-            throw new IncompleteArgumentException("template actions miss SummonHouseObjectAction");
+            throw new IllegalArgumentException("template actions miss SummonHouseObjectAction");
         }
 
         int objectTemplateId = action.getTemplateId();
