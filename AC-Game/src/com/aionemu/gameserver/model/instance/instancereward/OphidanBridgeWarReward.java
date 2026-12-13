@@ -42,7 +42,7 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.knownlist.Visitor;
 import java.util.ArrayList;
-import org.apache.commons.lang.mutable.MutableInt;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import java.util.Comparator;
 import java.util.List;
@@ -58,8 +58,8 @@ public class OphidanBridgeWarReward extends InstanceReward<OphidanBridgeWarPlaye
     @SuppressWarnings("unused")
     private int drawPoins;
     private int pvpKills;
-    private MutableInt asmodiansPoints = new MutableInt(0);
-    private MutableInt elyosPoins = new MutableInt(0);
+    private AtomicInteger asmodiansPoints = new AtomicInteger(0);
+    private AtomicInteger elyosPoins = new AtomicInteger(0);
     private Race race;
     private List<OphidanBridgeWarGroupReward> groups = new ArrayList<OphidanBridgeWarGroupReward>();
     private Point3D asmodiansStartPosition;
@@ -142,15 +142,14 @@ public class OphidanBridgeWarReward extends InstanceReward<OphidanBridgeWarPlaye
         }
     }
 
-    public MutableInt getPointsByRace(Race race) {
+    public AtomicInteger getPointsByRace(Race race) {
     	return (race == Race.ELYOS) ? elyosPoins : (race == Race.ASMODIANS) ? asmodiansPoints : null;
     }
 
     public void addPointsByRace(Race race, int points) {
-        MutableInt racePoints = getPointsByRace(race);
-        racePoints.add(points);
-        if (racePoints.intValue() < 0) {
-            racePoints.setValue(0);
+        AtomicInteger racePoints = getPointsByRace(race);
+        if (racePoints != null) {
+            racePoints.updateAndGet(current -> Math.max(0, current + points));
         }
     }
 
@@ -171,7 +170,7 @@ public class OphidanBridgeWarReward extends InstanceReward<OphidanBridgeWarPlaye
     }
 
     public Race getWinningRaceByScore() {
-        return asmodiansPoints.compareTo(elyosPoins) > 0 ? Race.ASMODIANS : Race.ELYOS;
+        return asmodiansPoints.get() > elyosPoins.get() ? Race.ASMODIANS : Race.ELYOS;
     }
 
     public int getNpcBonus(int npcId) {

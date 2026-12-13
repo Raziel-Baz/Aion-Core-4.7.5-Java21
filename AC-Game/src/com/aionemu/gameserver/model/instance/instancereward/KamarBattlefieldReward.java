@@ -40,10 +40,9 @@ import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.knownlist.Visitor;
 
-import org.apache.commons.lang.mutable.MutableInt;
-
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class KamarBattlefieldReward extends InstanceReward<KamarBattlefieldPlayerReward> {
@@ -51,10 +50,10 @@ public class KamarBattlefieldReward extends InstanceReward<KamarBattlefieldPlaye
     private int winnerPoints;
     private int looserPoints;
     private int capPoints;
-    private MutableInt asmodiansPoints = new MutableInt(3800);
-    private MutableInt elyosPoins = new MutableInt(3800);
-    private MutableInt asmodiansPvpKills = new MutableInt(0);
-    private MutableInt elyosPvpKills = new MutableInt(0);
+    private AtomicInteger asmodiansPoints = new AtomicInteger(3800);
+    private AtomicInteger elyosPoins = new AtomicInteger(3800);
+    private AtomicInteger asmodiansPvpKills = new AtomicInteger(0);
+    private AtomicInteger elyosPvpKills = new AtomicInteger(0);
     private Race race;
     private Point3D asmodiansStartPosition;
     private Point3D elyosStartPosition;
@@ -100,27 +99,25 @@ public class KamarBattlefieldReward extends InstanceReward<KamarBattlefieldPlaye
         }
     }
 
-    public MutableInt getPointsByRace(Race race) {
+    public AtomicInteger getPointsByRace(Race race) {
     	return (race == Race.ELYOS) ? elyosPoins : (race == Race.ASMODIANS) ? asmodiansPoints : null;
     }
 
     public void addPointsByRace(Race race, int points) {
-        MutableInt racePoints = getPointsByRace(race);
-        racePoints.add(points);
-        if (racePoints.intValue() < 0) {
-            racePoints.setValue(0);
+        AtomicInteger racePoints = getPointsByRace(race);
+        if (racePoints != null) {
+            racePoints.updateAndGet(current -> Math.max(0, current + points));
         }
     }
 
-    public MutableInt getPvpKillsByRace(Race race) {
+    public AtomicInteger getPvpKillsByRace(Race race) {
     	return (race == Race.ELYOS) ? elyosPvpKills : (race == Race.ASMODIANS) ? asmodiansPvpKills : null;
     }
 
     public void addPvpKillsByRace(Race race, int points) {
-        MutableInt racePoints = getPvpKillsByRace(race);
-        racePoints.add(points);
-        if (racePoints.intValue() < 0) {
-            racePoints.setValue(0);
+        AtomicInteger racePoints = getPvpKillsByRace(race);
+        if (racePoints != null) {
+            racePoints.updateAndGet(current -> Math.max(0, current + points));
         }
     }
 
@@ -141,7 +138,7 @@ public class KamarBattlefieldReward extends InstanceReward<KamarBattlefieldPlaye
     }
 
     public Race getWinningRaceByScore() {
-        return asmodiansPoints.compareTo(elyosPoins) > 0 ? Race.ASMODIANS : Race.ELYOS;
+        return asmodiansPoints.get() > elyosPoins.get() ? Race.ASMODIANS : Race.ELYOS;
     }
 
     @Override

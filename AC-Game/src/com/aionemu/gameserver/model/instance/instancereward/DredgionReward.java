@@ -38,7 +38,7 @@ import com.aionemu.gameserver.model.geometry.Point3D;
 import com.aionemu.gameserver.model.instance.playerreward.DredgionPlayerReward;
 import com.aionemu.gameserver.services.teleport.TeleportService2;
 import java.util.ArrayList;
-import org.apache.commons.lang.mutable.MutableInt;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author xTz
@@ -49,8 +49,8 @@ public class DredgionReward extends InstanceReward<DredgionPlayerReward> {
     private int looserPoints;
     @SuppressWarnings("unused")
     private int drawPoins;
-    private MutableInt asmodiansPoints = new MutableInt(0);
-    private MutableInt elyosPoins = new MutableInt(0);
+    private AtomicInteger asmodiansPoints = new AtomicInteger(0);
+    private AtomicInteger elyosPoins = new AtomicInteger(0);
     private Race race;
     private List<DredgionRooms> dredgionRooms = new ArrayList<DredgionRooms>();
     private Point3D asmodiansStartPosition;
@@ -129,15 +129,14 @@ public class DredgionReward extends InstanceReward<DredgionPlayerReward> {
         return null;
     }
 
-    public MutableInt getPointsByRace(Race race) {
+    public AtomicInteger getPointsByRace(Race race) {
     	return (race == Race.ELYOS) ? elyosPoins : (race == Race.ASMODIANS) ? asmodiansPoints : null;
     }
 
     public void addPointsByRace(Race race, int points) {
-        MutableInt racePoints = getPointsByRace(race);
-        racePoints.add(points);
-        if (racePoints.intValue() < 0) {
-            racePoints.setValue(0);
+        AtomicInteger racePoints = getPointsByRace(race);
+        if (racePoints != null) {
+            racePoints.updateAndGet(current -> Math.max(0, current + points));
         }
     }
 
@@ -158,7 +157,7 @@ public class DredgionReward extends InstanceReward<DredgionPlayerReward> {
     }
 
     public Race getWinningRaceByScore() {
-        return asmodiansPoints.compareTo(elyosPoins) > 0 ? Race.ASMODIANS : Race.ELYOS;
+        return asmodiansPoints.get() > elyosPoins.get() ? Race.ASMODIANS : Race.ELYOS;
     }
 
     @Override

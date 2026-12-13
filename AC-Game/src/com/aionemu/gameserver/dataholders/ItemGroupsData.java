@@ -42,7 +42,7 @@ import com.aionemu.gameserver.model.templates.rewards.CraftReward;
 import com.aionemu.gameserver.model.templates.rewards.IdLevelReward;
 import java.util.LinkedHashMap;
 import java.util.Set;
-import org.apache.commons.lang.math.IntRange;
+import com.aionemu.gameserver.model.templates.itemgroups.CraftGroup.IntRange;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.*;

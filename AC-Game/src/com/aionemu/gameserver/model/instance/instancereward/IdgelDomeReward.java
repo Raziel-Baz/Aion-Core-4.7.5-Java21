@@ -31,9 +31,8 @@ package com.aionemu.gameserver.model.instance.instancereward;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-
-import org.apache.commons.lang.mutable.MutableInt;
 
 import com.aionemu.commons.utils.Rnd;
 import com.aionemu.gameserver.model.Race;
@@ -53,15 +52,15 @@ public class IdgelDomeReward extends InstanceReward<IdgelDomePlayerReward> {
 	 *  Calculates Total Asmo & Elyos Point<br><br>
 	 *  Default Start Points: 1000
 	 */
-    private MutableInt asmodiansPoints = new MutableInt(1000);
-    private MutableInt elyosPoins = new MutableInt(1000);
+    private AtomicInteger asmodiansPoints = new AtomicInteger(1000);
+    private AtomicInteger elyosPoins = new AtomicInteger(1000);
     
 	/**
 	 *  Calculates Total Asmo & Elyos PvP Kills<br><br>
 	 *  Default PvP Kills: 0
 	 */
-    private MutableInt asmodiansPvpKills = new MutableInt(0);
-    private MutableInt elyosPvpKills = new MutableInt(0);
+    private AtomicInteger asmodiansPvpKills = new AtomicInteger(0);
+    private AtomicInteger elyosPvpKills = new AtomicInteger(0);
     
     // Determines the Winner or Looser Race
     private Race race;
@@ -163,29 +162,27 @@ public class IdgelDomeReward extends InstanceReward<IdgelDomePlayerReward> {
         }
     }
 
-    public MutableInt getPointsByRace(Race race) 
+    public AtomicInteger getPointsByRace(Race race) 
     {
     	return (race == Race.ELYOS) ? elyosPoins : (race == Race.ASMODIANS) ? asmodiansPoints : null;
     }
 
     public void addPointsByRace(Race race, int points) 
     {
-        MutableInt racePoints = getPointsByRace(race);
-        racePoints.add(points);
-        if (racePoints.intValue() < 0) {
-            racePoints.setValue(0);
+        AtomicInteger racePoints = getPointsByRace(race);
+        if (racePoints != null) {
+            racePoints.updateAndGet(current -> Math.max(0, current + points));
         }
     }
 
-    public MutableInt getPvpKillsByRace(Race race) {
+    public AtomicInteger getPvpKillsByRace(Race race) {
     	return (race == Race.ELYOS) ? elyosPvpKills : (race == Race.ASMODIANS) ? asmodiansPvpKills : null;
     }
 
     public void addPvpKillsByRace(Race race, int points) {
-        MutableInt racePoints = getPvpKillsByRace(race);
-        racePoints.add(points);
-        if (racePoints.intValue() < 0) {
-            racePoints.setValue(0);
+        AtomicInteger racePoints = getPvpKillsByRace(race);
+        if (racePoints != null) {
+            racePoints.updateAndGet(current -> Math.max(0, current + points));
         }
     }  
 
@@ -198,7 +195,7 @@ public class IdgelDomeReward extends InstanceReward<IdgelDomePlayerReward> {
     }
 
     public Race getWinningRaceByScore() {
-        return asmodiansPoints.compareTo(elyosPoins) > 0 ? Race.ASMODIANS : Race.ELYOS;
+        return asmodiansPoints.get() > elyosPoins.get() ? Race.ASMODIANS : Race.ELYOS;
     }
 
     public void setInstanceStartTime() {

@@ -68,13 +68,13 @@ import com.aionemu.gameserver.utils.i18n.CustomMessageId;
 import com.aionemu.gameserver.utils.i18n.LanguageHandler;
 import com.aionemu.gameserver.world.WorldMapInstance;
 import com.aionemu.gameserver.world.knownlist.Visitor;
-import org.apache.commons.lang.mutable.MutableInt;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author xTz
@@ -205,7 +205,7 @@ public class DredgionInstance2 extends GeneralInstanceHandler {
             if (lastAttacker.getRace() != player.getRace()) {
                 InstancePlayerReward playerReward = getPlayerReward(player);
 
-                if (getPointsByRace(lastAttacker.getRace()).compareTo(getPointsByRace(player.getRace())) < 0) {
+                if (getPointsByRace(lastAttacker.getRace()).intValue() < getPointsByRace(player.getRace()).intValue()) {
                     points *= loosingGroupMultiplier;
                 } else if (loosingGroupMultiplier == 10 || playerReward.getPoints() == 0) {
                     points = 0;
@@ -218,7 +218,7 @@ public class DredgionInstance2 extends GeneralInstanceHandler {
         return true;
     }
 
-    private MutableInt getPointsByRace(Race race) {
+    private AtomicInteger getPointsByRace(Race race) {
         return dredgionReward.getPointsByRace(race);
     }
 

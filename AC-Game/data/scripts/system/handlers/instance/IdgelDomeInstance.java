@@ -33,10 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
-
-import java.util.ArrayList;
-
-import org.apache.commons.lang.mutable.MutableInt;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.aionemu.gameserver.configs.main.GroupConfig;
 import com.aionemu.gameserver.configs.main.RateConfig;
@@ -244,7 +241,7 @@ public class IdgelDomeInstance extends GeneralInstanceHandler
         if (lastAttacker instanceof Player) {
             if (lastAttacker.getRace() != player.getRace()) {
                 InstancePlayerReward playerReward = getPlayerReward(player.getObjectId());
-				if (getPointsByRace(lastAttacker.getRace()).compareTo(getPointsByRace(player.getRace())) < 0) {
+				if (getPointsByRace(lastAttacker.getRace()).intValue() < getPointsByRace(player.getRace()).intValue()) {
                     points *= loosingGroupMultiplier;
                 } else if (loosingGroupMultiplier == 10 || playerReward.getPoints() == 0) {
                     points = 0;
@@ -267,11 +264,11 @@ public class IdgelDomeInstance extends GeneralInstanceHandler
         return idgelDomeReward.getPlayerReward(ObjectId);
     }
     
-    private MutableInt getPvpKillsByRace(Race race) {
+    private AtomicInteger getPvpKillsByRace(Race race) {
         return idgelDomeReward.getPvpKillsByRace(race);
     }
     
-    private MutableInt getPointsByRace(Race race) {
+    private AtomicInteger getPointsByRace(Race race) {
         return idgelDomeReward.getPointsByRace(race);
     }
 	

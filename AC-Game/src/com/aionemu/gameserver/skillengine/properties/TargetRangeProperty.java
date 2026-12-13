@@ -31,7 +31,6 @@ package com.aionemu.gameserver.skillengine.properties;
 
 import java.util.List;
 
-import org.apache.commons.lang.math.FloatRange;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -119,8 +118,10 @@ public class TargetRangeProperty {
                     if (properties.getEffectiveAngle() > 0) {
                         // Fire Storm; only positive angles
                         float angle = properties.getEffectiveAngle() / 2f;
-                        FloatRange range = new FloatRange(angle - 180, -angle);
-                        if (range.containsFloat(PositionUtil.getAngleToTarget(skill.getEffector(), nextCreature))) {
+                        float minAngle = Math.min(angle - 180f, -angle);
+                        float maxAngle = Math.max(angle - 180f, -angle);
+                        float targetAngle = PositionUtil.getAngleToTarget(skill.getEffector(), nextCreature);
+                        if (targetAngle >= minAngle && targetAngle <= maxAngle) {
                             continue;
                         }
                         if (!MathUtil.isIn3dRange(skill.getEffector(), nextCreature, effectiveRange)) {

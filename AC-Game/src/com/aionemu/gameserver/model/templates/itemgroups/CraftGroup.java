@@ -32,7 +32,6 @@ package com.aionemu.gameserver.model.templates.itemgroups;
 import com.aionemu.gameserver.model.templates.rewards.CraftReward;
 import javax.xml.bind.annotation.XmlTransient;
 import java.util.Map;
-import org.apache.commons.lang.math.IntRange;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +41,20 @@ import java.util.Map.Entry;
  * @author Rolandas
  */
 public abstract class CraftGroup extends BonusItemGroup {
+
+    public record IntRange(int min, int max) {
+        public IntRange {
+            if (min > max) {
+                int tmp = min;
+                min = max;
+                max = tmp;
+            }
+        }
+
+        public boolean contains(Integer value) {
+            return value != null && value >= min && value <= max;
+        }
+    }
 
     @XmlTransient
     private Map<Integer, Map<IntRange, List<CraftReward>>> dataHolder;
@@ -63,7 +76,7 @@ public abstract class CraftGroup extends BonusItemGroup {
         }
         List<ItemRaceEntry> result = new ArrayList<ItemRaceEntry>();
         for (Entry<IntRange, List<CraftReward>> entry : dataHolder.get(skillId).entrySet()) {
-            if (!entry.getKey().containsInteger(skillPoints)) {
+            if (!entry.getKey().contains(skillPoints)) {
                 continue;
             }
             result.addAll(entry.getValue());
