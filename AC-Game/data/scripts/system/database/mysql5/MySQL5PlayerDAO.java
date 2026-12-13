@@ -70,7 +70,6 @@ public class MySQL5PlayerDAO extends PlayerDAO {
     private static final Logger log = LoggerFactory.getLogger(MySQL5PlayerDAO.class);
     private Map<Integer, PlayerCommonData> playerCommonData = new ConcurrentHashMap<>();
     private Map<String, PlayerCommonData> playerCommonDataByName = new ConcurrentHashMap<>();
-    private MapRegion mr = null;
 
     /**
      * {@inheritDoc}
@@ -315,6 +314,7 @@ public class MySQL5PlayerDAO extends PlayerDAO {
                     boolean checkThis = World.getInstance().getWorldMap(worldId).isInstanceType();
                     // this helps to pretend an player loading error
                     // if you have a better idea do it :)
+                    MapRegion mr;
                     if (checkThis) {
                         mr = null;
                     } else {

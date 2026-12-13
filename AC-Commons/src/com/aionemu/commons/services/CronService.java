@@ -36,6 +36,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import org.quartz.*;
 import org.quartz.impl.StdSchedulerFactory;
+import org.quartz.impl.matchers.GroupMatcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -177,7 +178,7 @@ public final class CronService {
         }
 
         try {
-            Set<JobKey> keys = scheduler.getJobKeys(null);
+            Set<JobKey> keys = scheduler.getJobKeys(GroupMatcher.anyJobGroup());
 
             if (GenericValidator.isBlankOrNull(keys)) {
                 return Collections.emptySet();
