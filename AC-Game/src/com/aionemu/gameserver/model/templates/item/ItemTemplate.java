@@ -40,7 +40,6 @@ import javax.xml.bind.annotation.XmlID;
 import javax.xml.bind.annotation.XmlTransient;
 import javax.xml.bind.annotation.XmlType;
 
-import org.apache.commons.lang.StringUtils;
 
 import com.aionemu.gameserver.configs.main.CustomConfig;
 import com.aionemu.gameserver.dataholders.DataManager;
@@ -389,7 +388,7 @@ public class ItemTemplate extends VisibleObjectTemplate {
 
     @Override
     public String getName() {
-        return name != null ? name : StringUtils.EMPTY;
+        return name != null ? name : "";
     }
 
     @Override

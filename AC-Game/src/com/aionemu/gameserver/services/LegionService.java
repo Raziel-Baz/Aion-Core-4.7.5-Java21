@@ -39,7 +39,6 @@ import java.util.Map.Entry;
 
 import java.util.ArrayList;
 
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -1291,7 +1290,7 @@ public class LegionService {
     }
 
     private void addHistory(Legion legion, String text, LegionHistoryType legionHistoryType) {
-        addHistory(legion, text, legionHistoryType, 0, StringUtils.EMPTY);
+        addHistory(legion, text, legionHistoryType, 0, "");
     }
 
     /**

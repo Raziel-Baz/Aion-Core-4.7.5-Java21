@@ -29,7 +29,6 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import org.apache.commons.lang.StringUtils;
 
 import com.aionemu.gameserver.model.autogroup.AutoGroupType;
 import com.aionemu.gameserver.network.PacketLoggerService;
@@ -48,7 +47,7 @@ public class SM_AUTO_GROUP extends AionServerPacket {
     private int titleId;
     private int waitTime;
     private boolean close;
-    String name = StringUtils.EMPTY;
+    String name = "";
     public static final byte wnd_EntryIcon = 6;
 
     public SM_AUTO_GROUP(int instanceMaskId) {

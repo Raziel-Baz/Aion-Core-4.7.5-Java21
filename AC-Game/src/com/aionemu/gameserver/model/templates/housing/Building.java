@@ -30,7 +30,6 @@
 package com.aionemu.gameserver.model.templates.housing;
 
 import com.aionemu.gameserver.dataholders.DataManager;
-import org.apache.commons.lang.StringUtils;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.*;
@@ -103,14 +102,14 @@ public class Building {
     // for the buildings. Buildings template has full info though, except isDefault
     // value for the land.
     public String getPartsMatchTag() {
-        if (StringUtils.isEmpty(partsMatch)) {
+        if (partsMatch == null || partsMatch.isEmpty()) {
             return DataManager.HOUSE_BUILDING_DATA.getBuilding(id).getPartsMatchTag();
         }
         return partsMatch;
     }
 
     public String getSize() {
-        if (StringUtils.isEmpty(size)) {
+        if (size == null || size.isEmpty()) {
             return DataManager.HOUSE_BUILDING_DATA.getBuilding(id).getSize();
         }
         return size;

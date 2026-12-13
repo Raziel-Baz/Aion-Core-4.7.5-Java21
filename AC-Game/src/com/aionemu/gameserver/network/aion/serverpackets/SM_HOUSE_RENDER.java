@@ -40,7 +40,6 @@ import com.aionemu.gameserver.network.PacketLoggerService;
 import com.aionemu.gameserver.network.aion.AionConnection;
 import com.aionemu.gameserver.network.aion.AionServerPacket;
 import com.aionemu.gameserver.services.LegionService;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * @author Rolandas
@@ -72,7 +71,7 @@ public class SM_HOUSE_RENDER extends AionServerPacket {
         int dataSize = 52;
         if (house.getButler() != null) {
             SummonedHouseNpc butler = (SummonedHouseNpc) house.getButler();
-            if (!StringUtils.isEmpty(butler.getMasterName())) {
+            if (butler.getMasterName() != null && !butler.getMasterName().isEmpty()) {
                 dataSize -= (butler.getMasterName().length() + 1) * 2;
                 writeS(butler.getMasterName()); // owner name
             }

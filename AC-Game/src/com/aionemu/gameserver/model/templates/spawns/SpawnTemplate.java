@@ -32,7 +32,6 @@ package com.aionemu.gameserver.model.templates.spawns;
 import com.aionemu.gameserver.model.gameobjects.VisibleObject;
 import com.aionemu.gameserver.model.templates.event.EventTemplate;
 import com.aionemu.gameserver.spawnengine.SpawnHandlerType;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * @author xTz
@@ -55,7 +54,7 @@ public class SpawnTemplate {
     private SpawnModel model;
     private int state;
     private int creatorId;
-    private String masterName = StringUtils.EMPTY;
+    private String masterName = "";
     private TemporarySpawn temporarySpawn;
     private VisibleObject visibleObject;
 

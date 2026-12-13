@@ -29,7 +29,7 @@
  */
 package com.aionemu.gameserver.model.templates.mail;
 
-import org.apache.commons.lang.StringUtils;
+import java.util.StringJoiner;
 
 import javax.xml.bind.annotation.*;
 
@@ -62,15 +62,16 @@ public abstract class MailPart extends StringParamList implements IMailFormatter
 
         result = getFormattedString(getType());
 
-        String[] paramValues = new String[getParam().size()];
+        StringJoiner joiner = new StringJoiner(",");
         for (int i = 0; i < getParam().size(); i++) {
             Param param = getParam().get(i);
-            paramValues[i] = formatter.getParamValue(param.getId());
+            String value = formatter.getParamValue(param.getId());
+            joiner.add(value != null ? value : "");
         }
-        String joinedParams = StringUtils.join(paramValues, ',');
-        if (StringUtils.isEmpty(result)) {
+        String joinedParams = joiner.toString();
+        if (result == null || result.isEmpty()) {
             return joinedParams;
-        } else if (!StringUtils.isEmpty(joinedParams)) {
+        } else if (!joinedParams.isEmpty()) {
             result += "," + joinedParams;
         }
 

@@ -31,7 +31,6 @@ package com.aionemu.gameserver.network.aion.serverpackets;
 
 import java.util.Collection;
 
-import org.apache.commons.lang.StringUtils;
 
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.team2.alliance.PlayerAlliance;
@@ -60,7 +59,7 @@ public class SM_ALLIANCE_INFO extends AionServerPacket {
     public static final int LEAGUE_EXPELLED = 1400576;
 
     public SM_ALLIANCE_INFO(PlayerAlliance alliance) {
-        this(alliance, 0, StringUtils.EMPTY);
+        this(alliance, 0, "");
     }
 
     public SM_ALLIANCE_INFO(PlayerAlliance alliance, int messageId, String message) {
@@ -105,7 +104,7 @@ public class SM_ALLIANCE_INFO extends AionServerPacket {
             writeD(1000 + a); // group id
         }
         writeD(messageId); // System message ID
-        writeS(messageId != 0 ? message : StringUtils.EMPTY); // System message
+        writeS(messageId != 0 ? message : ""); // System message
         if (alliance.isInLeague()) {
             lootRules = alliance.getLeague().getLootGroupRules();
             writeH(alliance.getLeague().size());

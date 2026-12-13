@@ -31,7 +31,6 @@ package com.aionemu.gameserver.model.templates.Guides;
 
 import com.aionemu.gameserver.model.PlayerClass;
 import com.aionemu.gameserver.model.Race;
-import org.apache.commons.lang.StringUtils;
 
 import javax.xml.bind.annotation.*;
 import java.util.List;
@@ -52,11 +51,11 @@ public class GuideTemplate {
     @XmlAttribute(name = "race")
     private Race race;
     @XmlElement(name = "reward_info")
-    private String rewardInfo = StringUtils.EMPTY;
+    private String rewardInfo = "";
     @XmlElement(name = "message")
-    private String message = StringUtils.EMPTY;
+    private String message = "";
     @XmlElement(name = "select")
-    private String select = StringUtils.EMPTY;
+    private String select = "";
     @XmlElement(name = "survey")
     private List<SurveyTemplate> surveys;
     @XmlAttribute(name = "rewardCount")

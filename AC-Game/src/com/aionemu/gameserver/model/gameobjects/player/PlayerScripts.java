@@ -34,7 +34,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,7 +69,7 @@ public class PlayerScripts {
 
         if (scriptXML == null) {
             script.setData(null, -1);
-        } else if (StringUtils.EMPTY.equals(scriptXML)) {
+        } else if ("".equals(scriptXML)) {
             script.setData(new byte[0], 0);
         }
         try {
@@ -105,7 +104,7 @@ public class PlayerScripts {
         }
 
         if (bytes.length == 0) {
-            return StringUtils.EMPTY;
+            return "";
         }
 
         try {
@@ -123,7 +122,7 @@ public class PlayerScripts {
         if (compressedXML == null) {
             // Nothing to do
         } else if (compressedXML.length == 0) {
-            content = StringUtils.EMPTY;
+            content = "";
             size = 0;
         } else {
             try {

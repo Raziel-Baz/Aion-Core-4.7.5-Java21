@@ -42,7 +42,7 @@ import com.aionemu.gameserver.services.siegeservice.BalaurAssaultService;
 import com.aionemu.gameserver.services.siegeservice.Siege;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
-import org.apache.commons.lang.StringUtils;
+import java.util.StringJoiner;
 import org.apache.commons.lang.math.NumberUtils;
 
 @SuppressWarnings("rawtypes")
@@ -273,9 +273,17 @@ public class SiegeCommand extends AdminCommand {
         java.util.Set<Integer> artifactIds = SiegeService.getInstance().getStandaloneArtifacts().keySet();
         java.util.Set<Integer> sourceIds = SiegeService.getInstance().getSources().keySet();
         java.util.Set<Integer> outpostIds = SiegeService.getInstance().getOutposts().keySet();
-        PacketSendUtility.sendMessage(player, "Fortress: " + StringUtils.join(fortressIds, ", "));
-        PacketSendUtility.sendMessage(player, "Artifacts: " + StringUtils.join(artifactIds, ", "));
-        PacketSendUtility.sendMessage(player, "Sources: " + StringUtils.join(sourceIds, ", "));
-        PacketSendUtility.sendMessage(player, "Outposts: " + StringUtils.join(outpostIds, ", "));
+        PacketSendUtility.sendMessage(player, "Fortress: " + joinIds(fortressIds));
+        PacketSendUtility.sendMessage(player, "Artifacts: " + joinIds(artifactIds));
+        PacketSendUtility.sendMessage(player, "Sources: " + joinIds(sourceIds));
+        PacketSendUtility.sendMessage(player, "Outposts: " + joinIds(outpostIds));
+    }
+
+    private static String joinIds(java.util.Set<Integer> ids) {
+        StringJoiner joiner = new StringJoiner(", ");
+        for (Integer id : ids) {
+            joiner.add(String.valueOf(id));
+        }
+        return joiner.toString();
     }
 }

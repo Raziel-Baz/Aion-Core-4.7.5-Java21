@@ -53,7 +53,6 @@ import com.aionemu.gameserver.world.World;
 import com.aionemu.gameserver.world.WorldPosition;
 import com.google.common.collect.Maps;
 
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -100,8 +99,11 @@ public class MySQL5PlayerDAO extends PlayerDAO {
 
         Map<Integer, String> result = Maps.newHashMap();
 
-        String sql = "SELECT id, `name` FROM players WHERE id IN(%s)";
-        sql = String.format(sql, StringUtils.join(playerObjectIds, ", "));
+        StringJoiner joiner = new StringJoiner(", ");
+        for (Integer id : playerObjectIds) {
+            joiner.add(String.valueOf(id));
+        }
+        String sql = "SELECT id, `name` FROM players WHERE id IN(" + joiner.toString() + ")";
         try (Connection con = DatabaseFactory.getConnection();
              PreparedStatement s = con.prepareStatement(sql);
              ResultSet rs = s.executeQuery()) {

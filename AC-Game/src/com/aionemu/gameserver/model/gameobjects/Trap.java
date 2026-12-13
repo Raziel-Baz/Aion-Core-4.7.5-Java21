@@ -34,7 +34,6 @@ import com.aionemu.gameserver.model.stats.container.NpcLifeStats;
 import com.aionemu.gameserver.model.stats.container.TrapGameStats;
 import com.aionemu.gameserver.model.templates.npc.NpcTemplate;
 import com.aionemu.gameserver.model.templates.spawns.SpawnTemplate;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * @author ATracer
@@ -72,6 +71,6 @@ public class Trap extends SummonedObject<Creature> {
 
     @Override
     public String getMasterName() {
-        return StringUtils.EMPTY;
+        return "";
     }
 }

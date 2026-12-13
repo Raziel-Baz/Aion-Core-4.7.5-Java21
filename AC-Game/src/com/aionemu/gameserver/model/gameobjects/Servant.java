@@ -33,7 +33,6 @@ import com.aionemu.gameserver.controllers.NpcController;
 import com.aionemu.gameserver.model.gameobjects.player.Player;
 import com.aionemu.gameserver.model.templates.npc.NpcTemplate;
 import com.aionemu.gameserver.model.templates.spawns.SpawnTemplate;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * @author ATracer
@@ -75,6 +74,6 @@ public class Servant extends SummonedObject<Creature> {
 
     @Override
     public String getMasterName() {
-        return StringUtils.EMPTY;
+        return "";
     }
 }

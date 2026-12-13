@@ -34,7 +34,6 @@ import com.aionemu.gameserver.model.team2.TeamEvent;
 import com.aionemu.gameserver.model.team2.TeamMember;
 import com.aionemu.gameserver.model.team2.TemporaryPlayerTeam;
 import com.google.common.base.Predicate;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * @author ATracer
@@ -61,7 +60,7 @@ public abstract class PlayerLeavedEvent<TM extends TeamMember<Player>, T extends
     }
 
     public PlayerLeavedEvent(T alliance, Player player, LeaveReson reason) {
-        this(alliance, player, reason, StringUtils.EMPTY);
+        this(alliance, player, reason, "");
     }
 
     public PlayerLeavedEvent(T team, Player player, LeaveReson reason, String banPersonName) {

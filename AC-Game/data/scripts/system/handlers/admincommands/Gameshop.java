@@ -44,7 +44,6 @@ import com.aionemu.gameserver.utils.Util;
 import com.aionemu.gameserver.utils.chathandlers.AdminCommand;
 import com.aionemu.gameserver.utils.idfactory.IDFactory;
 import com.aionemu.gameserver.world.World;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * @author xTz
@@ -129,7 +128,7 @@ public class Gameshop extends AdminCommand {
                 return;
             }
             if (titleDescription.equals("empty")) {
-                titleDescription = StringUtils.EMPTY;
+                titleDescription = "";
             }
             DAOManager.getDAO(InGameShopDAO.class).saveIngameShopItem(IDFactory.getInstance().nextId(), itemId, count, price,
                     category, subCategory, list - 1, 1, itemType, gift, titleDescription, description);
@@ -167,7 +166,7 @@ public class Gameshop extends AdminCommand {
                 return;
             }
             if (titleDescription.equals("empty")) {
-                titleDescription = StringUtils.EMPTY;
+                titleDescription = "";
             }
             DAOManager.getDAO(InGameShopDAO.class).saveIngameShopItem(IDFactory.getInstance().nextId(), itemId, count, price,
                     (byte) -1, (byte) -1, -1, 0, itemType, gift, titleDescription, description);

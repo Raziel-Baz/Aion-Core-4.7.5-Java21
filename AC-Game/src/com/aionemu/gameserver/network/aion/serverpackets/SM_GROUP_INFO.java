@@ -29,7 +29,6 @@
  */
 package com.aionemu.gameserver.network.aion.serverpackets;
 
-import org.apache.commons.lang.StringUtils;
 
 import com.aionemu.gameserver.model.team2.TeamType;
 import com.aionemu.gameserver.model.team2.common.legacy.LootGroupRules;
@@ -77,6 +76,6 @@ public class SM_GROUP_INFO extends AionServerPacket {
         writeD(type.getSubType());
         writeH(0); //unk
         writeH(0); // message id
-        writeS(StringUtils.EMPTY); // name
+        writeS(""); // name
     }
 }

@@ -30,7 +30,6 @@
 package com.aionemu.gameserver.model.gameobjects;
 
 import com.aionemu.gameserver.model.broker.BrokerRace;
-import org.apache.commons.lang.StringUtils;
 import com.aionemu.gameserver.configs.main.BrokerConfig;
 
 import java.sql.Timestamp;
@@ -135,7 +134,7 @@ public class BrokerItem implements Comparable<BrokerItem> {
      */
     public String getItemCreator() {
         if (itemCreator == null) {
-            return StringUtils.EMPTY;
+            return "";
         }
         return itemCreator;
     }

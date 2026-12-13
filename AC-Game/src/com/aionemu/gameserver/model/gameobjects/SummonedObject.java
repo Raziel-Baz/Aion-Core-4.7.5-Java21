@@ -37,7 +37,6 @@ import com.aionemu.gameserver.model.stats.container.NpcLifeStats;
 import com.aionemu.gameserver.model.stats.container.SummonedObjectGameStats;
 import com.aionemu.gameserver.model.templates.npc.NpcTemplate;
 import com.aionemu.gameserver.model.templates.spawns.SpawnTemplate;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * @author ATracer, modified Rolandas
@@ -88,7 +87,7 @@ public class SummonedObject<T extends VisibleObject> extends Npc {
 
     @Override
     public String getMasterName() {
-        return creator != null ? creator.getName() : StringUtils.EMPTY;
+        return creator != null ? creator.getName() : "";
     }
 
     @Override

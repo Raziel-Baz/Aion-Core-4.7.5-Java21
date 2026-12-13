@@ -64,7 +64,6 @@ import com.aionemu.gameserver.utils.ThreadPoolManager;
 import com.aionemu.gameserver.world.WorldPosition;
 import com.aionemu.gameserver.world.WorldType;
 import com.google.common.base.Preconditions;
-import org.apache.commons.lang.StringUtils;
 
 import java.util.Iterator;
 
@@ -81,7 +80,7 @@ public class Npc extends Creature {
     private NpcSkillList skillList;
     private WalkerGroupShift walkerGroupShift;
     private long lastShoutedSeconds;
-    private String masterName = StringUtils.EMPTY;
+    private String masterName = "";
     private int creatorId = 0;
     private int townId;
     private byte oldHeading = 0;

@@ -49,7 +49,6 @@ import com.aionemu.gameserver.model.templates.item.bonuses.StatBonusType;
 import com.aionemu.gameserver.network.aion.serverpackets.SM_SYSTEM_MESSAGE;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -220,7 +219,7 @@ public class Item extends AionObject implements IExpirable, StatOwner {
      */
     public String getItemCreator() {
         if (itemCreator == null) {
-            return StringUtils.EMPTY;
+            return "";
         }
         return itemCreator;
     }

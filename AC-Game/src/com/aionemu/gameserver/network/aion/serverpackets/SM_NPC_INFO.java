@@ -31,7 +31,6 @@ package com.aionemu.gameserver.network.aion.serverpackets;
 
 import java.util.Map.Entry;
 
-import org.apache.commons.lang.StringUtils;
 
 import com.aionemu.gameserver.model.gameobjects.Creature;
 import com.aionemu.gameserver.model.gameobjects.CreatureType;
@@ -63,7 +62,7 @@ public class SM_NPC_INFO extends AionServerPacket {
     private NpcTemplate npcTemplate;
     private int npcId;
     private int creatorId;
-    private String masterName = StringUtils.EMPTY;
+    private String masterName = "";
     @SuppressWarnings("unused")
     private float speed = 0.3f;
     private int npcTypeId;

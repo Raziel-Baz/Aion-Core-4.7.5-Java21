@@ -51,7 +51,7 @@ import com.aionemu.gameserver.world.WorldMap;
 import gnu.trove.map.hash.TIntObjectHashMap;
 import java.util.LinkedHashMap;
 
-import org.apache.commons.lang.StringUtils;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -357,7 +357,7 @@ public class SpawnsData2 {
         for (SpawnSpotTemplate s : oldGroup.getSpawnSpotTemplates()) {
             if (s.getX() == spot.getX() && s.getY() == spot.getY() && s.getZ() == spot.getZ()
                     && s.getHeading() == spot.getHeading()) {
-                if (delete || !StringUtils.equals(s.getWalkerId(), spot.getWalkerId())) {
+                if (delete || !Objects.equals(s.getWalkerId(), spot.getWalkerId())) {
                     oldSpot = s;
                     break;
                 } else {

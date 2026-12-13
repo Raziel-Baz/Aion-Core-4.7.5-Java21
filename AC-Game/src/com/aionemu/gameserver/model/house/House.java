@@ -57,7 +57,6 @@ import com.aionemu.gameserver.world.WorldPosition;
 import com.aionemu.gameserver.world.knownlist.PlayerAwareKnownList;
 import com.aionemu.gameserver.world.zone.ZoneInstance;
 import com.aionemu.gameserver.world.zone.ZoneService;
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -204,7 +203,7 @@ public class House extends VisibleObject {
         }
 
         int creatorId = getAddress().getId();
-        String masterName = StringUtils.EMPTY;
+        String masterName = "";
         if (playerObjectId != 0) {
             ArrayList<Integer> players = new ArrayList<Integer>(1);
             players.add(playerObjectId);
@@ -231,7 +230,7 @@ public class House extends VisibleObject {
             } else if (spawn.getType() == SpawnType.SIGN && spawns.get(SpawnType.SIGN) == null) {
                 // Signs do not have master name displayed, but have creatorId
                 t = SpawnEngine.addNewSingleTimeSpawn(getAddress().getMapId(), getCurrentSignNpcId(), spawn.getX(), spawn.getY(), spawn.getZ(),
-                        spawn.getH(), creatorId, StringUtils.EMPTY);
+                        spawn.getH(), creatorId, "");
                 spawns.put(SpawnType.SIGN, (Npc) SpawnEngine.spawnObject(t, getPosition().getInstanceId()));
             }
         }

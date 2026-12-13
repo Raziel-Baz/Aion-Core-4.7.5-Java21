@@ -30,7 +30,6 @@
 package com.aionemu.gameserver.model.templates.mail;
 
 import com.aionemu.gameserver.model.Race;
-import org.apache.commons.lang.StringUtils;
 
 import javax.xml.bind.Unmarshaller;
 import javax.xml.bind.annotation.*;
@@ -104,14 +103,14 @@ public class MailTemplate {
         String bodyStr = getBody().getFormattedString(customFormatter);
         String tailStr = getTail().getFormattedString(customFormatter);
         String message = headerStr;
-        if (StringUtils.isEmpty(message)) {
+        if (message == null || message.isEmpty()) {
             message = bodyStr;
-        } else if (!StringUtils.isEmpty(bodyStr)) {
+        } else if (bodyStr != null && !bodyStr.isEmpty()) {
             message += "," + bodyStr;
         }
-        if (StringUtils.isEmpty(message)) {
+        if (message == null || message.isEmpty()) {
             message = tailStr;
-        } else if (!StringUtils.isEmpty(tailStr)) {
+        } else if (tailStr != null && !tailStr.isEmpty()) {
             message += "," + tailStr;
         }
         return message;
